@@ -20,9 +20,9 @@ A friends-only mobile app where two players stake the same amount of **virtual c
 | | |
 |---|---|
 | **Week** | W1 (Nov 4 to Nov 10): Phase 0, then start Phase 1 |
-| **Current phase** | Phase 0 · Foundations, not started |
+| **Current phase** | Phase 0 · Foundations, plan written, awaiting teammate approval |
 | **Repo contents** | `README.md`, `ROADMAP.md`, `CLAUDE.md`, `PROMPT_LOG.md`. No scaffold yet. |
-| **Next step** | Write `docs/plans/phase-0-foundations.md` and get a teammate to approve it (§0.2). Then do task 0.1, the monorepo scaffold. |
+| **Next step** | Get a teammate to approve `docs/plans/phase-0-foundations.md` (§0.2, PR #3). Then run the prerequisites check (plan Step 0) and do task 0.1, the monorepo scaffold. |
 | **Workstream owners** | Not yet assigned (§11.2: A Backend & economy · B App shell & social · C Games · D AI & content) |
 
 **Open blockers / decisions**
