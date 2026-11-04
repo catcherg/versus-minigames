@@ -1,0 +1,20 @@
+{
+  "name": "versus-scripts",
+  "private": true,
+  "type": "module",
+  "description": "Offline content scripts (trivia pipeline). Temporary standalone package until the Phase 0 pnpm workspace lands.",
+  "scripts": {
+    "generate-trivia": "tsx generate-trivia.ts",
+    "review-trivia": "tsx review-trivia.ts",
+    "test": "tsx --test lib/*.test.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.4.0"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.6",
+    "tsx": "4.23.15",
+    "typescript": "7.0.2"
+  }
+}

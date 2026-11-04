@@ -14,3 +14,19 @@ One entry per AI-assisted PR, using the template in `ROADMAP.md` Appendix B. Eac
 - **What we changed and why:** Nothing yet. Pending teammate review.
 - **Tests added:** None (docs only).
 - **Share:** mostly AI
+
+## 2026-11-04 · PR #3 · Trivia generation and review scripts (task 5.1, part 1)
+- **Author:** Arman
+- **Tool / model:** Claude Code (Claude Opus 5.5)
+- **Prompt:** Build the trivia content pipeline: pick 6 categories, write the generation prompt, `scripts/generate-trivia.ts` (saves to `content/trivia/pending/`) and `scripts/review-trivia.ts` (approve/edit/reject, records the reviewer). Stay out of root config, `apps/`, `packages/` and `supabase/` until the scaffold merges.
+- **What the AI produced:**
+  - `scripts/lib/trivia.ts`: question type, categories, validation, file helpers, stats.
+  - `scripts/generate-trivia.ts`: Claude API call with structured outputs, `effort: high`, a server-side refusal fallback, a 30/40/30 difficulty mix per batch, duplicate filtering against pending, approved and rejected questions, and a `--dry-run` mode.
+  - `scripts/review-trivia.ts`: interactive CLI with approve/edit/reject/skip/quit and `--stats`.
+  - `scripts/lib/trivia.test.ts`: 9 unit tests (node:test).
+  - `docs/ai/trivia-pipeline.md`.
+- **What we changed and why:**
+  - An end-to-end test with piped input showed that the review tool hung after the first answer. `readline`'s `rl.question()` drops lines that arrive before it's called, which also happens when a reviewer pastes several lines at once. Fixed by queueing input lines ourselves, then re-tested every path (approve, edit, reject, skip, quit, end of input).
+  - Moved `difficultyMix` into the shared lib so it can be tested without running the script.
+- **Tests added:** `scripts/lib/trivia.test.ts` (validation, normalization, difficulty mix, targets, counts), plus a manual end-to-end review run on a throwaway fixture.
+- **Share:** mostly AI
