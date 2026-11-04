@@ -14,3 +14,15 @@ One entry per AI-assisted PR, using the template in `ROADMAP.md` Appendix B. Eac
 - **What we changed and why:** Nothing yet. Pending teammate review.
 - **Tests added:** None (docs only).
 - **Share:** mostly AI
+
+## 2026-11-04 · PR #3 · Phase 0 Foundations plan
+- **Author:** Catcher
+- **Tool / model:** Claude Code (Claude Opus 5.5)
+- **Prompt:** Read ROADMAP.md §0–§10 and §11 Phase 0, then write `docs/plans/phase-0-foundations.md` covering tasks 0.1–0.7 (files, configs, interfaces, tests, verification commands, step order), grouped into small PRs, with every human-only step marked. Plan only, no code.
+- **What the AI produced:**
+  - `docs/plans/phase-0-foundations.md`: a prerequisites check, the PR map (a–e), task-by-task steps, a human-checkpoint table (H0–H10) and a risks table.
+  - Key choices: `game-core` uses explicit `.ts` import extensions so Deno can import it directly; a single `_shared/game-core.ts` bridge with an esbuild fallback; ESLint rules that enforce `game-core` purity (§3.8); a `development-simulator` EAS profile as the Apple-account fallback.
+  - `CLAUDE.md` status update.
+- **What we changed and why:** Nothing yet. Pending teammate review.
+- **Tests added:** None (docs only).
+- **Share:** mostly AI
