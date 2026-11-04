@@ -14,3 +14,16 @@ One entry per AI-assisted PR, using the template in `ROADMAP.md` Appendix B. Eac
 - **What we changed and why:** Nothing yet. Pending teammate review.
 - **Tests added:** None (docs only).
 - **Share:** mostly AI
+
+## 2026-11-04 · PR #2 · Add PR template, ADR template and cheat sheet
+- **Author:** Arman
+- **Tool / model:** Claude Code (Claude Opus 5.5)
+- **Prompt:** Do the warm-up PR from what's left of task 0.6: PR template from Appendix C, an ADR template, and the spec PDFs in `docs/spec/`.
+- **What the AI produced:**
+  - `.github/pull_request_template.md`: copied verbatim from ROADMAP Appendix C.
+  - `docs/decisions/0000-template.md`: ADR template (status, context, options, decision, consequences).
+  - `docs/spec/cis370-exam2-cheatsheet.pdf`: the team's CIS 370 Ch. 5–8 cheat sheet.
+  - Updated the `CLAUDE.md` blocker list: only the pitch deck is still missing.
+- **What we changed and why:** The pitch deck PDF wasn't available locally, so it's left for a follow-up.
+- **Tests added:** None (docs only).
+- **Share:** mostly AI
