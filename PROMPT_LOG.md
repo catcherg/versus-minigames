@@ -15,7 +15,7 @@ One entry per AI-assisted PR, using the template in `ROADMAP.md` Appendix B. Eac
 - **Tests added:** None (docs only).
 - **Share:** mostly AI
 
-## 2026-11-04 · PR #3 · Trivia generation and review scripts (task 5.1, part 1)
+## 2026-11-04 · PR #4 · Trivia generation and review scripts (task 5.1, part 1)
 - **Author:** Arman
 - **Tool / model:** Claude Code (Claude Opus 5.5)
 - **Prompt:** Build the trivia content pipeline: pick 6 categories, write the generation prompt, `scripts/generate-trivia.ts` (saves to `content/trivia/pending/`) and `scripts/review-trivia.ts` (approve/edit/reject, records the reviewer). Stay out of root config, `apps/`, `packages/` and `supabase/` until the scaffold merges.
