@@ -20,10 +20,18 @@ A friends-only mobile app where two players stake the same amount of **virtual c
 | | |
 |---|---|
 | **Week** | W1 (Nov 4 to Nov 10): Phase 0, then start Phase 1 |
-| **Current phase** | Phase 0 · Foundations, plan written, awaiting teammate approval |
-| **Repo contents** | `README.md`, `ROADMAP.md`, `CLAUDE.md`, `PROMPT_LOG.md`. No scaffold yet. |
-| **Next step** | Get a teammate to approve `docs/plans/phase-0-foundations.md` (§0.2, PR #3). Then run the prerequisites check (plan Step 0) and do task 0.1, the monorepo scaffold. |
+| **Current phase** | Phase 0 · Foundations, in progress. PR (a) scaffold + versions ADR is pushed on `chore/scaffold`; the PR isn't opened yet |
+| **Repo contents** | pnpm monorepo: `apps/mobile` (Expo SDK 58, routes in `src/app/`), `packages/game-core` (Vitest), `supabase/` (config + pgTAP smoke test). Versions pinned in `docs/decisions/0002-versions.md`. |
+| **Next step** | Resume PR (a) on `chore/scaffold`. Remaining steps are listed under "Resume checklist" below. |
 | **Workstream owners** | Not yet assigned (§11.2: A Backend & economy · B App shell & social · C Games · D AI & content) |
+
+**Resume checklist for PR (a)** (session paused 2026-11-04 ~16:50)
+
+1. **OrbStack:** at pause it was stuck on "starting" (its log ended at phase `create_vm`, with no error). Quit and reopen it from the menu bar. Check System Settings → Privacy & Security for a pending OrbStack approval. Its `docker` CLI isn't on PATH yet. Use `/Applications/OrbStack.app/Contents/MacOS/xbin/docker` until OrbStack's setup adds `~/.orbstack/bin`.
+2. **pgTAP:** `pnpm exec supabase start && pnpm exec supabase test db`. Expect `000_smoke.test.sql` to pass.
+3. **iOS boot:** `LANG=en_US.UTF-8 pnpm --filter @versus/mobile ios` (`pod install` already ran in `apps/mobile/ios`, which is git-ignored). The first build was stopped mid-compile on purpose, not because it failed. Take a simulator screenshot for the PR.
+4. **Android boot:** install Android Studio + JDK 17 and create an emulator (Catcher chose to do this later). Then `pnpm --filter @versus/mobile android`. Tick 0.1 in ROADMAP only after both boots.
+5. Open PR (a) with the Appendix C checklist, then do task 0.3.
 
 **Open blockers / decisions**
 
@@ -123,12 +131,21 @@ TypeScript (strict) · pnpm workspaces (`node-linker=hoisted`) · Expo + Expo Ro
 ## Commands (fill in as Phase 0 lands)
 
 ```bash
-pnpm install
+pnpm install                                # Node 26 LTS + pnpm 12 (packageManager pins it)
 pnpm lint && pnpm typecheck && pnpm test   # after every task
-supabase start                              # local stack (Docker)
-supabase test db                            # pgTAP, whenever SQL changes
-deno test                                   # API tests in supabase/functions
+pnpm format                                 # Prettier write (CI runs pnpm format:check)
+pnpm exec supabase start                    # local stack (needs Docker / OrbStack running)
+pnpm exec supabase test db                  # pgTAP, whenever SQL changes
+deno test                                   # API tests in supabase/functions (from task 0.3)
+pnpm --filter @versus/mobile ios            # build + run dev build on the iOS simulator
+pnpm --filter @versus/mobile android        # build + run dev build on the Android emulator
+pnpm --filter @versus/mobile start          # Metro for an installed dev build
+pnpm dlx expo-doctor                        # (in apps/mobile) Expo dependency health check
 ```
+
+- The Supabase CLI is a pinned repo devDependency. Use `pnpm exec supabase …`, not a global install.
+- pnpm settings (`nodeLinker: hoisted`, overrides) live in `pnpm-workspace.yaml`. pnpm 12 ignores them in `.npmrc`.
+- pnpm 12 refuses packages published less than 24 h ago (`minimumReleaseAge`). Keep that policy on. If an install fails on it, resolve to the previous patch or wait.
 
 ## ROADMAP.md section index
 

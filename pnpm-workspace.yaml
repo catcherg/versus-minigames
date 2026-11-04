@@ -1,0 +1,11 @@
+packages:
+  - apps/*
+  - packages/*
+
+# Hoisted node_modules: the most reliable layout for React Native / Metro (ROADMAP §4).
+# pnpm 11+ reads node_modules layout settings only from this file, not from .npmrc.
+nodeLinker: hoisted
+
+# Keep Expo's transitive react-dom in lockstep with the React version Expo SDK 58 pins.
+overrides:
+  react-dom: 19.3.0

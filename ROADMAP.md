@@ -16,7 +16,7 @@
 
 | Phase | Name | Target week | Status | Owner |
 |---|---|---|---|---|
-| 0 | Foundations | W1 | ☐ Not started | |
+| 0 | Foundations | W1 | ◐ In progress | |
 | 1 | Accounts & social graph | W1–W2 | ☐ Not started | |
 | 2 | Coin wallet & ledger | W2 | ☐ Not started | |
 | 3 | Match engine (with `dev_tap`) | W2–W3 | ☐ Not started | |
@@ -901,7 +901,7 @@ Everyone does Phase 0 together. After task 3.1 lands the `GameModule` contract, 
 
 - [ ] **0.1 Monorepo scaffold.** pnpm workspaces with `apps/mobile` (Expo + Router + TypeScript strict + `expo-dev-client`), `packages/game-core` (Vitest), `supabase/` (`supabase init`). ESLint, Prettier, `.editorconfig`, `.npmrc` with `node-linker=hoisted`. Root scripts: `lint`, `typecheck`, `test`.
   *Accept:* `pnpm install && pnpm lint && pnpm typecheck && pnpm test` pass; the app boots on an iOS simulator and an Android emulator.
-- [ ] **0.2 Versions ADR.** Record pinned versions of Expo SDK, React Native, Skia, Reanimated, supabase-js, Supabase CLI, Deno and Hono in `docs/decisions/0002-versions.md`.
+- [x] **0.2 Versions ADR.** Record pinned versions of Expo SDK, React Native, Skia, Reanimated, supabase-js, Supabase CLI, Deno and Hono in `docs/decisions/0002-versions.md`.
 - [ ] **0.3 Shared-code spike (critical).** Prove `packages/game-core` imports in both Metro (app) and the Supabase Edge Function bundler (Deno). Add `GET /health` to `api` returning `game-core`'s version, and show the same version on an app debug screen. If the Deno side can't import the workspace package, add a build step that bundles `game-core` into `supabase/functions/_shared/game-core.js` with esbuild. Record the outcome in `docs/decisions/0001-shared-code.md`.
   *Accept:* local `curl …/functions/v1/api/health` and the app show the same `game-core` version.
 - [ ] **0.4 Dev environment.** `.devcontainer/` for Codespaces (Node LTS, pnpm, Deno, Supabase CLI, Docker-in-Docker). README quickstart. Create the hosted `dev` Supabase project; document how phones connect to it.

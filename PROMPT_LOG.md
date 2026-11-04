@@ -26,3 +26,24 @@ One entry per AI-assisted PR, using the template in `ROADMAP.md` Appendix B. Eac
 - **What we changed and why:** Nothing yet. Pending teammate review.
 - **Tests added:** None (docs only).
 - **Share:** mostly AI
+
+## 2026-11-04 · PR #4 · Phase 0 (a): monorepo scaffold + versions ADR
+- **Author:** Catcher
+- **Tool / model:** Claude Code (Claude Opus 5.5)
+- **Prompt:** Execute the approved Phase 0 plan, starting with the prerequisites check, task 0.1 (scaffold) and task 0.2 (versions ADR), with versions looked up in official sources rather than memory.
+- **What the AI produced:**
+  - Root workspace: `package.json` (lint/typecheck/test/format scripts), `pnpm-workspace.yaml`, strict `tsconfig.base.json`, ESLint flat config, Prettier, `.editorconfig`, `.nvmrc`, `.gitignore` (env, Supabase, EAS and Sentry files), `.env.example`.
+  - `packages/game-core` with a test-first `GAME_CORE_VERSION`. ESLint purity rules ban `Math.random`, `Date.now`, `new Date()`, `any`, and React/Supabase/Expo imports (each one shown failing on purpose).
+  - `apps/mobile`: the Expo SDK 58 template stripped to a minimal Stack + home screen, `app.config.ts` (bundle id `com.versusminigames.app`, scheme `versus`), and the §4 stack packages installed via `expo install`.
+  - `supabase/` from `supabase init` (Supabase CLI pinned as a devDependency) plus a pgTAP smoke test.
+  - `docs/decisions/0002-versions.md`, README, CLAUDE.md commands and status.
+- **What we changed and why:**
+  - TypeScript stays on 6.0.3, not 7.0: typescript-eslint supports only `<6.1.0`.
+  - ESLint stays on 9.39.5, not 10: `eslint-config-expo`'s plugins declare ESLint 9 at most.
+  - `nodeLinker: hoisted` moved from `.npmrc` (as the plan said) to `pnpm-workspace.yaml`. pnpm 12 ignores the setting in `.npmrc`, so the plan was wrong for this pnpm version.
+  - pnpm 12's 24 h `minimumReleaseAge` rejected Expo patches published the day before. We kept the policy on and resolved five packages one patch back (follow-up noted in ADR 0002).
+  - Routes live in `apps/mobile/src/app/` (the SDK 58 template convention), not `apps/mobile/app/` as ROADMAP §6 sketched.
+  - Removed the template's `.claude/settings.json` (it enabled a Claude plugin), web-only files, the demo screens and the template LICENSE.
+  - Homebrew's Supabase tap failed because the Command Line Tools are outdated, so the Supabase CLI is a pinned npm devDependency instead (better for CI anyway).
+- **Tests added:** `packages/game-core/test/version.test.ts`, `supabase/tests/database/000_smoke.test.sql`.
+- **Share:** mostly AI
