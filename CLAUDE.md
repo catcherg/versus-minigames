@@ -1,0 +1,141 @@
+# Versus Minigames: Project Brain
+
+This file is the working memory for the project. It loads automatically into every Claude Code session.
+
+- **`ROADMAP.md` is the source of truth** for V1 scope, constraints, schema, rules and task order. It is imported in full at the bottom of this file.
+- This file is the quick-reference layer on top of it, plus the live project status.
+- If the two ever disagree, `ROADMAP.md` wins. Fix this file to match.
+- Tick task checkboxes and phase status in `ROADMAP.md` (§11 and the Status table), not here.
+
+## What we're building
+
+A friends-only mobile app where two players stake the same amount of **virtual coins** (no cash value) on a head-to-head skill game that lasts two minutes or less. The **server verifies every score**, and the winner's wallet gets the pot minus a 10% fee. V1 ships three games (Darts, Trivia, Word Race), with Pool as a stretch goal. It also ships Elo ratings with a stake guardrail, one AI opponent (the Darts Bot), and AI features that map to CIS 370 course concepts.
+
+- **Team:** Zach · Catcher · Jackson · Arman (Fall 2026 Artificial Intelligence class)
+- **Repo:** https://github.com/catcherg/versus-minigames (private, default branch `main`)
+- **Demo target:** about Tue 15 Dec 2026 (§11.1, §14 #1)
+
+## Current status (update at the end of every task)
+
+| | |
+|---|---|
+| **Week** | W1 (Nov 4 to Nov 10): Phase 0, then start Phase 1 |
+| **Current phase** | Phase 0 · Foundations, not started |
+| **Repo contents** | `README.md`, `ROADMAP.md`, `CLAUDE.md`, `PROMPT_LOG.md`. No scaffold yet. |
+| **Next step** | Write `docs/plans/phase-0-foundations.md` and get a teammate to approve it (§0.2). Then do task 0.1, the monorepo scaffold. |
+| **Workstream owners** | Not yet assigned (§11.2: A Backend & economy · B App shell & social · C Games · D AI & content) |
+
+**Open blockers / decisions**
+
+- [ ] Who owns the paid Apple Developer account? Task 0.7 needs it for iOS device builds and TestFlight (§14 #6).
+- [ ] The pitch deck and the CIS 370 cheat sheet are not in the repo yet. Save them as `docs/spec/versus-minigames-deck.pdf` and `docs/spec/cis370-exam2-cheatsheet.pdf`.
+- [ ] Confirm the real demo date and adjust §11.1 to match.
+
+**Spec gaps found in review (resolve them in the Phase 5 plan and record the fix in an ADR)**
+
+- **Trivia round length exceeds the 120 s cap.** The worst case under §9.3 is a 3 s first reveal + 10 × 11.5 s timeouts + 9 × 1.5 s gaps = about 131.5 s. That is more than `LIMITS.MAX_ROUND_MS` (120 s, §3.9). Even fast play takes about 116.5 s plus network round trips.
+- **Trivia has no explicit timeout or skip action.** A question only "times out" when an answer arrives, and `choice` must be 0–3. Add `{ type: 'timeout', q }` (or `choice: null`) so an idle player can advance.
+- **Early answers can score above the per-question max.** Questions are sent before `revealAt`, so an answer that arrives early makes `serverMs` negative. Then `t < 0` and the points go above 150 (an answer 2 s early scores 160). Fix: reject answers with `serverMs < 0`, and clamp `t` to `[0, 10_000]`. That clamp also stops the score from going below 100 for slow correct answers.
+
+## Non-negotiables (§3): stop and ask before any exception
+
+1. **No real money.** No Stripe, no purchases, no cash-out, no coin transfers between users, in any form.
+2. **Server-authoritative.** Clients send inputs only (aim, release time, answer choice, word). No API accepts a score.
+3. **Skill only.** Every seeded element (sway, question set and order, grid, rack) is identical for both players.
+4. **Equal stakes**, locked in escrow before either player can start.
+5. **Fee** = `floor(pot × 10%)`, paid to the house. Winner gets `pot − fee`. A draw refunds both stakes in full with no fee.
+6. **Money writes are server-only.** Clients get no writes on `accounts`, `ledger_*`, `matches`, `match_players`, `match_actions`, `match_secrets` or `ratings`. RLS is on for **every** table.
+7. **The ledger is append-only and double-entry.** Each transaction's entries sum to 0. User and escrow balances are never negative. `ledger_invariant()` = 0.
+8. **`game-core` is pure and deterministic.** No React, no Supabase, no `Math.random`, no `Date.now`, no `any`.
+9. **Rounds are 2 minutes or less.** Hidden info (seeds, answers, word lists) stays server-side. Opponent scores stay hidden in async mode until the viewer finishes.
+10. **Distribution:** dev builds, TestFlight internal testing and EAS internal distribution only.
+11. **Every AI-assisted change gets a `PROMPT_LOG.md` entry** (Appendix B).
+12. **TypeScript `strict: true` everywhere.** Every match stores `rules_version`.
+13. **EV numbers are informational only.** Never recommend a stake or nudge toward a bigger one.
+
+## Working agreement (§0)
+
+- **Scope:** build only what §2 marks in scope. Anything on the out-of-scope list means you say so and ask first. That list includes stranger matchmaking, tournaments, leaderboards, chat, ML anti-cheat, bots for games other than darts, stake recommendations, a web app and public store release.
+- **Plan, then build:** each phase starts with `docs/plans/phase-<n>-<slug>.md` (exact files, interfaces, tests, steps). Wait for a teammate's approval before executing it.
+- **Tests first** for everything in `packages/game-core` and for every SQL function that moves coins.
+- **Locked decisions** change only through a human-approved ADR in `docs/decisions/`. These are the stack (§4), the schema shape (§7), and the economy and match rules (§8).
+- **After every task:**
+  1. Run `pnpm lint && pnpm typecheck && pnpm test`, plus `supabase test db` if SQL changed.
+  2. Tick the box in `ROADMAP.md` §11.
+  3. Append a `PROMPT_LOG.md` entry.
+  4. Make a Conventional Commit (`feat:` / `fix:` / `test:` / `chore:`).
+  5. Update **Current status** above.
+- **Evidence before "done":** include the test output, or a screenshot for UI work.
+- **Library APIs:** check the official docs for the versions pinned in ADR 0002, not memory. Expo, Supabase, Skia and Reanimated change often.
+- **Reviews:** a human reviews every PR. Any PR that touches the ledger, settlement or RLS needs **two** human reviewers. `main` is protected (PR + 1 review + green CI, set up in task 0.5).
+- **Course write-ups:** when a §10.4 feature lands, add `docs/ai/<topic>.md` covering the concept, the lecture, how we applied it, and measured results.
+- **Secrets:** use `.env.local` for the app and `supabase secrets` for functions. The service-role key never ships in the app.
+
+## Stack (locked, §4)
+
+TypeScript (strict) · pnpm workspaces (`node-linker=hoisted`) · Expo + Expo Router + `expo-dev-client` · TanStack Query · Zustand · React Native Skia + Reanimated + Gesture Handler · Matter.js (pool, server-side) · Supabase (Postgres + RLS, email-OTP Auth, Realtime, one `api` Edge Function on Hono, `pg_cron` + `pg_net`) · Vitest / pgTAP / `deno test` / Maestro · GitHub Actions + EAS · Sentry · Codespaces devcontainer.
+
+## Architecture in brief (§5)
+
+- **Write path:** every mutation goes through the `api` Edge Function. It verifies the JWT, loads state with the service-role client, runs `game-core`, then calls **one SQL function that writes everything in one transaction**.
+- **Read path:** the app reads its own rows with `supabase-js` under RLS. Match detail goes through `get_match_view()`, which redacts the opponent's score and state.
+- **Live path:** the app gets Postgres Changes on `matches`, plus a private Broadcast channel `live:<matchId>` that only `api` writes to.
+- **Shared rules:** `packages/game-core` runs authoritatively on the server and for previews and the practice bot on the phone. Task 0.3 is the critical spike that proves it imports in both Metro and Deno.
+
+## Where things live (§6)
+
+| Path | What |
+|---|---|
+| `apps/mobile/` | Expo app: `app/` routes, `src/games/<game>/` renderers + registry, `src/api/` typed client |
+| `packages/game-core/` | Pure rules: `types.ts` (GameModule contract, §9.0), `config.ts` (Appendix A), `rng.ts`, `economy.ts`, `elo.ts`, `guardrail.ts`, `games/`, `ai/darts-bot.ts`, `integrity/` |
+| `supabase/` | `migrations/0001…0005`, `seed.sql`, `tests/` (pgTAP), `functions/api/` (Hono) + `functions/_shared/` |
+| `scripts/` | Trivia generate/review, board annealer, bot heatmaps and calibration, tamper suite, void-match |
+| `content/` | `trivia/{pending,approved}`, `wordlists/` |
+| `docs/` | `spec/`, `decisions/` (ADRs), `plans/` (one per phase), `ai/` (course-concept write-ups), `demo-script.md` |
+| `web/` | Landing page + `apple-app-site-association` + `assetlinks.json` for invite links |
+
+## Key numbers (from Appendix A / §8; `config.ts` is the code source of truth)
+
+- **Economy:**
+  - Starter grant: 1,000 coins. Refill: +500 when the balance is below 50, at most once per 24 h.
+  - Stakes run from 10 to 500 in steps of 5. Pot = 2 × stake. Fee = 10%.
+  - Expected value: `EV = stake × (1.8p − 1)`. Break-even is p ≈ 55.6%, about +39 Elo.
+- **Elo:** start at 1200. K = 40 for the first 15 rated games, then 20. Rated: challenges and quick-match. Unrated: practice and `dev_tap`.
+- **Guardrail:**
+  - Gap labels: Even < 100, Tough 100–299, Long shot ≥ 300.
+  - A gap of 300 or more shows a warning that must be confirmed. A gap of 500 or more caps the stake at `min_stake`.
+  - If either player has fewer than 5 rated games, the stake is capped at 100.
+- **Timers:** 24 h to respond, 24 h to play, round deadline = start + limit + 5 s grace. Live mode: both players ready within 120 s, then a 3 s countdown. The sweep runs every minute.
+- **Games:**
+  - `dev_tap`: 5 s of tapping, dev builds only.
+  - Darts: 9 darts, max 540, 90 s.
+  - Trivia: 10 questions, ≤ 10 s each, max 1,500.
+  - Word Race: 4×4 grid, 90 s, boards with 50–80 words.
+  - Pool: 10 shots or 120 s, stretch goal.
+- **Darts Bot:** 5 levels at Elo 800 / 1000 / 1200 / 1400 / 1600. Calibrated so the stronger of two adjacent levels wins about 76% of the time.
+
+## Conventions
+
+- Game ids are snake_case (`word_race`). Folders are kebab-case (`word-race/`).
+- SQL is snake_case. TypeScript is camelCase. React components are PascalCase.
+- Keep files small with clear homes. Game-specific code goes in that game's folder on both client and server. Shared rules go in `game-core`.
+
+## Commands (fill in as Phase 0 lands)
+
+```bash
+pnpm install
+pnpm lint && pnpm typecheck && pnpm test   # after every task
+supabase start                              # local stack (Docker)
+supabase test db                            # pgTAP, whenever SQL changes
+deno test                                   # API tests in supabase/functions
+```
+
+## ROADMAP.md section index
+
+§0 working agreement · §1 product and journeys · §2 scope, cut order and never-cut list · §3 global constraints · §4 stack · §5 architecture + API routes · §6 repo layout · §7 data model, SQL functions, RLS · §8 match lifecycle, settlement, timers, economy, EV · §9 game specs and the GameModule contract · §10 AI (Elo, guardrail, Darts Bot, integrity, course concepts §10.3–§10.5) · §11 calendar, workstreams, Phases 0–9 · §12 testing strategy · §13 V1 definition of done · §14 open decisions · Appendix A constants · B prompt-log template · C PR template · D demo script · E original CLAUDE.md stub
+
+---
+
+## Full roadmap (imported)
+
+@ROADMAP.md
