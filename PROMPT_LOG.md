@@ -27,7 +27,7 @@ One entry per AI-assisted PR, using the template in `ROADMAP.md` Appendix B. Eac
 - **Tests added:** None (docs only).
 - **Share:** mostly AI
 
-## 2026-11-04 · PR #4 · Phase 0 (a): monorepo scaffold + versions ADR
+## 2026-11-04 · PR #5 · Phase 0 (a): monorepo scaffold + versions ADR
 - **Author:** Catcher
 - **Tool / model:** Claude Code (Claude Opus 5.5)
 - **Prompt:** Execute the approved Phase 0 plan, starting with the prerequisites check, task 0.1 (scaffold) and task 0.2 (versions ADR), with versions looked up in official sources rather than memory.

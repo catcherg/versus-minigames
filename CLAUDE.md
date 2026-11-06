@@ -27,11 +27,12 @@ A friends-only mobile app where two players stake the same amount of **virtual c
 
 **Resume checklist for PR (a)** (session paused 2026-11-04 ~16:50)
 
-1. **OrbStack:** at pause it was stuck on "starting" (its log ended at phase `create_vm`, with no error). Quit and reopen it from the menu bar. Check System Settings → Privacy & Security for a pending OrbStack approval. Its `docker` CLI isn't on PATH yet. Use `/Applications/OrbStack.app/Contents/MacOS/xbin/docker` until OrbStack's setup adds `~/.orbstack/bin`.
+1. **OrbStack:** it hung at `create_vm` because it needed a macOS software update (Catcher installed it 2026-11-06, which rebooted the Mac). After the reboot, open OrbStack and confirm `docker info` works. Until OrbStack's setup adds `~/.orbstack/bin` to PATH, use `/Applications/OrbStack.app/Contents/MacOS/xbin/docker`.
+1b. **Expo patch bump:** the 24 h release-age window has passed, so run `pnpm dlx expo install --check` in `apps/mobile` (ADR 0002 follow-up) and re-run `expo-doctor`.
 2. **pgTAP:** `pnpm exec supabase start && pnpm exec supabase test db`. Expect `000_smoke.test.sql` to pass.
 3. **iOS boot:** `LANG=en_US.UTF-8 pnpm --filter @versus/mobile ios` (`pod install` already ran in `apps/mobile/ios`, which is git-ignored). The first build was stopped mid-compile on purpose, not because it failed. Take a simulator screenshot for the PR.
 4. **Android boot:** install Android Studio + JDK 17 and create an emulator (Catcher chose to do this later). Then `pnpm --filter @versus/mobile android`. Tick 0.1 in ROADMAP only after both boots.
-5. Open PR (a) with the Appendix C checklist, then do task 0.3.
+5. Open PR (a) with the Appendix C checklist (it will be PR #5; #4 is the teammate's trivia PR), then do task 0.3.
 
 **Open blockers / decisions**
 
