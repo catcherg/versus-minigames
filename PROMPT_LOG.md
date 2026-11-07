@@ -49,3 +49,20 @@ One entry per AI-assisted PR, using the template in `ROADMAP.md` Appendix B. Eac
   - OrbStack (Docker) hung at VM creation until a macOS update was installed. `.claude/worktrees/` was added to `.gitignore` for local agent worktrees.
 - **Tests added:** `packages/game-core/test/version.test.ts` (2 passing), `supabase/tests/database/000_smoke.test.sql` (pgTAP, passing). Boot evidence: `docs/evidence/phase-0/0.1-ios-simulator-boot.png`. The Android boot is still pending.
 - **Share:** mostly AI
+
+## 2026-11-07 · PR #6 · ci: GitHub Actions for lint, typecheck, tests, pgTAP and Deno (task 0.5)
+- **Author:** Catcher
+- **Tool / model:** Claude Code (Claude Opus 5.5), run as a parallel subagent in its own git worktree
+- **Prompt:** Implement task 0.5 from `docs/plans/phase-0-foundations.md`: `.github/workflows/ci.yml` with jobs `js`, `functions` and `db`. Check each action's current major version. Use the Node/pnpm/Deno/Supabase CLI pins from ADR 0002. The Deno job must pass cleanly until task 0.3 adds `supabase/functions/api/deno.json`.
+- **What the AI produced:** `.github/workflows/ci.yml`:
+  - `js`: `pnpm install --frozen-lockfile`, format:check, lint, typecheck, Vitest.
+  - `functions`: a detect step, then `deno lint` / `deno check` / `deno test` on Deno 2.9.8.
+  - `db`: `pnpm exec supabase db start` + `supabase test db`.
+  - Workflow-level `permissions: contents: read`, concurrency cancel-in-progress, job timeouts.
+- **What we changed and why:**
+  - Updated the action majors from the plan after checking each repo's releases: checkout v4→v7, pnpm/action-setup v4→v6, setup-node v4→v7. setup-deno stays on v2.
+  - Dropped `supabase/setup-cli` in favour of `pnpm exec supabase`, so the CLI version comes only from the lockfile.
+  - Added a detect step because `hashFiles()` isn't allowed in a job-level `if:`.
+  - The worktree started on `main`, so the agent explicitly branched from `chore/scaffold`. The main session rebased it onto the latest scaffold and opened the PR stacked on #5.
+- **Tests added:** none (CI config). Verified locally: format:check, lint, typecheck and Vitest pass in a fresh worktree; the YAML parses; the detect logic works with and without `deno.json`. The first CI run is on this PR.
+- **Share:** mostly AI
