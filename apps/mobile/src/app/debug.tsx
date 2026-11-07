@@ -1,9 +1,11 @@
+import * as Sentry from '@sentry/react-native';
 import { GAME_CORE_VERSION } from '@versus/game-core';
 import { Redirect, Stack } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { fetchHealth, type Health } from '@/api/health';
+import { isSentryEnabled, sentryEnvironment } from '@/lib/sentry';
 
 type HealthState =
   { kind: 'loading' } | { kind: 'error'; message: string } | { kind: 'ok'; health: Health };
@@ -13,7 +15,10 @@ export default function DebugRoute() {
   return __DEV__ ? <DebugScreen /> : <Redirect href="/" />;
 }
 
-/** Task 0.3: proves the app and the `api` Edge Function run the same game-core build. */
+/**
+ * Task 0.3: proves the app and the `api` Edge Function run the same game-core build.
+ * Task 0.7: sends a test error to Sentry.
+ */
 function DebugScreen() {
   const [state, setState] = useState<HealthState>({ kind: 'loading' });
   const [attempt, setAttempt] = useState(0);
@@ -83,7 +88,37 @@ function DebugScreen() {
       >
         <Text style={styles.buttonText}>Check again</Text>
       </Pressable>
+
+      <SentryCheck />
     </ScrollView>
+  );
+}
+
+function SentryCheck() {
+  const [result, setResult] = useState<string | null>(null);
+  const enabled = isSentryEnabled();
+
+  const sendTestError = () => {
+    const eventId = Sentry.captureException(new Error('versus sentry test'));
+    setResult(
+      enabled
+        ? `Sent test error (event ${eventId})`
+        : 'Not sent: Sentry is off (set EXPO_PUBLIC_SENTRY_DSN in apps/mobile/.env.local)',
+    );
+  };
+
+  return (
+    <>
+      <Row label="Sentry" value={enabled ? `on (${sentryEnvironment()})` : 'off (no DSN)'} />
+      <Pressable
+        accessibilityRole="button"
+        onPress={sendTestError}
+        style={({ pressed }) => [styles.button, pressed && styles.buttonPressed]}
+      >
+        <Text style={styles.buttonText}>Send test error</Text>
+      </Pressable>
+      {result ? <Text style={styles.muted}>{result}</Text> : null}
+    </>
   );
 }
 

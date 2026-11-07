@@ -9,3 +9,10 @@ nodeLinker: hoisted
 # Keep Expo's transitive react-dom in lockstep with the React version Expo SDK 58 pins.
 overrides:
   react-dom: 19.3.0
+
+# Dependency install scripts are denied unless reviewed here (pnpm 12 `strictDepBuilds`).
+# @sentry/cli's postinstall only downloads a fallback binary when its optional platform package
+# (@sentry/cli-darwin, @sentry/cli-linux-x64, ...) is missing. pnpm installs that package, so the
+# script is not needed and stays off.
+allowBuilds:
+  '@sentry/cli': false
