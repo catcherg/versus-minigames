@@ -64,5 +64,6 @@ One entry per AI-assisted PR, using the template in `ROADMAP.md` Appendix B. Eac
   - Dropped `supabase/setup-cli` in favour of `pnpm exec supabase`, so the CLI version comes only from the lockfile.
   - Added a detect step because `hashFiles()` isn't allowed in a job-level `if:`.
   - The worktree started on `main`, so the agent explicitly branched from `chore/scaffold`. The main session rebased it onto the latest scaffold and opened the PR stacked on #5.
-- **Tests added:** none (CI config). Verified locally: format:check, lint, typecheck and Vitest pass in a fresh worktree; the YAML parses; the detect logic works with and without `deno.json`. The first CI run is on this PR.
+- **Tests added:** none (CI config). Verified locally: format:check, lint, typecheck and Vitest pass in a fresh worktree; the YAML parses; the detect logic works with and without `deno.json`. The first CI run on this PR was green: `js` 49 s, `functions` 7 s (skipped as designed), `db` 2m12s (pgTAP on the runner).
+- **Branch protection (applied 2026-11-07 with Catcher's explicit OK, via `gh api`):** `main` requires a PR with 1 approving review, dismisses stale approvals, and requires the checks `js`, `functions` and `db` with branches up to date. Conversations must be resolved. No force-pushes or deletions. Admins are not enforced, so the repo admin can still repair a broken `main`.
 - **Share:** mostly AI

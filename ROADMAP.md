@@ -906,7 +906,7 @@ Everyone does Phase 0 together. After task 3.1 lands the `GameModule` contract, 
   *Accept:* local `curl …/functions/v1/api/health` and the app show the same `game-core` version.
 - [ ] **0.4 Dev environment.** `.devcontainer/` for Codespaces (Node LTS, pnpm, Deno, Supabase CLI, Docker-in-Docker). README quickstart. Create the hosted `dev` Supabase project; document how phones connect to it.
   *Accept:* a teammate who has never touched the repo runs `supabase start` and the tests in a Codespace in under 15 minutes.
-- [ ] **0.5 CI.** GitHub Actions on every PR: install, lint, typecheck, Vitest, `supabase start` + `supabase test db`, `deno test` for functions. Branch protection on `main`: PR + 1 review + green CI.
+- [x] **0.5 CI.** GitHub Actions on every PR: install, lint, typecheck, Vitest, `supabase start` + `supabase test db`, `deno test` for functions. Branch protection on `main`: PR + 1 review + green CI.
 - [ ] **0.6 Process files.** `PROMPT_LOG.md` (Appendix B), `.github/pull_request_template.md` (Appendix C), `docs/decisions/` ADR template, `CLAUDE.md` (Appendix E), deck saved to `docs/spec/`.
 - [ ] **0.7 Builds and monitoring.** EAS project with `development` and `preview` profiles; Sentry wired (a test error shows up). Confirm who owns the paid Apple Developer account (needed for iOS device builds and TestFlight).
   *Accept:* a development build installed on at least one iPhone and one Android phone; the test error is visible in Sentry.
