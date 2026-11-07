@@ -45,5 +45,7 @@ One entry per AI-assisted PR, using the template in `ROADMAP.md` Appendix B. Eac
   - Routes live in `apps/mobile/src/app/` (the SDK 58 template convention), not `apps/mobile/app/` as ROADMAP §6 sketched.
   - Removed the template's `.claude/settings.json` (it enabled a Claude plugin), web-only files, the demo screens and the template LICENSE.
   - Homebrew's Supabase tap failed because the Command Line Tools are outdated, so the Supabase CLI is a pinned npm devDependency instead (better for CI anyway).
-- **Tests added:** `packages/game-core/test/version.test.ts`, `supabase/tests/database/000_smoke.test.sql`.
+  - On 2026-11-07, once they were older than 24 h, the five held-back Expo patches were bumped (`expo-doctor` 20/20). The git-ignored `ios/` folder was regenerated with `expo prebuild --clean` because its old `Podfile.lock` pinned the previous `ExpoModulesCore`.
+  - OrbStack (Docker) hung at VM creation until a macOS update was installed. `.claude/worktrees/` was added to `.gitignore` for local agent worktrees.
+- **Tests added:** `packages/game-core/test/version.test.ts` (2 passing), `supabase/tests/database/000_smoke.test.sql` (pgTAP, passing). Boot evidence: `docs/evidence/phase-0/0.1-ios-simulator-boot.png`. The Android boot is still pending.
 - **Share:** mostly AI

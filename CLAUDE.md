@@ -20,19 +20,16 @@ A friends-only mobile app where two players stake the same amount of **virtual c
 | | |
 |---|---|
 | **Week** | W1 (Nov 4 to Nov 10): Phase 0, then start Phase 1 |
-| **Current phase** | Phase 0 · Foundations, in progress. PR (a) scaffold + versions ADR is pushed on `chore/scaffold`; the PR isn't opened yet |
+| **Current phase** | Phase 0 · Foundations, in progress (see Phase 0 progress below) |
 | **Repo contents** | pnpm monorepo: `apps/mobile` (Expo SDK 58, routes in `src/app/`), `packages/game-core` (Vitest), `supabase/` (config + pgTAP smoke test). Versions pinned in `docs/decisions/0002-versions.md`. |
-| **Next step** | Resume PR (a) on `chore/scaffold`. Remaining steps are listed under "Resume checklist" below. |
+| **Next step** | Android boot for PR #5; land the 0.3 / 0.4 / 0.5 PRs; then 0.7 (EAS + Sentry, with human steps). |
 | **Workstream owners** | Not yet assigned (§11.2: A Backend & economy · B App shell & social · C Games · D AI & content) |
 
-**Resume checklist for PR (a)** (session paused 2026-11-04 ~16:50)
+**Phase 0 progress**
 
-1. **OrbStack:** it hung at `create_vm` because it needed a macOS software update (Catcher installed it 2026-11-06, which rebooted the Mac). After the reboot, open OrbStack and confirm `docker info` works. Until OrbStack's setup adds `~/.orbstack/bin` to PATH, use `/Applications/OrbStack.app/Contents/MacOS/xbin/docker`.
-1b. **Expo patch bump:** the 24 h release-age window has passed, so run `pnpm dlx expo install --check` in `apps/mobile` (ADR 0002 follow-up) and re-run `expo-doctor`.
-2. **pgTAP:** `pnpm exec supabase start && pnpm exec supabase test db`. Expect `000_smoke.test.sql` to pass.
-3. **iOS boot:** `LANG=en_US.UTF-8 pnpm --filter @versus/mobile ios` (`pod install` already ran in `apps/mobile/ios`, which is git-ignored). The first build was stopped mid-compile on purpose, not because it failed. Take a simulator screenshot for the PR.
-4. **Android boot:** install Android Studio + JDK 17 and create an emulator (Catcher chose to do this later). Then `pnpm --filter @versus/mobile android`. Tick 0.1 in ROADMAP only after both boots.
-5. Open PR (a) with the Appendix C checklist (it will be PR #5; #4 is the teammate's trivia PR), then do task 0.3.
+- (a) scaffold + versions ADR: PR #5 open. pgTAP and the iOS simulator boot pass. **The Android emulator boot is still needed before merge** (Android Studio + JDK 17 + an AVD, then `pnpm --filter @versus/mobile android`). Tick 0.1 only after that.
+- (b) 0.3 shared-code spike, (c) 0.4 devcontainer, (d) 0.5 CI: built in parallel on `feat/shared-code-spike`, `chore/devcontainer` and `ci/github-actions`. Each is reviewed, rebased onto `chore/scaffold` and opened as a PR.
+- (e) 0.7 EAS + Sentry: not started. It needs human steps (Expo login, Sentry project, Apple account).
 
 **Open blockers / decisions**
 
@@ -147,6 +144,8 @@ pnpm dlx expo-doctor                        # (in apps/mobile) Expo dependency h
 - The Supabase CLI is a pinned repo devDependency. Use `pnpm exec supabase …`, not a global install.
 - pnpm settings (`nodeLinker: hoisted`, overrides) live in `pnpm-workspace.yaml`. pnpm 12 ignores them in `.npmrc`.
 - pnpm 12 refuses packages published less than 24 h ago (`minimumReleaseAge`). Keep that policy on. If an install fails on it, resolve to the previous patch or wait.
+- After bumping native (Expo) packages, regenerate the git-ignored native folders: `CI=1 pnpm exec expo prebuild --clean --platform ios` (in `apps/mobile`). A stale `Podfile.lock` makes `pod install` fail.
+- Docker comes from OrbStack (`~/.orbstack/bin/docker`). If `docker info` fails, run `orb start`. For pgTAP only, `pnpm exec supabase db start` is lighter than a full `supabase start`.
 
 ## ROADMAP.md section index
 

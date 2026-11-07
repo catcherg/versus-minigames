@@ -42,3 +42,6 @@ sentry.properties
 # OS / editors
 .DS_Store
 .idea/
+
+# Claude Code agent worktrees (local only)
+.claude/worktrees/
