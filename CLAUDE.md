@@ -20,10 +20,22 @@ A friends-only mobile app where two players stake the same amount of **virtual c
 | | |
 |---|---|
 | **Week** | W1 (Nov 4 to Nov 10): Phase 0, then start Phase 1 |
-| **Current phase** | Phase 0 · Foundations, plan written, awaiting teammate approval |
-| **Repo contents** | `README.md`, `ROADMAP.md`, `CLAUDE.md`, `PROMPT_LOG.md`. No scaffold yet. |
-| **Next step** | Get a teammate to approve `docs/plans/phase-0-foundations.md` (§0.2, PR #3). Then run the prerequisites check (plan Step 0) and do task 0.1, the monorepo scaffold. |
+| **Current phase** | Phase 0 · Foundations: code complete in PR #5 (waiting on review + human steps); Phase 1 plan written, waiting on approval |
+| **Repo contents** | pnpm monorepo: `apps/mobile` (Expo SDK 58, routes in `src/app/`, dev-only debug screen, Sentry), `packages/game-core` (Vitest), `supabase/` (config, pgTAP smoke test, `api` Edge Function with `/health`), CI, devcontainer, EAS profiles. ADRs 0001 (shared code) and 0002 (versions). |
+| **Next step** | Teammate review of PR #5 (all of Phase 0) and of the Phase 1 plan PR; the human steps below; then Phase 1 PR 1 (`feat/db-social-schema`). |
 | **Workstream owners** | Not yet assigned (§11.2: A Backend & economy · B App shell & social · C Games · D AI & content) |
+
+**Phase 0 progress** (everything is merged into `chore/scaffold`, which is PR #5 into `main`)
+
+- Done and verified: 0.2 versions ADR; 0.3 shared-code spike (plan A, no build step; `curl …/api/health` and the iOS debug screen both show `game-core` 0.1.0); 0.5 CI (`js` / `functions` / `db` green); `main` protected (PR + 1 review + those checks, conversations resolved, no force-push or deletion, admins not enforced).
+- Merged stacked PRs: #6 CI, #8 shared-code spike, #9 EAS + Sentry prep, #7 devcontainer + docs. Each was merged after green CI.
+- **To merge #5 into `main`:** one teammate approval, plus:
+  - 0.1: **Android emulator boot** (Android Studio + JDK 17 + an AVD, then `pnpm --filter @versus/mobile android`; also check the debug screen with `pnpm dev:api` running). Tick 0.1 after that.
+  - 0.4: a teammate's **Codespace timing test** (< 15 min) and the **hosted `dev` Supabase project**.
+  - 0.7: `eas login` + `eas init` (paste the projectId into `EAS_PROJECT_ID_COMMITTED` in `app.config.ts`), a Sentry project + DSN in `.env.local`, `eas env:set` for `SENTRY_AUTH_TOKEN`, an Android device build, an iOS simulator build, and the test error visible in Sentry. The Apple device build waits on the Apple account.
+- Teammate PRs #2 and #4 must merge `main` (with `ci.yml`) once #5 lands, so the required checks report on them.
+
+**Phase 1 (accounts & social graph):** the plan is `docs/plans/phase-1-accounts-social.md` (its own PR, stacked on #5): 8 PRs, migration 0001 + RLS + 114 pgTAP assertions, the team's open questions Q1–Q15, and human steps H0–H13. **No Phase 1 code until a teammate approves it (§0.2).**
 
 **Open blockers / decisions**
 
@@ -123,12 +135,30 @@ TypeScript (strict) · pnpm workspaces (`node-linker=hoisted`) · Expo + Expo Ro
 ## Commands (fill in as Phase 0 lands)
 
 ```bash
-pnpm install
+pnpm install                                # Node 26 LTS + pnpm 12 (packageManager pins it)
 pnpm lint && pnpm typecheck && pnpm test   # after every task
-supabase start                              # local stack (Docker)
-supabase test db                            # pgTAP, whenever SQL changes
-deno test                                   # API tests in supabase/functions
+pnpm format                                 # Prettier write (CI runs pnpm format:check)
+pnpm exec supabase start                    # local stack (needs Docker / OrbStack running)
+pnpm exec supabase test db                  # pgTAP, whenever SQL changes
+cd supabase/functions/api && deno task lint && deno task check && deno task test   # api Edge Function
+pnpm dev:api                                # local API: lean Supabase (db + kong + edge runtime) + serve `api`; keep it running
+pnpm dev:api:stop                           # stop the local Supabase stack
+curl http://127.0.0.1:54321/functions/v1/api/health   # expect {"status":"ok",…,"gameCore":"0.1.0"}
+pnpm --filter @versus/mobile ios            # build + run dev build on the iOS simulator
+pnpm --filter @versus/mobile android        # build + run dev build on the Android emulator
+pnpm --filter @versus/mobile start          # Metro for an installed dev build
+pnpm dlx expo-doctor                        # (in apps/mobile) Expo dependency health check
+pnpm dlx eas-cli@27.4.1 <cmd>               # (in apps/mobile) EAS CLI. Not a dependency, per EAS docs
 ```
+
+- The Supabase CLI is a pinned repo devDependency. Use `pnpm exec supabase …`, not a global install.
+- pnpm settings (`nodeLinker: hoisted`, overrides) live in `pnpm-workspace.yaml`. pnpm 12 ignores them in `.npmrc`.
+- pnpm 12 refuses packages published less than 24 h ago (`minimumReleaseAge`). Keep that policy on. If an install fails on it, resolve to the previous patch or wait.
+- pnpm 12 blocks dependency install scripts. Allow or deny each one in `pnpm-workspace.yaml` `allowBuilds` with a comment (`@sentry/cli` is denied: its optional platform package already ships the binary).
+- After bumping native (Expo) packages, regenerate the git-ignored native folders: `CI=1 pnpm exec expo prebuild --clean --platform ios` (in `apps/mobile`). A stale `Podfile.lock` makes `pod install` fail.
+- Server code imports `game-core` ONLY through `supabase/functions/_shared/game-core.ts` (ADR 0001). The CLI's import walker also scans comments, so never write an example `import`/`export … from` line in a comment there.
+- The app's debug screen says "server unreachable" when the local API isn't running. Start it with `pnpm dev:api` (Docker on), then tap Check again.
+- Docker comes from OrbStack (`~/.orbstack/bin/docker`). If `docker info` fails, run `orb start`. For pgTAP only, `pnpm exec supabase db start` is lighter than a full `supabase start`.
 
 ## ROADMAP.md section index
 

@@ -1,0 +1,25 @@
+{
+  "name": "versus-minigames",
+  "private": true,
+  "packageManager": "pnpm@12.16.1",
+  "engines": {
+    "node": ">=26.0.0"
+  },
+  "scripts": {
+    "lint": "eslint . --max-warnings=0",
+    "typecheck": "pnpm -r --if-present typecheck",
+    "test": "pnpm -r --if-present test",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "dev:api": "supabase start -x gotrue,realtime,storage-api,imgproxy,mailpit,postgrest,postgres-meta,studio,logflare,vector,supavisor && supabase functions serve api --no-verify-jwt",
+    "dev:api:stop": "supabase stop"
+  },
+  "devDependencies": {
+    "eslint": "9.39.5",
+    "prettier": "3.9.10",
+    "supabase": "3.0.0",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.72.1",
+    "vitest": "5.1.0"
+  }
+}

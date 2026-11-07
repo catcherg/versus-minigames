@@ -1,0 +1,50 @@
+// Codespaces / Dev Containers config for Versus Minigames (ROADMAP task 0.4).
+// Versions follow docs/decisions/0002-versions.md. Why each image tag and feature was picked:
+// docs/dev-environments.md ("Codespaces devcontainer").
+// Native iOS/Android builds don't run here. Use a Mac for app work (README Quickstart).
+{
+  "name": "versus-minigames",
+  // devcontainers image major 5, Node 26 LTS, Debian 13 (trixie).
+  "image": "mcr.microsoft.com/devcontainers/typescript-node:5-26-trixie",
+  "features": {
+    // Debian trixie ships no moby packages, so the feature installs Docker CE instead.
+    "ghcr.io/devcontainers/features/docker-in-docker:4": {
+      "moby": false
+    },
+    // Downloads the exact Deno release binary from GitHub (no VS Code settings side effects).
+    "ghcr.io/devcontainers-extra/features/deno:1": {
+      "version": "2.9.8"
+    }
+    // No Supabase CLI feature: the CLI is a pinned repo devDependency (`pnpm exec supabase`).
+  },
+  "hostRequirements": {
+    "cpus": 4,
+    "memory": "8gb"
+  },
+  "forwardPorts": [54321, 54322, 54323, 8081],
+  "portsAttributes": {
+    "54321": { "label": "Supabase API", "onAutoForward": "notify" },
+    "54322": { "label": "Supabase Postgres", "onAutoForward": "silent" },
+    "54323": { "label": "Supabase Studio", "onAutoForward": "notify" },
+    "8081": { "label": "Metro", "onAutoForward": "silent" }
+  },
+  "postCreateCommand": "bash .devcontainer/post-create.sh",
+  "remoteUser": "node",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "dbaeumer.vscode-eslint",
+        "esbenp.prettier-vscode",
+        "denoland.vscode-deno",
+        "expo.vscode-expo-tools"
+      ],
+      "settings": {
+        // Deno's language server only for the Edge Functions; Node tooling everywhere else.
+        "deno.enablePaths": ["supabase/functions"],
+        "editor.defaultFormatter": "esbenp.prettier-vscode",
+        "typescript.tsdk": "node_modules/typescript/lib",
+        "typescript.enablePromptUseWorkspaceTsdk": true
+      }
+    }
+  }
+}
