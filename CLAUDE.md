@@ -20,19 +20,22 @@ A friends-only mobile app where two players stake the same amount of **virtual c
 | | |
 |---|---|
 | **Week** | W1 (Nov 4 to Nov 10): Phase 0, then start Phase 1 |
-| **Current phase** | Phase 0 · Foundations, in progress (see Phase 0 progress below) |
-| **Repo contents** | pnpm monorepo: `apps/mobile` (Expo SDK 58, routes in `src/app/`), `packages/game-core` (Vitest), `supabase/` (config + pgTAP smoke test). Versions pinned in `docs/decisions/0002-versions.md`. |
-| **Next step** | Android boot for PR #5; land the 0.3 / 0.4 / 0.5 PRs; then 0.7 (EAS + Sentry, with human steps). |
+| **Current phase** | Phase 0 · Foundations: code complete in PR #5 (waiting on review + human steps); Phase 1 plan written, waiting on approval |
+| **Repo contents** | pnpm monorepo: `apps/mobile` (Expo SDK 58, routes in `src/app/`, dev-only debug screen, Sentry), `packages/game-core` (Vitest), `supabase/` (config, pgTAP smoke test, `api` Edge Function with `/health`), CI, devcontainer, EAS profiles. ADRs 0001 (shared code) and 0002 (versions). |
+| **Next step** | Teammate review of PR #5 (all of Phase 0) and of the Phase 1 plan PR; the human steps below; then Phase 1 PR 1 (`feat/db-social-schema`). |
 | **Workstream owners** | Not yet assigned (§11.2: A Backend & economy · B App shell & social · C Games · D AI & content) |
 
-**Phase 0 progress**
+**Phase 0 progress** (everything is merged into `chore/scaffold`, which is PR #5 into `main`)
 
-- (a) scaffold + versions ADR: PR #5 open. pgTAP and the iOS simulator boot pass. **The Android emulator boot is still needed before merge** (Android Studio + JDK 17 + an AVD, then `pnpm --filter @versus/mobile android`). Tick 0.1 only after that.
-- (b) 0.3 shared-code spike: PR #8 (stacked on #5). **Plan A works:** the Edge Function imports `packages/game-core` directly (no build step). Local `curl …/api/health` and the iOS debug screen both show `game-core` 0.1.0. The Android debug screen waits on the Android setup.
-- (c) 0.4 devcontainer + docs: PR #7 (stacked on #5). Waits on a teammate's Codespace timing test and the hosted `dev` project.
-- (d) 0.5 CI: PR #6 (stacked on #5). Jobs `js` / `functions` / `db`, all green on GitHub. **`main` is protected (2026-11-07):** PR + 1 review, required checks `js`/`functions`/`db` up to date, conversations resolved, no force-push or deletion, admins not enforced.
-- **Merge order:** the required checks only report on PRs whose branch contains `.github/workflows/ci.yml`. So merge #6 → `chore/scaffold` first. #5 then runs CI and can merge into `main`. #8 and #7 retarget to `main` and run CI there. Teammate PRs #2 and #4 must merge `main` (with ci.yml) before their checks appear.
-- (e) 0.7 EAS + Sentry: code prep, PR #9 (stacked on #8): `eas.json` (development / development-simulator / preview; Node 26.7.0 + pnpm 12.16.1 pinned for the build images), the Sentry plugin + `initSentry()` (does nothing without a DSN), and a dev-only "Send test error" button. **Human steps left:** `eas login` + `eas init` (paste the projectId into `EAS_PROJECT_ID_COMMITTED` in `app.config.ts`), a Sentry project + DSN in `.env.local`, `eas env:set` for `SENTRY_AUTH_TOKEN`, an Android device build, and an iOS simulator build. The Apple device build waits on the Apple account.
+- Done and verified: 0.2 versions ADR; 0.3 shared-code spike (plan A, no build step; `curl …/api/health` and the iOS debug screen both show `game-core` 0.1.0); 0.5 CI (`js` / `functions` / `db` green); `main` protected (PR + 1 review + those checks, conversations resolved, no force-push or deletion, admins not enforced).
+- Merged stacked PRs: #6 CI, #8 shared-code spike, #9 EAS + Sentry prep, #7 devcontainer + docs. Each was merged after green CI.
+- **To merge #5 into `main`:** one teammate approval, plus:
+  - 0.1: **Android emulator boot** (Android Studio + JDK 17 + an AVD, then `pnpm --filter @versus/mobile android`; also check the debug screen with `pnpm dev:api` running). Tick 0.1 after that.
+  - 0.4: a teammate's **Codespace timing test** (< 15 min) and the **hosted `dev` Supabase project**.
+  - 0.7: `eas login` + `eas init` (paste the projectId into `EAS_PROJECT_ID_COMMITTED` in `app.config.ts`), a Sentry project + DSN in `.env.local`, `eas env:set` for `SENTRY_AUTH_TOKEN`, an Android device build, an iOS simulator build, and the test error visible in Sentry. The Apple device build waits on the Apple account.
+- Teammate PRs #2 and #4 must merge `main` (with `ci.yml`) once #5 lands, so the required checks report on them.
+
+**Phase 1 (accounts & social graph):** the plan is `docs/plans/phase-1-accounts-social.md` (its own PR, stacked on #5): 8 PRs, migration 0001 + RLS + 114 pgTAP assertions, the team's open questions Q1–Q15, and human steps H0–H13. **No Phase 1 code until a teammate approves it (§0.2).**
 
 **Open blockers / decisions**
 
