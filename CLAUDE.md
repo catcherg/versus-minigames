@@ -28,7 +28,9 @@ A friends-only mobile app where two players stake the same amount of **virtual c
 **Phase 0 progress**
 
 - (a) scaffold + versions ADR: PR #5 open. pgTAP and the iOS simulator boot pass. **The Android emulator boot is still needed before merge** (Android Studio + JDK 17 + an AVD, then `pnpm --filter @versus/mobile android`). Tick 0.1 only after that.
-- (b) 0.3 shared-code spike, (c) 0.4 devcontainer, (d) 0.5 CI: built in parallel on `feat/shared-code-spike`, `chore/devcontainer` and `ci/github-actions`. Each is reviewed, rebased onto `chore/scaffold` and opened as a PR.
+- (b) 0.3 shared-code spike: PR #8 (stacked on #5). **Plan A works:** the Edge Function imports `packages/game-core` directly (no build step). Local `curl …/api/health` and the iOS debug screen both show `game-core` 0.1.0. The Android debug screen waits on the Android setup.
+- (c) 0.4 devcontainer + docs: PR #7 (stacked on #5). Waits on a teammate's Codespace timing test and the hosted `dev` project.
+- (d) 0.5 CI: PR #6 (stacked on #5). Jobs `js` / `functions` / `db`. Branch protection comes after green, and only with the human's OK.
 - (e) 0.7 EAS + Sentry: not started. It needs human steps (Expo login, Sentry project, Apple account).
 
 **Open blockers / decisions**
@@ -134,7 +136,9 @@ pnpm lint && pnpm typecheck && pnpm test   # after every task
 pnpm format                                 # Prettier write (CI runs pnpm format:check)
 pnpm exec supabase start                    # local stack (needs Docker / OrbStack running)
 pnpm exec supabase test db                  # pgTAP, whenever SQL changes
-deno test                                   # API tests in supabase/functions (from task 0.3)
+cd supabase/functions/api && deno task lint && deno task check && deno task test   # api Edge Function
+pnpm exec supabase start -x gotrue,realtime,storage-api,imgproxy,mailpit,postgrest,postgres-meta,studio,logflare,vector,supavisor   # lean stack: db + kong + edge runtime
+pnpm exec supabase functions serve api --no-verify-jwt   # then: curl http://127.0.0.1:54321/functions/v1/api/health
 pnpm --filter @versus/mobile ios            # build + run dev build on the iOS simulator
 pnpm --filter @versus/mobile android        # build + run dev build on the Android emulator
 pnpm --filter @versus/mobile start          # Metro for an installed dev build
@@ -145,6 +149,7 @@ pnpm dlx expo-doctor                        # (in apps/mobile) Expo dependency h
 - pnpm settings (`nodeLinker: hoisted`, overrides) live in `pnpm-workspace.yaml`. pnpm 12 ignores them in `.npmrc`.
 - pnpm 12 refuses packages published less than 24 h ago (`minimumReleaseAge`). Keep that policy on. If an install fails on it, resolve to the previous patch or wait.
 - After bumping native (Expo) packages, regenerate the git-ignored native folders: `CI=1 pnpm exec expo prebuild --clean --platform ios` (in `apps/mobile`). A stale `Podfile.lock` makes `pod install` fail.
+- Server code imports `game-core` ONLY through `supabase/functions/_shared/game-core.ts` (ADR 0001). The CLI's import walker also scans comments, so never write an example `import`/`export … from` line in a comment there.
 - Docker comes from OrbStack (`~/.orbstack/bin/docker`). If `docker info` fails, run `orb start`. For pgTAP only, `pnpm exec supabase db start` is lighter than a full `supabase start`.
 
 ## ROADMAP.md section index

@@ -1,7 +1,7 @@
 import { GAME_CORE_VERSION } from '@versus/game-core';
 import { Redirect, Stack } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { fetchHealth, type Health } from '@/api/health';
 
@@ -41,7 +41,8 @@ function DebugScreen() {
   };
 
   return (
-    <View style={styles.container}>
+    // `automatic` insets the content below the translucent iOS native-stack header.
+    <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={styles.container}>
       <Stack.Screen options={{ headerTitle: 'Debug' }} />
 
       <Row label="game-core (bundled in app)" value={GAME_CORE_VERSION} />
@@ -82,7 +83,7 @@ function DebugScreen() {
       >
         <Text style={styles.buttonText}>Check again</Text>
       </Pressable>
-    </View>
+    </ScrollView>
   );
 }
 
@@ -96,7 +97,7 @@ function Row({ label, value }: { label: string; value: string }) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, padding: 24, gap: 16 },
+  container: { padding: 24, gap: 16 },
   row: { flexDirection: 'row', justifyContent: 'space-between', gap: 12 },
   label: { fontSize: 16 },
   value: { fontSize: 16, fontWeight: '600', fontVariant: ['tabular-nums'] },

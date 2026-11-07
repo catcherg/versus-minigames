@@ -49,3 +49,26 @@ One entry per AI-assisted PR, using the template in `ROADMAP.md` Appendix B. Eac
   - OrbStack (Docker) hung at VM creation until a macOS update was installed. `.claude/worktrees/` was added to `.gitignore` for local agent worktrees.
 - **Tests added:** `packages/game-core/test/version.test.ts` (2 passing), `supabase/tests/database/000_smoke.test.sql` (pgTAP, passing). Boot evidence: `docs/evidence/phase-0/0.1-ios-simulator-boot.png`. The Android boot is still pending.
 - **Share:** mostly AI
+
+## 2026-11-07 · PR #8 · Shared-code spike: api Edge Function + game-core bridge (task 0.3)
+- **Author:** Catcher
+- **Tool / model:** Claude Code (Claude Opus 5.5). Built by a parallel subagent in its own git worktree; the main session verified it live.
+- **Prompt:** Implement Phase 0 plan Task 0.3, plan A:
+  - a Hono `api` function with `GET /api/health`;
+  - the `_shared/game-core.ts` bridge;
+  - a mobile debug screen;
+  - Android dev-only cleartext;
+  - ADR 0001.
+  Research the Supabase docs on importing outside `supabase/functions`.
+- **What the AI produced:**
+  - `supabase/functions/_shared/game-core.ts` and `supabase/functions/api/*` (Hono 4.13.16, `deno.json` tasks, `deno.lock`, 3 Deno tests).
+  - `[functions.api]` in `config.toml`.
+  - `apps/mobile/src/api/health.ts`, `src/app/debug.tsx` and a `__DEV__` link to it.
+  - `APP_VARIANT`-gated `usesCleartextTraffic`, local API URLs in `.env.example`, an ESLint `@/` alias resolver, `docs/decisions/0001-shared-code.md`.
+- **What we changed and why:**
+  - The agent read the Supabase CLI 3.0.0 source and found its import walker also scans comments. An example import line in a bridge-file comment would have broken `functions serve`, so it rewrote the comment and added a "walker hygiene" rule to ADR 0001.
+  - Used `export default { fetch }` (from the current Supabase docs) instead of the plan's `Deno.serve`.
+  - The main session ran the live check on edge-runtime v1.77.9: `/health` returns `gameCore` 0.1.0 and the runtime accepts the v5 lockfile, so no esbuild fallback is needed.
+  - The iOS simulator check found the debug screen's rows hidden under the translucent iOS 26 header. Fixed with a `ScrollView` and `contentInsetAdjustmentBehavior="automatic"`.
+- **Tests added:** `supabase/functions/api/app.test.ts` (health body, bridge semver, 404). Evidence: the curl output in ADR 0001 and `docs/evidence/phase-0/0.3-ios-debug-versions-match.png`. The Android debug screen is pending.
+- **Share:** mostly AI

@@ -41,7 +41,7 @@ Use **plan A**. If the live Edge Runtime check fails, switch to plan B by changi
 - CI (task 0.5) runs `deno task lint`, `deno task check` and `deno task test` in `supabase/functions/api`, alongside the root `pnpm lint && pnpm typecheck && pnpm test`.
 - `[functions.api] verify_jwt = false` is for Phase 0 only. The Phase 1 plan turns it back on, or keeps a JWT-less `/health`.
 - Phones reach the local stack at `http://127.0.0.1:54321/functions/v1/api` (iOS simulator) and `http://10.0.2.2:54321/functions/v1/api` (Android emulator). Android cleartext HTTP is enabled only when `APP_VARIANT` is unset or `development` (`expo-build-properties` `android.usesCleartextTraffic`, [SDK 58 docs](https://docs.expo.dev/versions/v58.0.0/sdk/build-properties/)). iOS needs no change: the generated `Info.plist` already sets `NSAllowsLocalNetworking`.
-- `supabase/functions/api/deno.lock` is committed so npm and JSR integrity is pinned. If the live runtime rejects it, delete it and set `"lock": false` in `deno.json`, then note that here.
+- `supabase/functions/api/deno.lock` is committed so npm and JSR integrity is pinned. If the live runtime rejects it, delete it and set `"lock": false` in `deno.json`, then note that here. (Not needed: edge-runtime v1.77.9 accepted the v5 lockfile on 2026-11-07.)
 - The Supabase CLI walker and its git-root boundary are implementation details of CLI 3.0.0. A CLI upgrade (ADR 0002 policy) must re-run the live check below.
 
 ## Verification
@@ -55,8 +55,17 @@ Done on 2026-11-07 on branch `feat/shared-code-spike`:
 - **Expo config:** `expo config --type introspect` gives `android:usesCleartextTraffic="true"` with no `APP_VARIANT` and `"false"` with `APP_VARIANT=production`. An unknown variant throws.
 - **Repo checks:** `pnpm lint && pnpm typecheck && pnpm test && pnpm format:check` pass.
 
+- **Live Edge Runtime (plan A confirmed).** Local Supabase was started with `pnpm exec supabase start -x gotrue,realtime,storage-api,imgproxy,mailpit,postgrest,postgres-meta,studio,logflare,vector,supavisor`, which leaves Postgres, Kong and edge-runtime v1.77.9. Then `pnpm exec supabase functions serve api --no-verify-jwt` ran:
+  ```
+  $ curl -s http://127.0.0.1:54321/functions/v1/api/health
+  {"status":"ok","api":"0.1.0","gameCore":"0.1.0"}
+  $ curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:54321/functions/v1/api/nope
+  404
+  ```
+  The runtime accepted the committed v5 `deno.lock` and the `export default { fetch }` handler. No esbuild fallback is needed.
+- **iOS simulator.** The dev build on the iPhone 17 (iOS 26.5), with `EXPO_PUBLIC_API_URL=http://127.0.0.1:54321/functions/v1/api`, shows bundled 0.1.0, server 0.1.0 and "✅ versions match". Screenshot: `docs/evidence/phase-0/0.3-ios-debug-versions-match.png`. This check found a layout bug: the rows rendered under the translucent iOS 26 header. The fix is a `ScrollView` with `contentInsetAdjustmentBehavior="automatic"`.
+
 Still to do:
 
-- Live Edge Runtime check (`supabase functions serve` + curl): to be run by the main session.
-- Debug screen on the iOS simulator and the Android emulator showing ✅ (screenshots for the PR).
+- The debug screen on the Android emulator (waits on the Android Studio setup, the same blocker as task 0.1).
 - `supabase functions deploy api` to the hosted `dev` project and a `curl` of `/health` there (task 0.4, done by a human).
