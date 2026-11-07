@@ -119,4 +119,20 @@ One entry per AI-assisted PR, using the template in `ROADMAP.md` Appendix B. Eac
   - the iOS simulator rebuild boots.
 
   The Sentry event itself needs a DSN, which is a human step.
+
+## 2026-11-07 · PR #7 · Codespaces devcontainer and dev environment docs (task 0.4)
+- **Author:** Catcher
+- **Tool / model:** Claude Code (Claude Opus 5.5), run as a parallel subagent in its own git worktree
+- **Prompt:** Implement task 0.4 per `docs/plans/phase-0-foundations.md`:
+  - a devcontainer (Node 26, pnpm 12.16.1, Deno 2.9.8, Docker-in-Docker, no Supabase CLI feature);
+  - a README quickstart (macOS, tests, app env, Codespaces);
+  - `docs/dev-environments.md` (local/dev/demo, phones, human-only hosted setup, secrets, the onboarding test).
+  Verify image tags and feature ids at execution time. No Docker, no credentials.
+- **What the AI produced:** `.devcontainer/devcontainer.json`, `.devcontainer/post-create.sh`, an expanded `README.md` Quickstart, `docs/dev-environments.md`.
+- **What we changed and why:**
+  - Diverged from the plan sketch after checking the registries. docker-in-docker is now major 4 and needs `moby: false` on the Debian trixie image.
+  - Switched the Deno feature from devcontainers-community to devcontainers-extra. The former turns on Deno, and makes it the default formatter, for the whole workspace.
+  - Dropped the Supabase CLI feature (it's a pinned devDependency) and replaced `corepack enable` with `npm i -g pnpm@12.16.1` (Node 25+ has no Corepack). Added 54322 to the forwarded ports.
+  - The worktree started on `main`, so the agent branched from `chore/scaffold`. The main session reviewed the docs for secrets, rebased onto the latest scaffold and opened the PR stacked on #5.
+- **Tests added:** none (config and docs). `pnpm format:check`, lint, typecheck and test all pass. The config is validated with `@devcontainers/cli` 0.90.0 `read-configuration`. The Codespace build and timing are a human step and not done yet.
 - **Share:** mostly AI
