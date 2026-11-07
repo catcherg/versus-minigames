@@ -30,7 +30,8 @@ A friends-only mobile app where two players stake the same amount of **virtual c
 - (a) scaffold + versions ADR: PR #5 open. pgTAP and the iOS simulator boot pass. **The Android emulator boot is still needed before merge** (Android Studio + JDK 17 + an AVD, then `pnpm --filter @versus/mobile android`). Tick 0.1 only after that.
 - (b) 0.3 shared-code spike: PR #8 (stacked on #5). **Plan A works:** the Edge Function imports `packages/game-core` directly (no build step). Local `curl …/api/health` and the iOS debug screen both show `game-core` 0.1.0. The Android debug screen waits on the Android setup.
 - (c) 0.4 devcontainer + docs: PR #7 (stacked on #5). Waits on a teammate's Codespace timing test and the hosted `dev` project.
-- (d) 0.5 CI: PR #6 (stacked on #5). Jobs `js` / `functions` / `db`. Branch protection comes after green, and only with the human's OK.
+- (d) 0.5 CI: PR #6 (stacked on #5). Jobs `js` / `functions` / `db`, all green on GitHub. **`main` is protected (2026-11-07):** PR + 1 review, required checks `js`/`functions`/`db` up to date, conversations resolved, no force-push or deletion, admins not enforced.
+- **Merge order:** the required checks only report on PRs whose branch contains `.github/workflows/ci.yml`. So merge #6 → `chore/scaffold` first. #5 then runs CI and can merge into `main`. #8 and #7 retarget to `main` and run CI there. Teammate PRs #2 and #4 must merge `main` (with ci.yml) before their checks appear.
 - (e) 0.7 EAS + Sentry: not started. It needs human steps (Expo login, Sentry project, Apple account).
 
 **Open blockers / decisions**
