@@ -136,3 +136,23 @@ One entry per AI-assisted PR, using the template in `ROADMAP.md` Appendix B. Eac
   - The worktree started on `main`, so the agent branched from `chore/scaffold`. The main session reviewed the docs for secrets, rebased onto the latest scaffold and opened the PR stacked on #5.
 - **Tests added:** none (config and docs). `pnpm format:check`, lint, typecheck and test all pass. The config is validated with `@devcontainers/cli` 0.90.0 `read-configuration`. The Codespace build and timing are a human step and not done yet.
 - **Share:** mostly AI
+
+## 2026-11-07 · PR #10 · Phase 1 Accounts & Social Graph plan
+- **Author:** Catcher
+- **Tool / model:** Claude Code (Claude Opus 5.5), run as a subagent in its own git worktree. It was paused once by an API usage limit and then resumed.
+- **Prompt:** Write `docs/plans/phase-1-accounts-social.md` for tasks 1.1–1.5 in the Phase 0 plan's style:
+  - a PR map, exact files, interfaces;
+  - tests first: pgTAP for the 0001 migration and RLS, Deno API tests;
+  - the 0001 SQL in full with explicit grants;
+  - human steps marked, plus risks and open questions.
+  Check the current docs for the pinned versions instead of relying on memory. Plan only, no code.
+- **What the AI produced:** an 8-PR plan.
+  - Migration 0001: RLS on every table, `revoke all` plus explicit grants, six server-only write functions, a push-token take-over trigger, and 114 pgTAP assertions.
+  - API foundation: the token checked inside the function with `getClaims`, the publishable/secret keys, an HTTP error contract, ADR 0003, and Deno integration tests against a lean local stack.
+  - App: the session split across SecureStore entries, `Stack.Protected` gating, onboarding, the Friends tab, invite deep links with `web/` link-verification files, and Expo push.
+  - Human steps H0–H13, a risks table, open questions Q1–Q15, and the deviations from ROADMAP §7/§11.
+- **What we changed and why:**
+  - The main session reviewed the plan for scope (no out-of-scope features) and secrets (placeholders only), and checked that the RLS policies and grants match the ROADMAP §7 RLS table.
+  - Pending teammate review and answers to Q1–Q15.
+- **Tests added:** none (plan only). The plan specifies pgTAP files 010–015 and the Deno unit and integration tests.
+- **Share:** mostly AI
