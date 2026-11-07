@@ -393,6 +393,14 @@ deno_version = 2
 # [edge_runtime.secrets]
 # secret_key = "env(SECRET_VALUE)"
 
+# The single `api` Edge Function (ROADMAP §5). Entrypoint and import map use the CLI defaults:
+# supabase/functions/api/index.ts and supabase/functions/api/deno.json.
+[functions.api]
+enabled = true
+# Phase 0 only: GET /api/health must answer without a JWT. Phase 1 turns this back on (or keeps a
+# JWT-less /health route) and records the choice in the Phase 1 plan.
+verify_jwt = false
+
 [analytics]
 enabled = true
 port = 54327

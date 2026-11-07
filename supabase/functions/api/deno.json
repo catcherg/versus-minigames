@@ -7,6 +7,6 @@
   "tasks": {
     "test": "deno test --allow-read --allow-env --allow-net",
     "check": "deno check index.ts",
-    "lint": "deno lint"
+    "lint": "deno lint . ../_shared"
   }
 }
