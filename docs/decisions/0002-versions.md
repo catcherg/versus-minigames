@@ -13,7 +13,7 @@ Three facts shaped the choices:
 
 1. **typescript-eslint 8.72.1 supports TypeScript `>=4.8.4 <6.1.0`.** TypeScript 7.0.2 is `latest` on npm but fails that peer range, and ESLint crashes with it ([typescript-eslint#12518](https://github.com/typescript-eslint/typescript-eslint/issues/12518)). Expo's SDK 58 template also pins `typescript ~6.0.3`.
 2. **ESLint 10 is too new for `eslint-config-expo`.** Its bundled `eslint-plugin-react` and `eslint-plugin-import` declare ESLint `<= 9` as a peer.
-3. **pnpm 12 enforces a 24-hour `minimumReleaseAge`.** Expo published a patch batch for SDK 58 on 2026-11-03 between 16:07 and 17:06 UTC. A clean install on 2026-11-04 rejected those versions. We kept the policy on and resolved to the previous patch of the same SDK.
+3. **pnpm 12 enforces a 24-hour `minimumReleaseAge`.** Expo published a patch batch for SDK 58 on 2026-11-03 between 16:07 and 17:06 UTC. A clean install on 2026-11-04 rejected those versions. We kept the policy on, resolved to the previous patch of the same SDK, and bumped to the expected patches on 2026-11-07 once they were older than 24 h.
 
 ## Options considered
 
@@ -30,10 +30,10 @@ Pin the following. Versions marked *exact* are exact in `package.json`. Expo-man
 | Runtime | Node.js | 26.x LTS ("Lithium"); `.nvmrc` = `26`, `engines >= 26` | nodejs.org/en/about/previous-releases |
 | Package manager | pnpm | 12.16.1 (`packageManager`) | npm registry |
 | Language | TypeScript | 6.0.3 *exact* | npm, typescript-eslint peer range, Expo template |
-| Mobile | Expo SDK | 58 (`expo` 58.0.22) | npm dist-tags (`latest` = 58.x) |
+| Mobile | Expo SDK | 58 (`expo` 58.0.23) | npm dist-tags (`latest` = 58.x) |
 | Mobile | React Native | 0.88.1 | Expo SDK 58 bundledNativeModules |
 | Mobile | React | 19.3.0 (+ `react-dom` overridden to 19.3.0) | Expo SDK 58 bundledNativeModules |
-| Mobile | expo-router | 58.0.29 | SDK 58 |
+| Mobile | expo-router | 58.0.30 | SDK 58 |
 | Mobile | expo-dev-client | ~58.0.18 | SDK 58 |
 | Rendering | @shopify/react-native-skia | 2.14.0 | SDK 58 |
 | Rendering | react-native-reanimated | 4.7.1 (+ react-native-worklets 0.13.0) | SDK 58 |
@@ -64,5 +64,5 @@ Pin the following. Versions marked *exact* are exact in `package.json`. Expo-man
 
 - Library docs to consult: docs.expo.dev/versions/v58.0.0, the React Native 0.88 docs, Reanimated 4.x, Skia 2.x, supabase.com/docs (CLI v3, Edge Runtime Deno 2), and hono.dev v4.
 - **Upgrade policy:** an Expo SDK upgrade (59+), TypeScript 7, ESLint 10 or a Node major each needs a new ADR. Patch bumps within the same minor ship as an ordinary PR.
-- **Known follow-up:** `expo-doctor` reports one-patch mismatches for `expo`, `expo-constants`, `expo-linking`, `expo-router` and `expo-splash-screen`, because of the release-age cutoff. Run `pnpm dlx expo install --check` on or after 2026-11-05 to bump them. Everything else passes (19/20 checks).
+- **Release-age lesson:** right after an Expo patch batch, `expo install` can pick versions pnpm 12 won't install yet. Wait 24 h or resolve one patch back, then run `pnpm exec expo install --check` (in `apps/mobile`) afterwards. As of 2026-11-07, `expo-doctor` passes 20/20.
 - CI (task 0.5) and the devcontainer (task 0.4) must use these same Node, pnpm, Deno and Supabase CLI versions.
