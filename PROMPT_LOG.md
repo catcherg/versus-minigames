@@ -72,3 +72,34 @@ One entry per AI-assisted PR, using the template in `ROADMAP.md` Appendix B. Eac
   - The iOS simulator check found the debug screen's rows hidden under the translucent iOS 26 header. Fixed with a `ScrollView` and `contentInsetAdjustmentBehavior="automatic"`.
 - **Tests added:** `supabase/functions/api/app.test.ts` (health body, bridge semver, 404). Evidence: the curl output in ADR 0001 and `docs/evidence/phase-0/0.3-ios-debug-versions-match.png`. The Android debug screen is pending.
 - **Share:** mostly AI
+
+## 2026-11-07 · PR #9 · EAS build profiles + Sentry (task 0.7 prep)
+- **Author:** Catcher
+- **Tool / model:** Claude Code (Claude Opus 5.5). A parallel subagent built it in its own git worktree, and the main session reviewed it and rebuilt the iOS dev client.
+- **Prompt:** Prepare task 0.7 without any accounts:
+  - install `@sentry/react-native` for SDK 58, with its config plugin and `getSentryExpoConfig`;
+  - an `initSentry()` that does nothing without a DSN, plus a dev-only "Send test error" button;
+  - `eas.json` (development, development-simulator, preview), and the EAS project id from env without a fake id;
+  - env examples and gitignore entries.
+  Check the current Sentry and EAS docs for the pinned versions.
+- **What the AI produced:**
+  - `apps/mobile/eas.json`, `metro.config.js` and `src/lib/sentry.ts`.
+  - `app.config.ts`: the Sentry plugin with org/project from env, upload skipped without `SENTRY_AUTH_TOKEN`, `extra.appVariant`, and `extra.eas.projectId` from `EAS_PROJECT_ID` or a committed constant.
+  - `Sentry.wrap` in `_layout.tsx` and a test-error button on `debug.tsx`.
+  - `.env.example` (root + app), `.gitignore` additions and ADR 0002 rows.
+- **What we changed and why:**
+  - pnpm 12 blocked `@sentry/cli`'s postinstall (`ERR_PNPM_IGNORED_BUILDS`). It is denied in `allowBuilds`, after checking that the script only downloads a fallback binary.
+  - Node 26.7.0 and pnpm 12.16.1 are pinned in `eas.json`, because the SDK 58 build images default to Node 22 and pnpm 11.
+  - Uses `eas env:set`, since `env:create` is deprecated in eas-cli 27.4.1.
+  - `channel: preview` was dropped until expo-updates is installed.
+  - `eas init` can't write to a dynamic config, so the project id goes into a committed constant by hand.
+  - The main session rebuilt the iOS dev client with the new native module to confirm the app still boots.
+- **Tests added:** none (no mobile test runner yet). Evidence:
+  - lint, typecheck, test and format all pass; `expo-doctor` 20/20;
+  - `expo config` checked with and without `APP_VARIANT`;
+  - `expo export` succeeds for iOS and Android with no Sentry env;
+  - the prebuild check shows upload disabled without a token;
+  - the iOS simulator rebuild boots.
+
+  The Sentry event itself needs a DSN, which is a human step.
+- **Share:** mostly AI
