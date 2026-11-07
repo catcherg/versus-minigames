@@ -10,7 +10,9 @@
     "typecheck": "pnpm -r --if-present typecheck",
     "test": "pnpm -r --if-present test",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "dev:api": "supabase start -x gotrue,realtime,storage-api,imgproxy,mailpit,postgrest,postgres-meta,studio,logflare,vector,supavisor && supabase functions serve api --no-verify-jwt",
+    "dev:api:stop": "supabase stop"
   },
   "devDependencies": {
     "eslint": "9.39.5",

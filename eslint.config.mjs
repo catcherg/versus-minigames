@@ -1,4 +1,5 @@
 // @ts-check
+import path from 'node:path';
 import tseslint from 'typescript-eslint';
 import expoConfig from 'eslint-config-expo/flat.js';
 
@@ -22,6 +23,17 @@ export default tseslint.config(
 
   // Expo's rules (React, hooks, import) for the app only.
   ...expoConfig.map((c) => ({ ...c, files: ['apps/mobile/**/*.{js,jsx,ts,tsx}'] })),
+
+  // Let import/no-unresolved follow the app's tsconfig `@/*` alias. eslint-config-expo depends on
+  // eslint-import-resolver-typescript but only configures the node resolver.
+  {
+    files: ['apps/mobile/**/*.{js,jsx,ts,tsx}'],
+    settings: {
+      'import/resolver': {
+        typescript: { project: path.join(import.meta.dirname, 'apps/mobile/tsconfig.json') },
+      },
+    },
+  },
 
   // Strict TypeScript rules everywhere.
   ...tseslint.configs.strict,

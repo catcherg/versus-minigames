@@ -25,8 +25,9 @@ supabase/.env
 supabase/functions/.env
 supabase/functions/**/.env
 
-# EAS / Apple / Android signing
+# EAS / Apple / Android signing (`eas credentials` downloads into credentials.json + credentials/)
 credentials.json
+credentials/
 *.p8
 *.p12
 *.mobileprovision
@@ -35,7 +36,12 @@ credentials.json
 google-services.json
 GoogleService-Info.plist
 
-# Sentry
+# Build artifacts (e.g. from `eas build --local` or `eas build:run` downloads)
+*.apk
+*.aab
+*.ipa
+
+# Sentry (the auth-token file .env.sentry-build-plugin is already covered by `.env.*`)
 .sentryclirc
 sentry.properties
 

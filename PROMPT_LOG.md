@@ -50,6 +50,76 @@ One entry per AI-assisted PR, using the template in `ROADMAP.md` Appendix B. Eac
 - **Tests added:** `packages/game-core/test/version.test.ts` (2 passing), `supabase/tests/database/000_smoke.test.sql` (pgTAP, passing). Boot evidence: `docs/evidence/phase-0/0.1-ios-simulator-boot.png`. The Android boot is still pending.
 - **Share:** mostly AI
 
+## 2026-11-07 · PR #6 · ci: GitHub Actions for lint, typecheck, tests, pgTAP and Deno (task 0.5)
+- **Author:** Catcher
+- **Tool / model:** Claude Code (Claude Opus 5.5), run as a parallel subagent in its own git worktree
+- **Prompt:** Implement task 0.5 from `docs/plans/phase-0-foundations.md`: `.github/workflows/ci.yml` with jobs `js`, `functions` and `db`. Check each action's current major version. Use the Node/pnpm/Deno/Supabase CLI pins from ADR 0002. The Deno job must pass cleanly until task 0.3 adds `supabase/functions/api/deno.json`.
+- **What the AI produced:** `.github/workflows/ci.yml`:
+  - `js`: `pnpm install --frozen-lockfile`, format:check, lint, typecheck, Vitest.
+  - `functions`: a detect step, then `deno lint` / `deno check` / `deno test` on Deno 2.9.8.
+  - `db`: `pnpm exec supabase db start` + `supabase test db`.
+  - Workflow-level `permissions: contents: read`, concurrency cancel-in-progress, job timeouts.
+- **What we changed and why:**
+  - Updated the action majors from the plan after checking each repo's releases: checkout v4→v7, pnpm/action-setup v4→v6, setup-node v4→v7. setup-deno stays on v2.
+  - Dropped `supabase/setup-cli` in favour of `pnpm exec supabase`, so the CLI version comes only from the lockfile.
+  - Added a detect step because `hashFiles()` isn't allowed in a job-level `if:`.
+  - The worktree started on `main`, so the agent explicitly branched from `chore/scaffold`. The main session rebased it onto the latest scaffold and opened the PR stacked on #5.
+- **Tests added:** none (CI config). Verified locally: format:check, lint, typecheck and Vitest pass in a fresh worktree; the YAML parses; the detect logic works with and without `deno.json`. The first CI run on this PR was green: `js` 49 s, `functions` 7 s (skipped as designed), `db` 2m12s (pgTAP on the runner).
+- **Branch protection (applied 2026-11-07 with Catcher's explicit OK, via `gh api`):** `main` requires a PR with 1 approving review, dismisses stale approvals, and requires the checks `js`, `functions` and `db` with branches up to date. Conversations must be resolved. No force-pushes or deletions. Admins are not enforced, so the repo admin can still repair a broken `main`.
+
+## 2026-11-07 · PR #8 · Shared-code spike: api Edge Function + game-core bridge (task 0.3)
+- **Author:** Catcher
+- **Tool / model:** Claude Code (Claude Opus 5.5). Built by a parallel subagent in its own git worktree; the main session verified it live.
+- **Prompt:** Implement Phase 0 plan Task 0.3, plan A:
+  - a Hono `api` function with `GET /api/health`;
+  - the `_shared/game-core.ts` bridge;
+  - a mobile debug screen;
+  - Android dev-only cleartext;
+  - ADR 0001.
+  Research the Supabase docs on importing outside `supabase/functions`.
+- **What the AI produced:**
+  - `supabase/functions/_shared/game-core.ts` and `supabase/functions/api/*` (Hono 4.13.16, `deno.json` tasks, `deno.lock`, 3 Deno tests).
+  - `[functions.api]` in `config.toml`.
+  - `apps/mobile/src/api/health.ts`, `src/app/debug.tsx` and a `__DEV__` link to it.
+  - `APP_VARIANT`-gated `usesCleartextTraffic`, local API URLs in `.env.example`, an ESLint `@/` alias resolver, `docs/decisions/0001-shared-code.md`.
+- **What we changed and why:**
+  - The agent read the Supabase CLI 3.0.0 source and found its import walker also scans comments. An example import line in a bridge-file comment would have broken `functions serve`, so it rewrote the comment and added a "walker hygiene" rule to ADR 0001.
+  - Used `export default { fetch }` (from the current Supabase docs) instead of the plan's `Deno.serve`.
+  - The main session ran the live check on edge-runtime v1.77.9: `/health` returns `gameCore` 0.1.0 and the runtime accepts the v5 lockfile, so no esbuild fallback is needed.
+  - The iOS simulator check found the debug screen's rows hidden under the translucent iOS 26 header. Fixed with a `ScrollView` and `contentInsetAdjustmentBehavior="automatic"`.
+- **Tests added:** `supabase/functions/api/app.test.ts` (health body, bridge semver, 404). Evidence: the curl output in ADR 0001 and `docs/evidence/phase-0/0.3-ios-debug-versions-match.png`. The Android debug screen is pending.
+- **Share:** mostly AI
+
+## 2026-11-07 · PR #9 · EAS build profiles + Sentry (task 0.7 prep)
+- **Author:** Catcher
+- **Tool / model:** Claude Code (Claude Opus 5.5). A parallel subagent built it in its own git worktree, and the main session reviewed it and rebuilt the iOS dev client.
+- **Prompt:** Prepare task 0.7 without any accounts:
+  - install `@sentry/react-native` for SDK 58, with its config plugin and `getSentryExpoConfig`;
+  - an `initSentry()` that does nothing without a DSN, plus a dev-only "Send test error" button;
+  - `eas.json` (development, development-simulator, preview), and the EAS project id from env without a fake id;
+  - env examples and gitignore entries.
+  Check the current Sentry and EAS docs for the pinned versions.
+- **What the AI produced:**
+  - `apps/mobile/eas.json`, `metro.config.js` and `src/lib/sentry.ts`.
+  - `app.config.ts`: the Sentry plugin with org/project from env, upload skipped without `SENTRY_AUTH_TOKEN`, `extra.appVariant`, and `extra.eas.projectId` from `EAS_PROJECT_ID` or a committed constant.
+  - `Sentry.wrap` in `_layout.tsx` and a test-error button on `debug.tsx`.
+  - `.env.example` (root + app), `.gitignore` additions and ADR 0002 rows.
+- **What we changed and why:**
+  - pnpm 12 blocked `@sentry/cli`'s postinstall (`ERR_PNPM_IGNORED_BUILDS`). It is denied in `allowBuilds`, after checking that the script only downloads a fallback binary.
+  - Node 26.7.0 and pnpm 12.16.1 are pinned in `eas.json`, because the SDK 58 build images default to Node 22 and pnpm 11.
+  - Uses `eas env:set`, since `env:create` is deprecated in eas-cli 27.4.1.
+  - `channel: preview` was dropped until expo-updates is installed.
+  - `eas init` can't write to a dynamic config, so the project id goes into a committed constant by hand.
+  - The main session rebuilt the iOS dev client with the new native module to confirm the app still boots.
+- **Tests added:** none (no mobile test runner yet). Evidence:
+  - lint, typecheck, test and format all pass; `expo-doctor` 20/20;
+  - `expo config` checked with and without `APP_VARIANT`;
+  - `expo export` succeeds for iOS and Android with no Sentry env;
+  - the prebuild check shows upload disabled without a token;
+  - the iOS simulator rebuild boots.
+
+  The Sentry event itself needs a DSN, which is a human step.
+
 ## 2026-11-07 · PR #7 · Codespaces devcontainer and dev environment docs (task 0.4)
 - **Author:** Catcher
 - **Tool / model:** Claude Code (Claude Opus 5.5), run as a parallel subagent in its own git worktree
