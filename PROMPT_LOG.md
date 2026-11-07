@@ -156,3 +156,20 @@ One entry per AI-assisted PR, using the template in `ROADMAP.md` Appendix B. Eac
   - Pending teammate review and answers to Q1–Q15.
 - **Tests added:** none (plan only). The plan specifies pgTAP files 010–015 and the Deno unit and integration tests.
 - **Share:** mostly AI
+
+## 2026-11-07 · PR #12 · Android emulator boot (task 0.1) + Android setup docs
+- **Author:** Catcher
+- **Tool / model:** Claude Code (Claude Opus 5.5)
+- **Prompt:** Install Android Studio and the SDK, boot the dev build on an Android emulator for task 0.1, and check the debug screen against the local API. Catcher's constraint: run only one memory-heavy job at a time on this 8 GB Mac.
+- **What the AI produced:**
+  - Installed Android Studio and Google's command-line SDK tools via Homebrew (with approval).
+  - Accepted the Android SDK licenses on Catcher's explicit OK, installed the SDK packages that RN 0.88 needs (read from its Gradle version catalog), and created the `versus_api36` emulator.
+  - Built the APK with Gradle alone, installed it with `adb`, and checked the debug screen through `adb reverse`.
+  - Updated the README, CLAUDE.md (status + heavy-job rule) and ROADMAP (0.1 ticked, Phase 1 ◐).
+- **What we changed and why:**
+  - `zulu@17` needs a sudo password, so Android Studio's bundled JBR (Java 25) is `JAVA_HOME` instead (Gradle 9.4 supports 17–26).
+  - At Catcher's request, the first attempt (emulator + Gradle at once) was stopped and redone in sequence.
+  - `adb reverse` lets one `127.0.0.1` `.env.local` work on both platforms.
+  - `pnpm lint` failed on a copy of `metro.config.js` inside a local `.claude/worktrees/` agent worktree. It was missed at first because piping into `tail` hid the exit code. Fixed by ignoring `.claude/**` in ESLint and re-running the checks with `pipefail`.
+- **Tests added:** none (verification + docs). Evidence: `docs/evidence/phase-0/0.1-android-emulator-debug-versions-match.png`.
+- **Share:** mostly AI
