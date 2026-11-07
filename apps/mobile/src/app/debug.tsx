@@ -75,6 +75,9 @@ function DebugScreen() {
         <>
           <Text style={styles.verdict}>❌ server unreachable</Text>
           <Text style={styles.error}>{state.message}</Text>
+          <Text style={styles.muted}>
+            Is the local API running? From the repo root (Docker/OrbStack on): pnpm dev:api
+          </Text>
         </>
       ) : null}
 

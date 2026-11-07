@@ -32,7 +32,7 @@ A friends-only mobile app where two players stake the same amount of **virtual c
 - (c) 0.4 devcontainer + docs: PR #7 (stacked on #5). Waits on a teammate's Codespace timing test and the hosted `dev` project.
 - (d) 0.5 CI: PR #6 (stacked on #5). Jobs `js` / `functions` / `db`, all green on GitHub. **`main` is protected (2026-11-07):** PR + 1 review, required checks `js`/`functions`/`db` up to date, conversations resolved, no force-push or deletion, admins not enforced.
 - **Merge order:** the required checks only report on PRs whose branch contains `.github/workflows/ci.yml`. So merge #6 → `chore/scaffold` first. #5 then runs CI and can merge into `main`. #8 and #7 retarget to `main` and run CI there. Teammate PRs #2 and #4 must merge `main` (with ci.yml) before their checks appear.
-- (e) 0.7 EAS + Sentry: code prep on `chore/eas-sentry` (PR stacked on #8): `eas.json` (development / development-simulator / preview; Node 26.7.0 + pnpm 12.16.1 pinned for the build images), the Sentry plugin + `initSentry()` (does nothing without a DSN), and a dev-only "Send test error" button. **Human steps left:** `eas login` + `eas init` (paste the projectId into `EAS_PROJECT_ID_COMMITTED` in `app.config.ts`), a Sentry project + DSN in `.env.local`, `eas env:set` for `SENTRY_AUTH_TOKEN`, an Android device build, and an iOS simulator build. The Apple device build waits on the Apple account.
+- (e) 0.7 EAS + Sentry: code prep, PR #9 (stacked on #8): `eas.json` (development / development-simulator / preview; Node 26.7.0 + pnpm 12.16.1 pinned for the build images), the Sentry plugin + `initSentry()` (does nothing without a DSN), and a dev-only "Send test error" button. **Human steps left:** `eas login` + `eas init` (paste the projectId into `EAS_PROJECT_ID_COMMITTED` in `app.config.ts`), a Sentry project + DSN in `.env.local`, `eas env:set` for `SENTRY_AUTH_TOKEN`, an Android device build, and an iOS simulator build. The Apple device build waits on the Apple account.
 
 **Open blockers / decisions**
 
@@ -138,8 +138,9 @@ pnpm format                                 # Prettier write (CI runs pnpm forma
 pnpm exec supabase start                    # local stack (needs Docker / OrbStack running)
 pnpm exec supabase test db                  # pgTAP, whenever SQL changes
 cd supabase/functions/api && deno task lint && deno task check && deno task test   # api Edge Function
-pnpm exec supabase start -x gotrue,realtime,storage-api,imgproxy,mailpit,postgrest,postgres-meta,studio,logflare,vector,supavisor   # lean stack: db + kong + edge runtime
-pnpm exec supabase functions serve api --no-verify-jwt   # then: curl http://127.0.0.1:54321/functions/v1/api/health
+pnpm dev:api                                # local API: lean Supabase (db + kong + edge runtime) + serve `api`; keep it running
+pnpm dev:api:stop                           # stop the local Supabase stack
+curl http://127.0.0.1:54321/functions/v1/api/health   # expect {"status":"ok",…,"gameCore":"0.1.0"}
 pnpm --filter @versus/mobile ios            # build + run dev build on the iOS simulator
 pnpm --filter @versus/mobile android        # build + run dev build on the Android emulator
 pnpm --filter @versus/mobile start          # Metro for an installed dev build
@@ -153,6 +154,7 @@ pnpm dlx eas-cli@27.4.1 <cmd>               # (in apps/mobile) EAS CLI. Not a de
 - pnpm 12 blocks dependency install scripts. Allow or deny each one in `pnpm-workspace.yaml` `allowBuilds` with a comment (`@sentry/cli` is denied: its optional platform package already ships the binary).
 - After bumping native (Expo) packages, regenerate the git-ignored native folders: `CI=1 pnpm exec expo prebuild --clean --platform ios` (in `apps/mobile`). A stale `Podfile.lock` makes `pod install` fail.
 - Server code imports `game-core` ONLY through `supabase/functions/_shared/game-core.ts` (ADR 0001). The CLI's import walker also scans comments, so never write an example `import`/`export … from` line in a comment there.
+- The app's debug screen says "server unreachable" when the local API isn't running. Start it with `pnpm dev:api` (Docker on), then tap Check again.
 - Docker comes from OrbStack (`~/.orbstack/bin/docker`). If `docker info` fails, run `orb start`. For pgTAP only, `pnpm exec supabase db start` is lighter than a full `supabase start`.
 
 ## ROADMAP.md section index
