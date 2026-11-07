@@ -51,8 +51,9 @@ Pin the following. Versions marked *exact* are exact in `package.json`. Expo-man
 | Lint | typescript-eslint | 8.72.1 *exact* | npm |
 | Lint | eslint-config-expo | ~58.0.4 | SDK 58 |
 | Format | Prettier | 3.9.10 *exact* | npm |
-| Monitoring | @sentry/react-native | ~8.28.0, the SDK 58 bundled version (installed in task 0.7) | SDK 58 bundledNativeModules |
-| Builds | eas-cli | 27.4.1 (pinned in task 0.7) | npm |
+| Monitoring | @sentry/react-native | ~8.28.0 (resolved 8.28.0), the SDK 58 bundled version, installed in task 0.7 | SDK 58 bundledNativeModules |
+| Builds | eas-cli | 27.4.1, not a dependency: run `pnpm dlx eas-cli@27.4.1` (EAS docs recommend a global install or `npx`); `eas.json` requires `>= 27.4.1` | npm, docs.expo.dev/build/setup |
+| Builds | EAS Build Node / pnpm | 26.7.0 / 12.16.1, set in `apps/mobile/eas.json` because the SDK 58 build images default to Node 22 and pnpm 11 | docs.expo.dev/build-reference/infrastructure |
 | Fallback bundler | esbuild | 0.28.2 (only if task 0.3 needs it) | npm |
 | iOS | Xcode / CocoaPods | Xcode 26.6 with the iOS 26.5 simulator; CocoaPods 1.17.0 (Homebrew) | local |
 
@@ -65,4 +66,5 @@ Pin the following. Versions marked *exact* are exact in `package.json`. Expo-man
 - Library docs to consult: docs.expo.dev/versions/v58.0.0, the React Native 0.88 docs, Reanimated 4.x, Skia 2.x, supabase.com/docs (CLI v3, Edge Runtime Deno 2), and hono.dev v4.
 - **Upgrade policy:** an Expo SDK upgrade (59+), TypeScript 7, ESLint 10 or a Node major each needs a new ADR. Patch bumps within the same minor ship as an ordinary PR.
 - **Release-age lesson:** right after an Expo patch batch, `expo install` can pick versions pnpm 12 won't install yet. Wait 24 h or resolve one patch back, then run `pnpm exec expo install --check` (in `apps/mobile`) afterwards. As of 2026-11-07, `expo-doctor` passes 20/20.
-- CI (task 0.5) and the devcontainer (task 0.4) must use these same Node, pnpm, Deno and Supabase CLI versions.
+- CI (task 0.5), the devcontainer (task 0.4) and EAS Build (`eas.json`, task 0.7) must use these same Node, pnpm, Deno and Supabase CLI versions.
+- **Install scripts:** pnpm 12 fails an install on any dependency build script nobody has reviewed (`strictDepBuilds`). Reviewed decisions live under `allowBuilds` in `pnpm-workspace.yaml`. `@sentry/cli` is set to `false`: its postinstall only downloads a fallback binary when the optional platform package (`@sentry/cli-darwin`, `-linux-x64`, …) is missing, and pnpm installs that package.
