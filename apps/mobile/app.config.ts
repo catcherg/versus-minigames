@@ -1,6 +1,6 @@
 import type { ExpoConfig } from 'expo/config';
 
-// Build variant. EAS build profiles set APP_VARIANT (task 0.7); unset means a local dev build.
+// Build variant. EAS build profiles set APP_VARIANT (eas.json); unset means a local dev build.
 const APP_VARIANTS = ['development', 'preview', 'production'] as const;
 type AppVariant = (typeof APP_VARIANTS)[number];
 
@@ -13,7 +13,13 @@ function readAppVariant(): AppVariant {
   return variant;
 }
 
-const IS_DEVELOPMENT = readAppVariant() === 'development';
+const APP_VARIANT = readAppVariant();
+const IS_DEVELOPMENT = APP_VARIANT === 'development';
+
+// EAS project id (not a secret). `eas init` cannot edit a dynamic config, so it prints the id
+// instead: paste it here and commit it, or set EAS_PROJECT_ID to use a different Expo project.
+const EAS_PROJECT_ID_COMMITTED: string | undefined = undefined;
+const EAS_PROJECT_ID = process.env.EAS_PROJECT_ID || EAS_PROJECT_ID_COMMITTED;
 
 const config: ExpoConfig = {
   name: 'Versus',
@@ -52,7 +58,27 @@ const config: ExpoConfig = {
       'expo-splash-screen',
       { backgroundColor: '#208AEF', image: './assets/images/splash-icon.png', imageWidth: 76 },
     ],
+    [
+      '@sentry/react-native/expo',
+      {
+        url: 'https://sentry.io/',
+        // Org and project slugs are not secret, but they come from the build env so forks and
+        // Sentry-less builds need no edits. Unset, sentry-cli falls back to the same env vars.
+        organization: process.env.SENTRY_ORG,
+        project: process.env.SENTRY_PROJECT,
+        // Release builds upload source maps with SENTRY_AUTH_TOKEN (an EAS secret, never in git).
+        // Without the token, skip the upload so local and CI release builds still succeed.
+        // Debug builds (dev client) never upload.
+        disableAutoUpload: !process.env.SENTRY_AUTH_TOKEN,
+      },
+    ],
   ],
+  extra: {
+    // Read at runtime through expo-constants (src/lib/sentry.ts). Only EXPO_PUBLIC_* env vars
+    // are inlined into the JS bundle, so the variant travels in the app config instead.
+    appVariant: APP_VARIANT,
+    ...(EAS_PROJECT_ID ? { eas: { projectId: EAS_PROJECT_ID } } : {}),
+  },
   experiments: { typedRoutes: true, reactCompiler: true },
 };
 
