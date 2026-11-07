@@ -85,7 +85,7 @@ An agent never does these steps. They need a Supabase account, a browser login a
    ```bash
    pnpm exec supabase login                              # browser login; stores *your* access token locally
    pnpm exec supabase link --project-ref <project-ref>   # asks for the database password
-   pnpm exec supabase functions deploy api               # once task 0.3 has added supabase/functions/api
+   pnpm exec supabase functions deploy api               # deploys supabase/functions/api (task 0.3)
    ```
 
    `link` writes to `supabase/.temp/`, which is git-ignored. From Phase 1 on, schema changes reach `dev` with `pnpm exec supabase db push` after their PR merges. Run it from `main`, never from a feature branch.

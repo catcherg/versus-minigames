@@ -55,7 +55,7 @@ pnpm lint && pnpm typecheck && pnpm test   # ESLint, tsc, Vitest (game-core)
 pnpm format:check                           # Prettier, the same check CI runs
 pnpm exec supabase start                    # local Supabase in Docker (the first run pulls images)
 pnpm exec supabase test db                  # pgTAP tests in supabase/tests
-(cd supabase/functions/api && deno test)    # API tests, once task 0.3 adds the api function
+(cd supabase/functions/api && deno task test)   # api Edge Function tests (Deno)
 pnpm exec supabase stop                     # when you're done
 ```
 
@@ -63,7 +63,7 @@ pnpm exec supabase stop                     # when you're done
 
 **Run the app**
 
-1. Start the backend: `pnpm exec supabase start`. Once task 0.3 lands, also run `pnpm exec supabase functions serve` so the `api` function answers locally.
+1. Start the local API (Docker/OrbStack running): `pnpm dev:api`. This starts a lean Supabase stack (Postgres, Kong, Edge Runtime) and serves the `api` function. Leave it running, and stop it later with `pnpm dev:api:stop`. Check it with `curl http://127.0.0.1:54321/functions/v1/api/health`.
 2. Create the app's env file: `cp apps/mobile/.env.example apps/mobile/.env.local`. It is git-ignored. Fill it in for the target you're running:
 
    | Variable | iOS simulator | Android emulator |
@@ -91,7 +91,7 @@ The repo ships a devcontainer (`.devcontainer/`). It has Node 26, pnpm 12.16.1, 
 
 1. On GitHub, open **Code → Codespaces → New with options**. Pick the branch and the **4-core** machine type.
 2. Wait for the terminal to print `Ready.` from `.devcontainer/post-create.sh`.
-3. Run the same commands as on a Mac: `pnpm lint && pnpm typecheck && pnpm test`, `pnpm exec supabase start`, `pnpm exec supabase test db`, and `deno test` in `supabase/functions/api` (once it exists).
+3. Run the same commands as on a Mac: `pnpm lint && pnpm typecheck && pnpm test`, `pnpm exec supabase start`, `pnpm exec supabase test db`, and `deno task test` in `supabase/functions/api` (once it exists).
 
 | Works in a Codespace | Doesn't work in a Codespace |
 |---|---|
