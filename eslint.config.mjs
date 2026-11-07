@@ -18,6 +18,8 @@ export default tseslint.config(
       // Owned by a teammate; they opt in to root linting in their own PR.
       'scripts/**',
       'content/**',
+      // Local Claude Code agent worktrees (git-ignored full repo copies).
+      '.claude/**',
     ],
   },
 
