@@ -20,22 +20,26 @@ A friends-only mobile app where two players stake the same amount of **virtual c
 | | |
 |---|---|
 | **Week** | W1 (Nov 4 to Nov 10): Phase 0, then start Phase 1 |
-| **Current phase** | Phase 0 · Foundations: code complete in PR #5 (waiting on review + human steps); Phase 1 plan written, waiting on approval |
+| **Current phase** | Phase 0 merged to `main` (0.1, 0.2, 0.3, 0.5 done; 0.4, 0.6, 0.7 wait on human steps). Phase 1 started: PR #11 (migration 0001 + RLS + pgTAP) is open |
 | **Repo contents** | pnpm monorepo: `apps/mobile` (Expo SDK 58, routes in `src/app/`, dev-only debug screen, Sentry), `packages/game-core` (Vitest), `supabase/` (config, pgTAP smoke test, `api` Edge Function with `/health`), CI, devcontainer, EAS profiles. ADRs 0001 (shared code) and 0002 (versions). |
-| **Next step** | Teammate review of PR #5 (all of Phase 0) and of the Phase 1 plan PR; the human steps below; then Phase 1 PR 1 (`feat/db-social-schema`). |
+| **Next step** | Two reviewers on PR #11 (RLS). The team answers the Phase 1 plan's Q1–Q15. Then Phase 1 PR 2 (`feat/api-auth-profile`) and PR 3 (`feat/app-auth`, can run in parallel). Human steps for 0.4/0.7 below. |
 | **Workstream owners** | Not yet assigned (§11.2: A Backend & economy · B App shell & social · C Games · D AI & content) |
 
-**Phase 0 progress** (everything is merged into `chore/scaffold`, which is PR #5 into `main`)
+**Phase 0 progress** (merged into `main` via #5 on 2026-11-07)
 
-- Done and verified: 0.2 versions ADR; 0.3 shared-code spike (plan A, no build step; `curl …/api/health` and the iOS debug screen both show `game-core` 0.1.0); 0.5 CI (`js` / `functions` / `db` green); `main` protected (PR + 1 review + those checks, conversations resolved, no force-push or deletion, admins not enforced).
-- Merged stacked PRs: #6 CI, #8 shared-code spike, #9 EAS + Sentry prep, #7 devcontainer + docs. Each was merged after green CI.
-- **To merge #5 into `main`:** one teammate approval, plus:
-  - 0.1: **Android emulator boot** (Android Studio + JDK 17 + an AVD, then `pnpm --filter @versus/mobile android`; also check the debug screen with `pnpm dev:api` running). Tick 0.1 after that.
+- Done and verified:
+  - 0.1: scaffold; boots on the iOS simulator and the Android emulator, and both debug screens show `game-core` 0.1.0 (screenshots in `docs/evidence/phase-0/`).
+  - 0.2: versions ADR.
+  - 0.3: shared-code spike (plan A, no build step).
+  - 0.5: CI (`js` / `functions` / `db`).
+  - `main` is protected: PR + 1 review + those checks, conversations resolved, no force-push or deletion, admins not enforced.
+- Still open:
   - 0.4: a teammate's **Codespace timing test** (< 15 min) and the **hosted `dev` Supabase project**.
+  - 0.6: the teammate's PR #2 (PR template, ADR template, PDFs).
   - 0.7: `eas login` + `eas init` (paste the projectId into `EAS_PROJECT_ID_COMMITTED` in `app.config.ts`), a Sentry project + DSN in `.env.local`, `eas env:set` for `SENTRY_AUTH_TOKEN`, an Android device build, an iOS simulator build, and the test error visible in Sentry. The Apple device build waits on the Apple account.
-- Teammate PRs #2 and #4 must merge `main` (with `ci.yml`) once #5 lands, so the required checks report on them.
+- Teammate PRs #2 and #4 must merge `main` (with `ci.yml`) so the required checks report on them.
 
-**Phase 1 (accounts & social graph):** the plan is `docs/plans/phase-1-accounts-social.md` (its own PR, stacked on #5): 8 PRs, migration 0001 + RLS + 114 pgTAP assertions, the team's open questions Q1–Q15, and human steps H0–H13. **No Phase 1 code until a teammate approves it (§0.2).**
+**Phase 1 (accounts & social graph):** the plan `docs/plans/phase-1-accounts-social.md` is in `main` (8 PRs, open questions Q1–Q15, human steps H0–H13). **PR 1 = #11:** migration 0001 + RLS + six server-only SQL functions; pgTAP 114/114 green (red first, plus a mutation check). It needs two reviewers. It was started before a teammate approved the plan, at Catcher's request, using the plan's defaults for Q1–Q15.
 
 **Open blockers / decisions**
 
@@ -158,6 +162,8 @@ pnpm dlx eas-cli@27.4.1 <cmd>               # (in apps/mobile) EAS CLI. Not a de
 - After bumping native (Expo) packages, regenerate the git-ignored native folders: `CI=1 pnpm exec expo prebuild --clean --platform ios` (in `apps/mobile`). A stale `Podfile.lock` makes `pod install` fail.
 - Server code imports `game-core` ONLY through `supabase/functions/_shared/game-core.ts` (ADR 0001). The CLI's import walker also scans comments, so never write an example `import`/`export … from` line in a comment there.
 - The app's debug screen says "server unreachable" when the local API isn't running. Start it with `pnpm dev:api` (Docker on), then tap Check again.
+- **8 GB machine: run one memory-heavy job at a time** (Xcode/Gradle build, Docker stack, emulator/simulator). For Android: build the APK with Gradle alone (`./gradlew app:assembleDebug -PreactNativeArchitectures=arm64-v8a` in `apps/mobile/android`, then `./gradlew --stop`), then boot the emulator and `adb install` it.
+- Android emulator networking: `adb reverse tcp:8081 tcp:8081 && adb reverse tcp:54321 tcp:54321` lets the emulator reach Metro and the local API at `127.0.0.1`, so one `.env.local` works for iOS and Android.
 - Docker comes from OrbStack (`~/.orbstack/bin/docker`). If `docker info` fails, run `orb start`. For pgTAP only, `pnpm exec supabase db start` is lighter than a full `supabase start`.
 
 ## ROADMAP.md section index

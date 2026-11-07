@@ -35,8 +35,20 @@ Pinned versions live in [`docs/decisions/0002-versions.md`](docs/decisions/0002-
 | Deno | 2.9.8 | `brew install deno`, then `deno upgrade --version 2.9.8` |
 | Xcode + iOS simulator | Xcode 26.6, iOS 26.5 simulator | Install from the App Store, then add a simulator runtime |
 | CocoaPods | 1.17.0 | `brew install cocoapods` |
-| Android Studio + emulator | current stable, with one AVD | Android only. Set `ANDROID_HOME` (usually `~/Library/Android/sdk`). |
-| JDK | 17 | Android only. See the React Native environment-setup docs (e.g. Azul Zulu 17). |
+| Android Studio + SDK | `brew install --cask android-studio android-commandlinetools`. SDK packages: `platform-tools`, `emulator`, `platforms;android-37.0`, `build-tools;37.0.0`, `ndk;27.1.12297006`, `system-images;android-36;google_apis;arm64-v8a` | Android only. RN 0.88 needs compileSdk 37 / targetSdk 36 / NDK 27.1. SDK root: `~/Library/Android/sdk`. |
+| JDK | 17–26 | Android only. Android Studio's bundled JDK works (Gradle 9.4 supports Java 17–26), so there's no separate install or `sudo`. |
+
+Android shell setup (add these to `~/.zprofile`, then open a new terminal):
+
+```bash
+export ANDROID_HOME="$HOME/Library/Android/sdk"
+export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
+export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
+```
+
+With the emulator running, `adb reverse tcp:8081 tcp:8081 && adb reverse tcp:54321 tcp:54321` lets the app reach Metro and the local API at `127.0.0.1`, the same `.env.local` value as iOS. Re-run it after each emulator boot.
+
+Create an emulator once: `avdmanager create avd -n versus_api36 -k "system-images;android-36;google_apis;arm64-v8a" -d pixel_7` (`avdmanager` is in `$ANDROID_HOME/cmdline-tools/latest/bin`). On an 8 GB Mac, set `hw.ramSize=2048` in `~/.android/avd/versus_api36.avd/config.ini`. Start it with `emulator -avd versus_api36`.
 
 The Supabase CLI does **not** need a global install. It is a pinned devDependency (3.0.0), so run it as `pnpm exec supabase …`.
 
@@ -79,7 +91,7 @@ pnpm exec supabase stop                     # when you're done
 
    ```bash
    LANG=en_US.UTF-8 pnpm --filter @versus/mobile ios   # CocoaPods needs a UTF-8 locale; the first build is slow
-   pnpm --filter @versus/mobile android                # needs Android Studio, an AVD and JDK 17
+   pnpm --filter @versus/mobile android                # needs the Android SDK, a running emulator, ANDROID_HOME and JAVA_HOME
    pnpm --filter @versus/mobile start                  # Metro only, for a dev build that's already installed
    ```
 
