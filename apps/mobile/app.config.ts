@@ -65,6 +65,8 @@ const config: ExpoConfig = {
   plugins: [
     'expo-router',
     'expo-secure-store',
+    // Push notifications (task 1.5). No options: the defaults are right for iOS.
+    'expo-notifications',
     [
       'expo-build-properties',
       {

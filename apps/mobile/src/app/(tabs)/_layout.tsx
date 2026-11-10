@@ -2,6 +2,7 @@ import { Tabs } from 'expo-router/js-tabs';
 import { type ColorValue, Text } from 'react-native';
 
 import { usePendingInviteResume } from '@/hooks/use-pending-invite-resume';
+import { usePushRegistration } from '@/hooks/use-push-registration';
 
 // Use glyphs iOS draws as text: one with an emoji form ignores the tint colour.
 // Wallet is added in Phase 2. Text glyphs stand in for icons until
@@ -20,6 +21,8 @@ function glyph(symbol: string) {
 export default function TabsLayout() {
   // An invite opened before sign-in is picked up again here, once the person has a profile.
   usePendingInviteResume();
+  // Push: ask for permission and register this device, now that onboarding is done.
+  usePushRegistration();
 
   return (
     <Tabs screenOptions={{ tabBarActiveTintColor: '#208AEF' }}>

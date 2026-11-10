@@ -17,6 +17,7 @@ import { claimProfile, isUsernameTaken } from '@/api/profile';
 import { authStyles as form } from '@/auth/auth-styles';
 import { RulesSummary } from '@/components/rules-summary';
 import { MY_PROFILE_KEY } from '@/hooks/use-my-profile';
+import { signOut } from '@/lib/sign-out';
 import {
   DISPLAY_NAME_MAX_LENGTH,
   isValidDisplayName,
@@ -156,6 +157,15 @@ export default function Onboarding() {
               disabled={!canContinueUsername}
               testID="username-continue"
             />
+            {/* The only way out for someone who signed in with the wrong email. */}
+            <Pressable
+              style={form.linkButton}
+              onPress={() => void signOut().catch(() => setError("Couldn't sign out. Try again."))}
+              accessibilityRole="button"
+              testID="onboarding-sign-out"
+            >
+              <Text style={form.linkText}>Use a different email</Text>
+            </Pressable>
           </>
         ) : null}
 

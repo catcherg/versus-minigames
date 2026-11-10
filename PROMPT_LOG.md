@@ -277,3 +277,22 @@ One entry per AI-assisted PR, using the template in `ROADMAP.md` Appendix B. Eac
   - Not run on the simulator: "Not now", an expired or already-used invite, and the signed-in-without-profile entry state. Real `https://` links cannot be tested without the domain and Apple team id.
 - **Tests added:** `lib/invite-code.test.ts` (5), `integration/invites.test.ts` (16), `src/lib/invite-code.test.ts` (3), `src/stores/pending-invite.test.ts` (7). Manual iOS run with screenshots `docs/evidence/phase-1/1.4-ios-*.png`.
 - **Share:** mostly AI
+
+## 2026-11-10 · PR #19 · Phase 1 PR 8: push notifications
+- **Author:** Catcher
+- **Tool / model:** Claude Code (Claude Fable 5.2), main session.
+- **Prompt:** "Build PR 8" (`feat/push` from `docs/plans/phase-1-accounts-social.md`), stacked on PR #18.
+- **What the AI produced:**
+  - Server: `_shared/push.ts` (Expo push sender, batches of 100, 3 s timeout, removes dead tokens, never throws), wired into the API's dependencies; `/friends/request` sends "Friend request: @name wants to be friends" for a new request only.
+  - App: `expo-notifications` 58.1.8; `src/lib/push.ts` (register, watch for token changes, unregister), `src/lib/push-logic.ts`, `src/hooks/use-push-registration.ts`; a foreground notification handler; sign-out removes this device's token first.
+- **What we changed and why:**
+  - Tests first: the sender and friend-request push tests failed before the code existed; so did the app's `push-logic` tests.
+  - The plan asked for permission before checking the EAS project id. The order is swapped, so a build without a project id never shows a pointless prompt.
+  - A tapped notification only opens routes from an allowlist, and the navigation runs from the tabs layout (the lesson from PR 7's guard race).
+  - Android notification channel setup was left out: iOS only, per Catcher on 2026-11-10.
+  - `pod install` failed until it ran with a UTF-8 locale; noted in `CLAUDE.md`.
+  - **Found while checking on the simulator, fixed here:** an invite that one person opened and never answered was offered to the next person who signed in on the same phone (sign-out now clears it), and onboarding had no way to sign out (added "Use a different email").
+  - Verified on the simulator: the rebuilt app starts with the native module; with no project id it logs "Push is off" and shows no prompt; sign-out still works; "Not now" on an invite clears it.
+  - **Not verified anywhere:** getting a real token, the `push_tokens` row from a device, a delivered push, and tap-to-open. Those need `eas init`, an APNs key and a physical iPhone.
+- **Tests added:** `push.test.ts` (9), 3 more in `integration/friends.test.ts`, `integration/push.test.ts` (4), 1 in `env.test.ts`, `src/lib/push-logic.test.ts` (5).
+- **Share:** mostly AI
