@@ -12,6 +12,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "dev:api": "supabase start -x gotrue,realtime,storage-api,imgproxy,mailpit,postgrest,postgres-meta,studio,logflare,vector,supavisor && supabase functions serve api --no-verify-jwt",
+    "dev:api:auth": "supabase start -x realtime,storage-api,imgproxy,postgres-meta,studio,logflare,vector,supavisor && supabase functions serve api",
+    "test:api:up": "supabase start -x realtime,storage-api,imgproxy,postgres-meta,studio,edge-runtime,logflare,vector,supavisor && supabase status -o env > supabase/functions/api/.env.test.local",
     "dev:api:stop": "supabase stop"
   },
   "devDependencies": {
