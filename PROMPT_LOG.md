@@ -310,3 +310,16 @@ One entry per AI-assisted PR, using the template in `ROADMAP.md` Appendix B. Eac
   - **Not verified anywhere:** getting a real token, the `push_tokens` row from a device, a delivered push, and tap-to-open. Those need `eas init`, an APNs key and a physical iPhone.
 - **Tests added:** `push.test.ts` (9), 3 more in `integration/friends.test.ts`, `integration/push.test.ts` (4), 1 in `env.test.ts`, `src/lib/push-logic.test.ts` (5).
 - **Share:** mostly AI
+
+## 2026-11-10 · PR #20 · Phase 2 plan: coin wallet and ledger
+- **Author:** Catcher
+- **Tool / model:** Claude Code (Claude Fable 5.2), main session.
+- **Prompt:** "lets write the phase 2 plan" (ROADMAP §11 Phase 2, tasks 2.1–2.6).
+- **What the AI produced:** `docs/plans/phase-2-coin-wallet-ledger.md`: 4 PRs (migration 0002 + RLS + pgTAP, wallet API + randomized invariant test, Wallet tab, rules page), with the full migration SQL and pgTAP files, decisions D1–D12, open questions Q1–Q8 and human steps H0–H4.
+- **What we changed and why:**
+  - The plan reuses the ledger SQL from the `demo/mvp` shortcut where it held up, and fixes what the demo skipped: the profile, account, grant and rules acceptance are one transaction; refill, wallet history, RLS tests and the randomized invariant test are added.
+  - Stricter than Phase 1: `service_role` gets read-only access to the wallet tables, so only the money functions can write them.
+  - Found while planning: Phase 1 PRs 5–8 never reached `main` (stacked merges). Recorded as human step H1.
+  - Nothing in the plan has been run. The SQL and the tests are unexecuted drafts until PR 1.
+- **Tests added:** none (plan only).
+- **Share:** mostly AI
