@@ -156,3 +156,23 @@ One entry per AI-assisted PR, using the template in `ROADMAP.md` Appendix B. Eac
   - Pending teammate review and answers to Q1–Q15.
 - **Tests added:** none (plan only). The plan specifies pgTAP files 010–015 and the Deno unit and integration tests.
 - **Share:** mostly AI
+
+## 2026-11-10 · PR #14 · Phase 1 PR 3: app email-code sign-in, secure session, gating
+- **Author:** Catcher
+- **Tool / model:** Claude Code (Claude Fable 5.2), main session.
+- **Prompt:** "Start PR 3" (`feat/app-auth` from `docs/plans/phase-1-accounts-social.md`). Mid-task: "stop the implementation for androids here. We will only focus on iOS for the remainder of the roadmap."
+- **What the AI produced:**
+  - `src/lib/chunked-storage.ts` (session split across SecureStore entries, two slots so a failed write keeps the old value), `secure-store-kv.ts`, `env.ts`, `supabase.ts`, `query-client.ts`, `sign-out.ts`.
+  - `src/auth/session-provider.tsx`, `email-otp.ts`, shared styles.
+  - Screens `(auth)/sign-in.tsx` and `(auth)/verify.tsx`, guards in the root layout, a temporary signed-in home with Sign out.
+  - Vitest for the app's pure modules; the env var renamed to `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` in the examples and docs.
+- **What we changed and why:**
+  - Tests first: both test files failed on missing modules before the code existed.
+  - The plan's guards showed "Unmatched Route" when signed out, because the default redirect target (`index`) is itself guarded. Fixed with explicit `redirectTo` on both guards, found on the simulator.
+  - The plan's `lock: processLock` option is deprecated in supabase-js 2.118 (runtime warning), so it was dropped.
+  - After a wrong code the field lost focus (it is disabled while checking). It now takes focus back.
+  - `signOut` uses scope `local` (this phone only) and reports a failure instead of pretending it worked.
+  - Android verification was stopped at Catcher's instruction: iOS only from here on.
+  - On this branch alone the local email still carries a link, because the code-only template is in PR #13. The simulator run used a code from the local admin API.
+- **Tests added:** `chunked-storage.test.ts` (13), `email-otp.test.ts` (3). Manual iOS simulator run: sign in, wrong code, restart keeps the session, sign out, restart stays signed out.
+- **Share:** mostly AI
