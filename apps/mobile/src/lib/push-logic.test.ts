@@ -1,0 +1,63 @@
+import { describe, expect, it } from 'vitest';
+
+import { isExpoPushToken, notificationRoute, readEasProjectId } from './push-logic';
+
+describe('notificationRoute', () => {
+  it('allows the routes the server sends', () => {
+    expect(notificationRoute({ url: '/friends' })).toBe('/friends');
+  });
+
+  it('returns null for anything else: a push can never open an arbitrary link', () => {
+    const bad: unknown[] = [
+      undefined,
+      null,
+      'friends',
+      {},
+      { url: 42 },
+      { url: '/profile' },
+      { url: '/friends/../rules' },
+      { url: 'https://evil.example/friends' },
+      { url: 'versus://i/0123456789' },
+      { URL: '/friends' },
+    ];
+    for (const data of bad) expect(notificationRoute(data), JSON.stringify(data)).toBeNull();
+  });
+});
+
+describe('readEasProjectId', () => {
+  it('prefers extra.eas.projectId, then the EAS config', () => {
+    expect(readEasProjectId({ eas: { projectId: 'from-extra' } }, { projectId: 'from-eas' })).toBe(
+      'from-extra',
+    );
+    expect(readEasProjectId({}, { projectId: 'from-eas' })).toBe('from-eas');
+    expect(readEasProjectId(undefined, { projectId: 'from-eas' })).toBe('from-eas');
+  });
+
+  it('returns null when no project id is configured (task 0.7 not done yet)', () => {
+    for (const [extra, eas] of [
+      [undefined, undefined],
+      [{}, null],
+      [{ eas: {} }, {}],
+      [{ eas: { projectId: '' } }, { projectId: '' }],
+      [{ eas: { projectId: 7 } }, undefined],
+    ] as [unknown, unknown][]) {
+      expect(readEasProjectId(extra, eas)).toBeNull();
+    }
+  });
+});
+
+describe('isExpoPushToken', () => {
+  it('matches the shape the push_tokens table accepts', () => {
+    expect(isExpoPushToken('ExponentPushToken[abc123]')).toBe(true);
+    expect(isExpoPushToken('ExpoPushToken[abc123]')).toBe(true);
+    for (const bad of [
+      '',
+      'abc',
+      'ExponentPushToken[]',
+      'ExponentPushToken[abc',
+      `ExponentPushToken[${'x'.repeat(250)}]`,
+    ]) {
+      expect(isExpoPushToken(bad), bad.slice(0, 30)).toBe(false);
+    }
+  });
+});
