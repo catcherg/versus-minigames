@@ -20,9 +20,9 @@ A friends-only mobile app where two players stake the same amount of **virtual c
 | | |
 |---|---|
 | **Week** | W1 (Nov 4 to Nov 10): Phase 0, then start Phase 1 |
-| **Current phase** | Phase 1 code is all on `main` (two-phone tests for 1.4 and 1.5 still open); Phase 2 plan is on `main`, nothing built |
+| **Current phase** | Phase 2 is code complete (PR 4 open). Phase 1 code is on `main`; its two-phone tests for 1.4 and 1.5 are still open |
 | **Repo contents** | pnpm monorepo: `apps/mobile` (Expo SDK 58, routes in `src/app/`, dev-only debug screen, Sentry), `packages/game-core` (Vitest), `supabase/` (config, pgTAP smoke test, `api` Edge Function with `/health`), CI, devcontainer, EAS profiles. ADRs 0001 (shared code) and 0002 (versions). |
-| **Next step** | Phase 2 PR 1 (`feat/db-wallet-ledger`) once the Phase 2 plan is approved (§0.2); the human steps below for Phase 0 and the 1.4 / 1.5 phone tests. |
+| **Next step** | Write the Phase 3 plan (match engine with `dev_tap`); the human steps below for Phase 0 and the 1.4 / 1.5 phone tests. |
 | **Workstream owners** | Not yet assigned (§11.2: A Backend & economy · B App shell & social · C Games · D AI & content) |
 
 **Phase 0 progress** (everything is merged into `chore/scaffold`, which is PR #5 into `main`)
@@ -52,7 +52,9 @@ A friends-only mobile app where two players stake the same amount of **virtual c
 
 - **PR 1** (`feat/db-wallet-ledger`): migration 0002 (accounts, ledger, `post_txn`, `open_user_account`, `claim_refill`, `ledger_invariant`, `claim_profile` now opens the wallet), RLS, pgTAP 177/177. Merged as #23.
 - **PR 2** (`feat/api-wallet`): `POST /profile/claim` now needs `rulesVersion` and grants 1,000 coins in the same transaction; `POST /wallet/refill`; `ECONOMY` and `RULES_VERSION` in `game-core/src/config.ts`; the 1,000-step randomized ledger test. Deno: 37 unit + 72 integration. Merged as #24.
-- **PR 3** (`feat/app-wallet`): Wallet tab (balance, history, refill with cooldown), the balance on Home, live balance over Realtime. Verified on the iOS simulator (screenshots in `docs/evidence/phase-2/`). Task 2.5 is ticked on this branch. Next: PR 4 (`feat/app-rules`), the last of Phase 2.
+- **PR 3** (`feat/app-wallet`): Wallet tab (balance, history, refill with cooldown), the balance on Home, live balance over Realtime. Verified on the iOS simulator (screenshots in `docs/evidence/phase-2/`). Merged as #25.
+- **PR 4** (`feat/app-rules`): the full rules page from `src/lib/rules-content.ts` with "Rules version 1", and the acceptance line in onboarding. Verified on the iOS simulator. Task 2.6 is ticked on this branch, which completes Phase 2 (all of 2.1–2.6).
+- **Next:** the Phase 3 plan (`docs/plans/phase-3-match-engine.md`). The rules text describes matches, ratings and the guardrail before those features exist: re-read it when Phases 3 and 7 land, and bump `RULES_VERSION` if a rule changes meaning.
 
 - **`demo/mvp` is reference only** (the 2026-11-11 presentation slice: wallet, `dev_tap` match, demo bot). Never merge it; Phases 2 and 3 redo that work with tests first and review.
 

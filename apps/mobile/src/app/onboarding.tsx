@@ -102,6 +102,8 @@ export default function Onboarding() {
       } else if (code === 'invalid_display_name') {
         setError("That display name isn't allowed. Try another one.");
         setStep('displayName');
+      } else if (code === 'rules_version_mismatch') {
+        setError('The rules were updated. Update the app and try again.');
       } else if (code === 'network') {
         setError("Can't reach Versus. Check your connection and try again.");
       } else {
@@ -219,8 +221,11 @@ export default function Onboarding() {
             </Text>
             <RulesSummary />
             <Link href="/rules" style={form.linkText}>
-              Read the rules
+              Read the full rules
             </Link>
+            <Text style={form.subtitle} testID="rules-accept-note">
+              By continuing you accept the rules (version {RULES_VERSION}).
+            </Text>
             {error ? (
               <Text style={form.error} accessibilityRole="alert">
                 {error}

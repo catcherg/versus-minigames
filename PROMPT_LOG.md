@@ -383,3 +383,17 @@ One entry per AI-assisted PR, using the template in `ROADMAP.md` Appendix B. Eac
   - History rows with a match do not link anywhere yet (task 3.7).
 - **Tests added:** `src/lib/wallet.test.ts` (14). Manual iOS run: `docs/evidence/phase-2/2.5-ios-01..04`.
 - **Share:** mostly AI
+
+## 2026-11-10 · Phase 2 PR 4: rules page and rules acceptance
+- **Author:** Catcher
+- **Tool / model:** Claude Code (Claude Fable 5.2), main session.
+- **Prompt:** "Merge, start PR 4" (`feat/app-rules` from `docs/plans/phase-2-coin-wallet-ledger.md`).
+- **What the AI produced:** `src/lib/rules-content.ts` (seven sections built from `ECONOMY`, and `feeExample`), the full `rules.tsx` page ending in "Rules version 1", the line "By continuing you accept the rules (version 1)." and a `rules_version_mismatch` message in onboarding.
+- **What we changed and why:**
+  - Tests first: `rules-content.test.ts` failed before the module existed. It checks the fee examples against ROADMAP §8, the section list, the "no cash value" wording and that no text recommends a stake.
+  - The AI first used `toLocaleString` for "1,000"; replaced with the app's own `formatCoins`, because `Intl` support differs between Hermes builds.
+  - Verified on the iOS simulator with a second new user: the rules step shows the acceptance line, "Read the full rules" opens the page from onboarding and Back returns, and after "I agree" the database has `rules_accepted_version = 1` and a balance of 1,000.
+  - The rules describe matches, ratings and the stake guardrail, which Phases 3 and 7 build. The text follows ROADMAP §8 and §10.2 and must be re-read when those land.
+  - Not tested: the `rules_version_mismatch` message on a device (it needs an app older than the server), and the page with large font sizes.
+- **Tests added:** `src/lib/rules-content.test.ts` (7). Manual iOS run: `docs/evidence/phase-2/2.6-ios-01..03`.
+- **Share:** mostly AI

@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native';
 
-/** The short version of the rules. The full, versioned rules page arrives with task 2.6. */
+/** The short version of the rules, shown in onboarding. The full page is `/rules`. */
 export const RULES_SUMMARY = [
   "Coins are virtual. They have no cash value and can't be bought, sold or cashed out.",
   'Both players stake the same amount before a match starts.',
