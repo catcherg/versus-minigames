@@ -69,7 +69,7 @@ pnpm exec supabase stop                     # when you're done
    | Variable | iOS simulator | Android emulator |
    |---|---|---|
    | `EXPO_PUBLIC_SUPABASE_URL` | `http://127.0.0.1:54321` | `http://10.0.2.2:54321` |
-   | `EXPO_PUBLIC_SUPABASE_ANON_KEY` | the anon (publishable) key from `pnpm exec supabase status` | same |
+   | `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | the publishable key (`sb_publishable_…`) from `pnpm exec supabase status` | same |
    | `EXPO_PUBLIC_API_URL` | `http://127.0.0.1:54321/functions/v1/api` | `http://10.0.2.2:54321/functions/v1/api` |
    | `EXPO_PUBLIC_SENTRY_DSN` | leave empty until task 0.7 | same |
 
