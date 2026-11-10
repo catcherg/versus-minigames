@@ -17,7 +17,7 @@ insert into public.friendships (user_a, user_b, requested_by, status, accepted_a
 insert into public.invites (code, inviter_id, expires_at) values
   ('aaaaaaaa23', '11111111-1111-1111-1111-111111111111', now() + interval '1 day'),
   ('bbbbbbbb23', '22222222-2222-2222-2222-222222222222', now() + interval '1 day');
-insert into public.games (id, name) values ('dev_tap', 'Tap');
+insert into public.games (id, name) values ('dev_tap', 'Tap') on conflict do nothing;
 
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"33333333-3333-3333-3333-333333333333","role":"authenticated"}', true);

@@ -39,6 +39,10 @@ export function profileRoutes(deps: AppDeps) {
       p_display_name: displayName ?? null,
     });
     if (error) throw failureFromDb(error);
+    // DEMO SLICE: the wallet and its 1,000-coin starter grant. Idempotent, so a retried claim
+    // heals a profile whose grant failed. Phase 2 (task 2.2) should do both in one transaction.
+    const wallet = await deps.admin.rpc('open_user_account', { p_user_id: c.get('userId') });
+    if (wallet.error) throw failureFromDb(wallet.error);
     return c.json<ClaimProfileResponse>({ profile: toPublicProfile(data) });
   });
 }
