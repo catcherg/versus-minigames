@@ -4,7 +4,8 @@ import { supabase } from '@/lib/supabase';
 import { ApiError, toApiError } from './api-error';
 
 /** Routes of the `api` Edge Function, relative to EXPO_PUBLIC_API_URL. Later PRs add theirs. */
-export type ApiPath = '/profile/claim';
+export type ApiPath =
+  '/profile/claim' | '/friends/request' | '/friends/respond' | '/friends/remove';
 
 const API_TIMEOUT_MS = 10_000;
 
