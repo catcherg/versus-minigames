@@ -157,6 +157,41 @@ One entry per AI-assisted PR, using the template in `ROADMAP.md` Appendix B. Eac
 - **Tests added:** none (plan only). The plan specifies pgTAP files 010–015 and the Deno unit and integration tests.
 - **Share:** mostly AI
 
+## 2026-11-07 · PR #11 · Phase 1 PR 1: migration 0001 + RLS + pgTAP
+- **Author:** Catcher
+- **Tool / model:** Claude Code (Claude Opus 5.5). A subagent built it in its own git worktree (resumed once after a session restart). The main session ran pgTAP.
+- **Prompt:** Implement Phase 1 PR 1 (`feat/db-social-schema`) exactly as `docs/plans/phase-1-accounts-social.md` specifies: pgTAP tests first, then migration 0001, using the plan's defaults for Q1–Q15. This was started before the plan's teammate approval (§0.2), at Catcher's explicit request.
+- **What the AI produced:**
+  - `supabase/tests/database/010`–`015` (113 assertions; 114 with the smoke test).
+  - `supabase/migrations/0001_games_profiles_social.sql`: 5 tables, RLS on every table, explicit grants starting from `revoke all`, the push-token take-over trigger, and 6 service-role-only write functions.
+  - The SQL is copied verbatim from the plan. The fixtures for 012, 013 and 015 were written from the plan's prose.
+- **What we changed and why:**
+  - pgTAP was run on both commits: the tests-only commit failed (`relation "public.profiles" does not exist`), and the migration commit passed 114/114.
+  - A mutation check (RLS off on `invites`) made two tests fail, so the RLS tests do catch that regression.
+  - The agent's two flagged risks (the `public.friendships.accepted_at` reference, an unexpected function in `public`) did not occur.
+  - Rebased onto `main` after #5 merged.
+- **Tests added:** 010_social_schema, 011_profiles_rls, 012_friendships_invites_rls, 013_push_tokens_rls, 014_profile_friend_functions, 015_invite_functions.
+- **Share:** mostly AI
+
+## 2026-11-10 · PR #13 · Phase 1 PR 2: API auth foundation + POST /profile/claim
+- **Author:** Catcher
+- **Tool / model:** Claude Code (Claude Fable 5.2), main session.
+- **Prompt:** "Continue the implementation of phase 1." The session picked PR 2 (`feat/api-auth-profile`) from `docs/plans/phase-1-accounts-social.md` and stacked it on PR #11, which is still waiting for its two reviewers.
+- **What the AI produced:**
+  - `_shared/env.ts` (new API keys first, legacy fallback) and `_shared/supabase.ts` (service client, `getClaims` token verifier).
+  - `api/`: `contract.ts`, `errors.ts`, `deps.ts`, `middleware.ts` (`requireUser`, `readJsonObject`), `routes/profile.ts`, `createApp(deps)`, a 4,096-byte body limit.
+  - Code-only OTP email templates and a higher local email rate limit in `config.toml`.
+  - Root scripts `dev:api:auth` and `test:api:up`; the CI `functions` job now runs the integration tests against a lean local stack.
+  - ADR 0003 (API auth and keys).
+- **What we changed and why:**
+  - Tests first: the unit tests failed on missing modules, and the integration tests failed with 500 until the route called `claim_profile`.
+  - The plan expected new users to get the "confirmation" email. Locally (`enable_confirmations = false`) they get "magic_link", so the OTP test accepts either Versus subject. Both templates point at the same code-only file.
+  - The plan's `AppDeps` was trimmed to the two fields this PR uses, and `expoAccessToken` was left out of `ServerEnv` until PR 8.
+  - Added tests beyond the plan: API keys as bearer tokens are rejected, a body cannot name another user's id, clients cannot call `claim_profile` directly, a wrong OTP code does not sign in.
+  - Found while running: the API integration tests leave rows that break pgTAP file 011 (it expects an empty `profiles` table). Documented `supabase db reset` before pgTAP instead of touching PR 1's RLS tests.
+  - Checked through the real Edge Runtime: `/health` 200, `/profile/claim` 401 without a token and 200 with one. The local runtime sets only the legacy key names, which ADR 0003 records.
+- **Tests added:** `app.test.ts` (10), `errors.test.ts` (6), `env.test.ts` (4), `integration/profile.test.ts` (13), `integration/auth-otp.test.ts` (2).
+
 ## 2026-11-10 · PR #14 · Phase 1 PR 3: app email-code sign-in, secure session, gating
 - **Author:** Catcher
 - **Tool / model:** Claude Code (Claude Fable 5.2), main session.
