@@ -29,11 +29,14 @@ async function balanceOf(u: TestUser): Promise<number> {
 
 /** Moves coins from the user to the house, the way a lost stake will in Phase 3. */
 async function drainTo(u: TestUser, target: number): Promise<void> {
-  const accounts = await admin.from('accounts').select('id, kind, user_id, balance');
-  if (accounts.error) throw accounts.error;
-  const mine = accounts.data.find((a) => a.user_id === u.id);
-  const house = accounts.data.find((a) => a.kind === 'house');
-  assert(mine && house);
+  const [own, bank] = await Promise.all([
+    admin.from('accounts').select('id, balance').eq('user_id', u.id).single(),
+    admin.from('accounts').select('id').eq('kind', 'house').single(),
+  ]);
+  if (own.error) throw own.error;
+  if (bank.error) throw bank.error;
+  const mine = own.data;
+  const house = bank.data;
   const amount = (mine.balance as number) - target;
   const { error } = await admin.rpc('post_txn', {
     p_kind: 'stake_lock',
