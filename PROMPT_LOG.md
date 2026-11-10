@@ -368,3 +368,18 @@ One entry per AI-assisted PR, using the template in `ROADMAP.md` Appendix B. Eac
   - Smoke test through the served function: `/health` ok, `/wallet/refill` and `/profile/claim` answer 401 without a token. A signed-in refill was only run in process (integration tests), not through the served function.
 - **Tests added:** `test/config.test.ts` (2), `integration/wallet.test.ts` (16), `integration/ledger-invariant.test.ts` (1), 2 in `errors.test.ts`. Invariant test passed with seeds 1, 20261110 and one random seed (15 to 22 s each).
 - **Share:** mostly AI
+
+## 2026-11-10 · Phase 2 PR 3: Wallet tab
+- **Author:** Catcher
+- **Tool / model:** Claude Code (Claude Fable 5.2), main session.
+- **Prompt:** "Merge, start PR 3" (`feat/app-wallet` from `docs/plans/phase-2-coin-wallet-ledger.md`).
+- **What the AI produced:** `src/lib/wallet.ts` (history labels, coin formatting, refill state), `src/api/wallet.ts`, `src/hooks/use-wallet.ts` (queries, refill mutation, Realtime subscription to the user's own account row), `BalanceHeader`, the Wallet tab, the balance on Home; `dev:api:auth` now runs Realtime.
+- **What we changed and why:**
+  - Tests first for the pure logic: `wallet.test.ts` failed before the module existed.
+  - Verified on the iOS simulator with a new user: sign-up shows 1,000 coins on Home and in Wallet; moving 951 coins out in the database changed the phone to 49 and showed the refill button **without touching the phone**; the refill gave 549 and a Refill row; draining again showed "Next refill" 24 hours later.
+  - This run also confirmed PR 2's change on a real sign-up: `rules_accepted_version` is 1 for the new user.
+  - **Found, not fixed:** a session left from before a database reset could not sign out ("Couldn't sign out. Try again."). Worked around by clearing the simulator keychain; recorded as an open item in `CLAUDE.md`.
+  - Not run on the simulator: the refill error messages (server refusal), the history error and empty states, pull to refresh, and behaviour with Realtime switched off.
+  - History rows with a match do not link anywhere yet (task 3.7).
+- **Tests added:** `src/lib/wallet.test.ts` (14). Manual iOS run: `docs/evidence/phase-2/2.5-ios-01..04`.
+- **Share:** mostly AI
