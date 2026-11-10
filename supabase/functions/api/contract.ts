@@ -1,0 +1,36 @@
+// HTTP contract of the `api` Edge Function. Types only: the app re-exports this file as types,
+// so it must never contain runtime code or imports.
+
+export type ApiErrorCode =
+  | 'bad_request' // 400: body is not a JSON object, or a field has the wrong type
+  | 'unauthorized' // 401: missing or invalid access token
+  | 'profile_required' // 403: caller has not claimed a profile yet
+  | 'not_recipient' // 403: only the person who received a request can answer it
+  | 'not_found' // 404: unknown route
+  | 'user_not_found' // 404
+  | 'request_not_found' // 404
+  | 'invite_not_found' // 404
+  | 'username_taken' // 409
+  | 'profile_exists' // 409: caller already claimed a different username
+  | 'already_friends' // 409
+  | 'invite_used' // 409
+  | 'invite_expired' // 410
+  | 'payload_too_large' // 413: body over 4,096 bytes (LIMITS.MAX_ACTION_BYTES)
+  | 'invalid_username' // 422
+  | 'invalid_display_name' // 422
+  | 'self_request' // 422
+  | 'own_invite' // 422
+  | 'internal'; // 500: never carries database details
+
+export type ApiErrorBody = { error: { code: ApiErrorCode; message: string } };
+
+export type PublicProfile = {
+  id: string;
+  username: string;
+  displayName: string;
+  avatarUrl: string | null;
+};
+
+// POST /api/profile/claim
+export type ClaimProfileRequest = { username: string; displayName?: string };
+export type ClaimProfileResponse = { profile: PublicProfile };
