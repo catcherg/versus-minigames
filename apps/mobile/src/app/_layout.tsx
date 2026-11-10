@@ -78,6 +78,8 @@ function RootNavigator() {
       <Stack.Protected guard={hasProfile} redirectTo={home}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
       </Stack.Protected>
+      {/* Outside every guard: an invite link must open in any sign-in state. */}
+      <Stack.Screen name="i/[code]" options={{ headerTitle: 'Invite', headerBackTitle: 'Back' }} />
       <Stack.Screen name="rules" options={{ headerTitle: 'Rules', headerBackTitle: 'Back' }} />
       <Stack.Protected guard={__DEV__}>
         <Stack.Screen name="debug" />

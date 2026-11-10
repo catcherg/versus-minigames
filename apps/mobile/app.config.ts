@@ -21,6 +21,22 @@ const IS_DEVELOPMENT = APP_VARIANT === 'development';
 const EAS_PROJECT_ID_COMMITTED: string | undefined = undefined;
 const EAS_PROJECT_ID = process.env.EAS_PROJECT_ID || EAS_PROJECT_ID_COMMITTED;
 
+// Invite link host, e.g. "versus-minigames.me" (build time only, not secret). Unset, which is the
+// default for local simulator builds, means invites use the versus:// scheme only, so those
+// builds never need the Associated Domains entitlement or an Apple team.
+function readInviteHost(): string | undefined {
+  const value = process.env.INVITE_HOST;
+  if (!value) return undefined;
+  if (!/^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/.test(value)) {
+    throw new Error(
+      `INVITE_HOST must be a bare hostname such as invite.example.com (got "${value}")`,
+    );
+  }
+  return value;
+}
+
+const INVITE_HOST = readInviteHost();
+
 const config: ExpoConfig = {
   name: 'Versus',
   slug: 'versus-minigames',
@@ -32,6 +48,9 @@ const config: ExpoConfig = {
   ios: {
     icon: './assets/expo.icon',
     bundleIdentifier: 'com.versusminigames.app',
+    // Universal links: https://<INVITE_HOST>/i/<code> opens the app (web/ serves the matching
+    // apple-app-site-association file).
+    ...(INVITE_HOST ? { associatedDomains: [`applinks:${INVITE_HOST}`] } : {}),
   },
   android: {
     package: 'com.versusminigames.app',
