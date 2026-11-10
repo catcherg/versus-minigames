@@ -20,14 +20,14 @@ A friends-only mobile app where two players stake the same amount of **virtual c
 | | |
 |---|---|
 | **Week** | W1 (Nov 4 to Nov 10): Phase 0, then start Phase 1 |
-| **Current phase** | Phase 0 · Foundations: code complete in PR #5 (waiting on review + human steps); Phase 1 plan written, waiting on approval |
+| **Current phase** | Phase 1 code is all on `main` (two-phone tests for 1.4 and 1.5 still open); Phase 2 plan is on `main`, nothing built |
 | **Repo contents** | pnpm monorepo: `apps/mobile` (Expo SDK 58, routes in `src/app/`, dev-only debug screen, Sentry), `packages/game-core` (Vitest), `supabase/` (config, pgTAP smoke test, `api` Edge Function with `/health`), CI, devcontainer, EAS profiles. ADRs 0001 (shared code) and 0002 (versions). |
-| **Next step** | Teammate review of PR #5 (all of Phase 0) and of the Phase 1 plan PR; the human steps below; then Phase 1 PR 1 (`feat/db-social-schema`). |
+| **Next step** | Phase 2 PR 1 (`feat/db-wallet-ledger`) once the Phase 2 plan is approved (§0.2); the human steps below for Phase 0 and the 1.4 / 1.5 phone tests. |
 | **Workstream owners** | Not yet assigned (§11.2: A Backend & economy · B App shell & social · C Games · D AI & content) |
 
 **Phase 0 progress** (everything is merged into `chore/scaffold`, which is PR #5 into `main`)
 
-- Done and verified: 0.2 versions ADR; 0.3 shared-code spike (plan A, no build step; `curl …/api/health` and the iOS debug screen both show `game-core` 0.1.0); 0.5 CI (`js` / `functions` / `db` green); `main` protected (PR + 1 review + those checks, conversations resolved, no force-push or deletion, admins not enforced).
+- Done and verified: 0.2 versions ADR; 0.3 shared-code spike (plan A, no build step; `curl …/api/health` and the iOS debug screen both show `game-core` 0.1.0); 0.5 CI (`js` / `functions` / `db` green); `main` protected (PR + those checks, conversations resolved, no force-push or deletion, admins not enforced; the required review was removed on 2026-11-10).
 - Merged stacked PRs: #6 CI, #8 shared-code spike, #9 EAS + Sentry prep, #7 devcontainer + docs. Each was merged after green CI.
 - **To merge #5 into `main`:** one teammate approval, plus:
   - 0.1: **Android emulator boot** (Android Studio + JDK 17 + an AVD, then `pnpm --filter @versus/mobile android`; also check the debug screen with `pnpm dev:api` running). Tick 0.1 after that.
@@ -46,17 +46,17 @@ A friends-only mobile app where two players stake the same amount of **virtual c
 - **PR 6 = #17** (`feat/app-friends`, contains #15 and #16): Friends tab with username search, Requests (accept / decline), Sent (cancel) and Friends (remove). Verified on the iOS simulator against a second user driven through the API. Task 1.3 is ticked on this branch.
 - **PR 7 = #18** (`feat/invites`, stacked on #17): `POST /api/invites` and `/api/invites/accept`, the Invite button and share sheet, the invite screen at `/i/<code>`, resume after sign-up, and the `web/` landing site. Verified on the iOS simulator with `versus://` links. Task 1.4 stays unticked until the two-phone test (needs the domain, the Apple team id and the hosted `dev` project: see `web/README.md`).
 - **PR 8 = #19** (`feat/push`, stacked on #18): the server sends an Expo push when a new friend request arrives; the app registers its push token after onboarding, removes it at sign-out, and opens Friends when a push is tapped. Adds `expo-notifications`, so **everyone must rebuild their dev build**. Task 1.5 stays unticked until the two-phone test.
-- **All eight Phase 1 PRs are written.** What is left is human: reviews (#11 needs two), then the phone tests for 1.4 and 1.5, which need `eas init`, the Apple Developer account (APNs key, team id), the hosted `dev` project and the invite domain.
+- **All eight Phase 1 PRs are written.** All eight are on `main` (the last four through #21 on 2026-11-10). What is left is human: the phone tests for 1.4 and 1.5, which need `eas init`, the Apple Developer account (APNs key, team id), the hosted `dev` project and the invite domain.
 
-**Phase 2 (coin wallet & ledger):** the plan is `docs/plans/phase-2-coin-wallet-ledger.md` (PR #20; 4 PRs, decisions D1–D12, open questions Q1–Q8, human steps H0–H4). It waits on a teammate's approval; nothing is built.
+**Phase 2 (coin wallet & ledger):** the plan is `docs/plans/phase-2-coin-wallet-ledger.md` (merged as #20; 4 PRs, decisions D1–D12, open questions Q1–Q8, human steps H0–H4). No teammate has approved the plan yet (§0.2); nothing is built.
 
-- **Phase 1 PRs 5–8 (#15, #17, #18, #19) are not on `main`.** They were merged into their stacked base branches. `feat/push` holds everything; it needs one PR into `main` (plan step H1) before Phase 2 branches start from `main`.
 - **`demo/mvp` is reference only** (the 2026-11-11 presentation slice: wallet, `dev_tap` match, demo bot). Never merge it; Phases 2 and 3 redo that work with tests first and review.
 
 **iOS only (Catcher, 2026-11-10):** the rest of the roadmap targets iOS. Do not spend time on Android builds, the emulator or Android evidence. The Android config stays in the repo untouched. The roadmap's Android acceptance items (0.7, 1.1, §13) need a team decision or an ADR before they are rewritten.
 
 **Open blockers / decisions**
 
+- [ ] The review rule was changed by Catcher alone on 2026-11-10. Tell Zach, Jackson and Arman, and confirm the team agrees (ROADMAP §0.11).
 - [ ] Who owns the paid Apple Developer account? Task 0.7 needs it for iOS device builds and TestFlight (§14 #6).
 - [ ] The pitch deck and the CIS 370 cheat sheet are not in the repo yet. Save them as `docs/spec/versus-minigames-deck.pdf` and `docs/spec/cis370-exam2-cheatsheet.pdf`.
 - [ ] Confirm the real demo date and adjust §11.1 to match.
@@ -97,7 +97,7 @@ A friends-only mobile app where two players stake the same amount of **virtual c
   5. Update **Current status** above.
 - **Evidence before "done":** include the test output, or a screenshot for UI work.
 - **Library APIs:** check the official docs for the versions pinned in ADR 0002, not memory. Expo, Supabase, Skia and Reanimated change often.
-- **Reviews:** a human reviews every PR. Any PR that touches the ledger, settlement or RLS needs **two** human reviewers. `main` is protected (PR + 1 review + green CI, set up in task 0.5).
+- **Reviews:** `main` requires a PR and green CI (`js`, `functions`, `db`). A teammate's approval is not required to merge (changed by Catcher on 2026-11-10; before that it was one review, and two for the ledger, settlement or RLS). For a PR that touches the ledger, settlement or RLS, ask a teammate to look at it; the request does not block the merge. #20 and #21 were merged with an admin override before the rule changed.
 - **Course write-ups:** when a §10.4 feature lands, add `docs/ai/<topic>.md` covering the concept, the lecture, how we applied it, and measured results.
 - **Secrets:** use `.env.local` for the app and `supabase secrets` for functions. The service-role key never ships in the app.
 

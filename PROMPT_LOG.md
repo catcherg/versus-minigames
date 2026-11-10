@@ -323,3 +323,16 @@ One entry per AI-assisted PR, using the template in `ROADMAP.md` Appendix B. Eac
   - Nothing in the plan has been run. The SQL and the tests are unexecuted drafts until PR 1.
 - **Tests added:** none (plan only).
 - **Share:** mostly AI
+
+## 2026-11-10 · PR #22 · Docs: review is no longer required to merge
+- **Author:** Catcher
+- **Tool / model:** Claude Code (Claude Fable 5.2), main session.
+- **Prompt:** "commit and push every single PR we have made today into main", then "override and merge both, and then also turn the teammate rule off", then "Update the docs".
+- **What the AI produced:** merged #21 (Phase 1 PRs 5–8) and #20 (Phase 2 plan) with an admin override after green CI; set required approvals on `main` from 1 to 0; updated ROADMAP §0.11, task 0.5 and Appendix C, `CLAUDE.md` and the Phase 2 plan to match.
+- **What we changed and why:**
+  - The AI asked before overriding the review rule; Catcher confirmed and asked for the rule to be turned off.
+  - The wording "ask a teammate to look at ledger, settlement or RLS PRs" is the AI's reading of the instruction, kept as a request that does not block.
+  - `.github/pull_request_template.md` still has the old "second reviewer requested" line: a teammate owns that file.
+  - The plan-approval rule (§0.2) was not changed.
+- **Tests added:** none (docs and a repo setting).
+- **Share:** mostly AI
