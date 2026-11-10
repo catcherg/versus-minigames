@@ -3,8 +3,10 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { SessionProvider, useSession } from '@/auth/session-provider';
+import { useMyProfile } from '@/hooks/use-my-profile';
 import { queryClient } from '@/lib/query-client';
 import { initSentry, isSentryEnabled } from '@/lib/sentry';
 
@@ -25,28 +27,72 @@ function RootLayout() {
 
 function RootNavigator() {
   const auth = useSession();
+  const profile = useMyProfile();
   const signedIn = auth.status === 'signedIn';
+  const hasProfile = signedIn && profile.isSuccess && profile.data !== null;
+  // Auth is known and, when signed in, the profile query has settled (found, missing or failed).
+  const ready = auth.status === 'signedOut' || (signedIn && !profile.isPending);
 
   useEffect(() => {
-    if (auth.status !== 'loading') void SplashScreen.hideAsync();
-  }, [auth.status]);
+    if (ready) void SplashScreen.hideAsync();
+  }, [ready]);
 
+  // The stack only mounts once we know which of the three states applies, so every guard below
+  // can name a redirect target that is open.
+  if (!ready) {
+    return (
+      <View style={styles.center}>
+        <ActivityIndicator accessibilityLabel="Loading" />
+      </View>
+    );
+  }
+  if (signedIn && profile.isError) {
+    return (
+      <View style={styles.center}>
+        <Text style={styles.title}>Can&apos;t reach Versus</Text>
+        <Text style={styles.subtitle}>Check your connection and try again.</Text>
+        <Pressable
+          style={styles.retry}
+          onPress={() => void profile.refetch()}
+          accessibilityRole="button"
+          testID="retry-profile"
+        >
+          <Text style={styles.retryText}>Retry</Text>
+        </Pressable>
+      </View>
+    );
+  }
+
+  // Signed out → (auth). Signed in without a profile → onboarding. With a profile → (tabs).
+  // redirectTo is explicit on every guard: the default target is the anchor route, which is
+  // guarded itself in two of the three states, and that ends in "Unmatched Route".
+  const home = !signedIn ? '/sign-in' : hasProfile ? '/' : '/onboarding';
   return (
     <Stack screenOptions={{ headerTitle: 'Versus' }}>
-      {/* redirectTo is explicit: the default target is the anchor route, `index`, which is itself
-          guarded while signed out, and that ends in "Unmatched Route". */}
-      <Stack.Protected guard={!signedIn} redirectTo="/">
+      <Stack.Protected guard={!signedIn} redirectTo={home}>
         <Stack.Screen name="(auth)" options={{ headerShown: false }} />
       </Stack.Protected>
-      <Stack.Protected guard={signedIn} redirectTo="/sign-in">
-        <Stack.Screen name="index" />
+      <Stack.Protected guard={signedIn && !hasProfile} redirectTo={home}>
+        <Stack.Screen name="onboarding" options={{ headerTitle: 'Welcome' }} />
       </Stack.Protected>
+      <Stack.Protected guard={hasProfile} redirectTo={home}>
+        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+      </Stack.Protected>
+      <Stack.Screen name="rules" options={{ headerTitle: 'Rules', headerBackTitle: 'Back' }} />
       <Stack.Protected guard={__DEV__}>
         <Stack.Screen name="debug" />
       </Stack.Protected>
     </Stack>
   );
 }
+
+const styles = StyleSheet.create({
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 8 },
+  title: { fontSize: 22, fontWeight: '700' },
+  subtitle: { fontSize: 16, opacity: 0.7, textAlign: 'center' },
+  retry: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 16 },
+  retryText: { fontSize: 17, color: '#208AEF', fontWeight: '600' },
+});
 
 // Wrap only when Sentry was initialised. Without a DSN, `Sentry.wrap` warns that it ran before init.
 export default isSentryEnabled() ? Sentry.wrap(RootLayout) : RootLayout;
