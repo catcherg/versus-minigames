@@ -49,6 +49,20 @@ export function friendsRoutes(deps: AppDeps) {
       if (error) throw failureFromDb(error);
       const row = asRecord(data);
       const status = readStatus(row, ['pending', 'accepted'] as const);
+
+      // Tell the other person, but only about a request that is new. A duplicate, or asking
+      // someone back (which accepts), sends nothing. A failed push never fails the request.
+      if (row.created === true && typeof row.requester_username === 'string') {
+        try {
+          await deps.push.notifyUsers([row.friend_id as string], {
+            title: 'Friend request',
+            body: `@${row.requester_username} wants to be friends`,
+            data: { url: '/friends' },
+          });
+        } catch {
+          console.error('friends: push failed');
+        }
+      }
       return c.json<FriendRequestResponse>({ friendId: row.friend_id as string, status });
     })
     .post('/respond', requireUser(deps), async (c) => {
