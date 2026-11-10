@@ -14,6 +14,9 @@ export const authStyles = StyleSheet.create({
     fontSize: 18,
     backgroundColor: '#FFFFFF',
     color: '#000000',
+    // Explicit, because iOS reuses native text fields: without it a field can inherit the
+    // code field's wide spacing from the verify screen.
+    letterSpacing: 0,
   },
   code: { fontSize: 28, letterSpacing: 8, textAlign: 'center', fontVariant: ['tabular-nums'] },
   button: {

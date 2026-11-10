@@ -8,6 +8,8 @@ function required(name: string, value: string | undefined): string {
 }
 
 export const clientEnv = {
+  /** Base URL of the `api` Edge Function, without a trailing slash. */
+  apiUrl: required('EXPO_PUBLIC_API_URL', process.env.EXPO_PUBLIC_API_URL).replace(/\/+$/, ''),
   supabaseUrl: required('EXPO_PUBLIC_SUPABASE_URL', process.env.EXPO_PUBLIC_SUPABASE_URL),
   supabasePublishableKey: required(
     'EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY',
