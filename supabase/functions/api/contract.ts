@@ -34,3 +34,13 @@ export type PublicProfile = {
 // POST /api/profile/claim
 export type ClaimProfileRequest = { username: string; displayName?: string };
 export type ClaimProfileResponse = { profile: PublicProfile };
+
+// POST /api/friends/request · /respond · /remove
+export type FriendRequestRequest = { username: string };
+/** `accepted` when the other person had already asked the caller, or they are friends already. */
+export type FriendRequestResponse = { friendId: string; status: 'pending' | 'accepted' };
+export type FriendRespondRequest = { userId: string; accept: boolean };
+export type FriendRespondResponse = { friendId: string; status: 'accepted' | 'declined' };
+export type FriendRemoveRequest = { userId: string };
+/** Also withdraws the caller's own pending request. `false` when there was nothing to remove. */
+export type FriendRemoveResponse = { removed: boolean };

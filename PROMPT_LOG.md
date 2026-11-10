@@ -192,3 +192,16 @@ One entry per AI-assisted PR, using the template in `ROADMAP.md` Appendix B. Eac
   - Checked through the real Edge Runtime: `/health` 200, `/profile/claim` 401 without a token and 200 with one. The local runtime sets only the legacy key names, which ADR 0003 records.
 - **Tests added:** `app.test.ts` (10), `errors.test.ts` (6), `env.test.ts` (4), `integration/profile.test.ts` (13), `integration/auth-otp.test.ts` (2).
 - **Share:** mostly AI
+
+## 2026-11-10 · PR #15 · Phase 1 PR 5: friends API
+- **Author:** Catcher
+- **Tool / model:** Claude Code (Claude Fable 5.2), main session.
+- **Prompt:** "Start PR 5" (`feat/api-friends` from `docs/plans/phase-1-accounts-social.md`), stacked on PR #13.
+- **What the AI produced:** `routes/friends.ts` with `POST /api/friends/request`, `/respond` and `/remove` (one RPC each to the PR 1 SQL functions), the friend types in `contract.ts`, and `integration/friends.test.ts`.
+- **What we changed and why:**
+  - Tests first: all route tests failed with 404 before the routes existed.
+  - Added tests beyond the plan's table: responding with no request, declining an accepted friendship, withdrawing a pending request, a third user trying to accept or remove someone else's pair, every route without a token, and direct client writes or RPC calls being refused.
+  - The route checks the shape of what the SQL functions return and answers `internal` for anything unexpected, instead of passing database output through.
+  - Checked through the real Edge Runtime: all three routes answer 401 without a token.
+- **Tests added:** `integration/friends.test.ts` (17). The unit route-table test now covers the three new routes automatically.
+- **Share:** mostly AI
