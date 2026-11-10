@@ -50,7 +50,8 @@ A friends-only mobile app where two players stake the same amount of **virtual c
 
 **Phase 2 (coin wallet & ledger):** the plan is `docs/plans/phase-2-coin-wallet-ledger.md` (merged as #20; 4 PRs, decisions D1–D12, open questions Q1–Q8, human steps H0–H4). No teammate has approved the plan yet (§0.2); it was started anyway at Catcher's request on 2026-11-10.
 
-- **PR 1** (`feat/db-wallet-ledger`): migration 0002 (accounts, ledger, `post_txn`, `open_user_account`, `claim_refill`, `ledger_invariant`, `claim_profile` now opens the wallet), RLS, pgTAP 177/177. Tasks 2.1 and 2.3 are ticked on this branch. Next: PR 2 (`feat/api-wallet`).
+- **PR 1** (`feat/db-wallet-ledger`): migration 0002 (accounts, ledger, `post_txn`, `open_user_account`, `claim_refill`, `ledger_invariant`, `claim_profile` now opens the wallet), RLS, pgTAP 177/177. Merged as #23.
+- **PR 2** (`feat/api-wallet`): `POST /profile/claim` now needs `rulesVersion` and grants 1,000 coins in the same transaction; `POST /wallet/refill`; `ECONOMY` and `RULES_VERSION` in `game-core/src/config.ts`; the 1,000-step randomized ledger test. Deno: 37 unit + 72 integration. Tasks 2.2 and 2.4 are ticked on this branch. Next: PR 3 (`feat/app-wallet`) and PR 4 (`feat/app-rules`).
 
 - **`demo/mvp` is reference only** (the 2026-11-11 presentation slice: wallet, `dev_tap` match, demo bot). Never merge it; Phases 2 and 3 redo that work with tests first and review.
 
@@ -197,6 +198,9 @@ pnpm dlx eas-cli@27.4.1 <cmd>               # (in apps/mobile) EAS CLI. Not a de
 - `pod install` fails with "Unicode Normalization not appropriate for ASCII-8BIT" when the shell has no UTF-8 locale. Run it with `LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8`.
 - Push is off until `eas init` has set the EAS project id: the app logs a dev warning and skips registration, without showing the permission prompt.
 - `EXPO_ACCESS_TOKEN` (optional API secret) is only needed if the team turns on Expo's enhanced push security.
+- Format function code with Prettier (`pnpm format`), never `deno fmt`: it rewrites every file to double quotes.
+- Replay a failed ledger invariant run with `LEDGER_SEED=<n> deno task test:integration`; `LEDGER_STEPS=<n>` changes its length.
+- Tests share one local database: never read "all rows" of a table through supabase-js, the API caps a response at 1,000 rows. Filter by the ids the test created.
 - The app's debug screen says "server unreachable" when the local API isn't running. Start it with `pnpm dev:api` (Docker on), then tap Check again.
 - Docker comes from OrbStack (`~/.orbstack/bin/docker`). If `docker info` fails, run `orb start`. For pgTAP only, `pnpm exec supabase db start` is lighter than a full `supabase start`.
 

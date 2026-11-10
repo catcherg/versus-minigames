@@ -3,6 +3,7 @@ import type { ClaimProfileResponse, PublicProfile } from '../contract.ts';
 import type { ApiEnv, AppDeps } from '../deps.ts';
 import { ApiFailure, failureFromDb } from '../errors.ts';
 import { readJsonObject, requireUser } from '../middleware.ts';
+import { RULES_VERSION } from '../../_shared/game-core.ts';
 
 // Loose caps that only reject nonsense early. The real rules live in claim_profile().
 const MAX_USERNAME_INPUT = 64;
@@ -21,7 +22,7 @@ export function toPublicProfile(row: unknown): PublicProfile {
 export function profileRoutes(deps: AppDeps) {
   return new Hono<ApiEnv>().post('/claim', requireUser(deps), async (c) => {
     const body = await readJsonObject(c);
-    const { username, displayName } = body;
+    const { username, displayName, rulesVersion } = body;
     if (typeof username !== 'string' || username.length > MAX_USERNAME_INPUT) {
       throw new ApiFailure('bad_request', 'username must be a string');
     }
@@ -32,11 +33,18 @@ export function profileRoutes(deps: AppDeps) {
       throw new ApiFailure('bad_request', 'displayName must be a string');
     }
 
-    // The caller's id comes from the verified token, never from the body.
+    if (typeof rulesVersion !== 'number' || !Number.isInteger(rulesVersion)) {
+      throw new ApiFailure('bad_request', 'rulesVersion must be an integer');
+    }
+    if (rulesVersion !== RULES_VERSION) throw new ApiFailure('rules_version_mismatch');
+
+    // The caller's id comes from the verified token, never from the body. One call creates the
+    // profile, opens the wallet, posts the starter grant and records the accepted rules version.
     const { data, error } = await deps.admin.rpc('claim_profile', {
       p_user_id: c.get('userId'),
       p_username: username,
       p_display_name: displayName ?? null,
+      p_rules_version: rulesVersion,
     });
     if (error) throw failureFromDb(error);
     return c.json<ClaimProfileResponse>({ profile: toPublicProfile(data) });

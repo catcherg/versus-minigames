@@ -926,11 +926,11 @@ Everyone does Phase 0 together. After task 3.1 lands the `GameModule` contract, 
 ### Phase 2 · Coin wallet & ledger (W2)
 
 - [x] **2.1 Ledger schema + `post_txn`.** Migration 0002 with the append-only triggers, deferred sum-to-zero constraint trigger, a `mint` and a `house` account seeded, and `post_txn()`. Tests first (pgTAP): sum-to-zero enforced, negative user balance rejected, repeated idempotency key returns the same txn, UPDATE/DELETE on ledger tables fail.
-- [ ] **2.2 Grants.** `open_user_account()` called from `/profile/claim` (1,000 coins); `claim_refill()` + `POST /wallet/refill`.
+- [x] **2.2 Grants.** `open_user_account()` called from `/profile/claim` (1,000 coins); `claim_refill()` + `POST /wallet/refill`.
   *Accept:* pgTAP for the refill threshold and the 24 h cooldown.
 - [x] **2.3 RLS.** Users read only their own account and entries.
   *Accept:* pgTAP: user A cannot read user B's account or entries.
-- [ ] **2.4 Randomized invariant test.** A Deno test that runs 1,000 random grant/refill/lock/settle/refund sequences against local Supabase and asserts `ledger_invariant() = 0` and no negative user/escrow balance after each step. (Uses the Phase 3 functions; write the harness now and extend it in 3.4.)
+- [x] **2.4 Randomized invariant test.** A Deno test that runs 1,000 random grant/refill/lock/settle/refund sequences against local Supabase and asserts `ledger_invariant() = 0` and no negative user/escrow balance after each step. (Uses the Phase 3 functions; write the harness now and extend it in 3.4.)
 - [ ] **2.5 Wallet UI.** Balance header (updates via Realtime on own account row), history list (grant, refill, stake, win, refund) linking to matches, refill button with cooldown state.
 - [ ] **2.6 Rules screen.** `app/rules.tsx` with the content of §8 in plain language: coins have no cash value and can't be bought or cashed out; equal stakes; 10% fee with the worked example; ties, forfeits and timers; how ratings, suggestions and the guardrail work. Shows the rules version; onboarding records `rules_accepted_version`.
 

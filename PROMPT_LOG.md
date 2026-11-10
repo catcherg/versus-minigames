@@ -349,3 +349,22 @@ One entry per AI-assisted PR, using the template in `ROADMAP.md` Appendix B. Eac
   - Not verified: Realtime delivery of `accounts` changes (only the publication membership is tested); that is checked in PR 3.
 - **Tests added:** `020_wallet_schema` (7), `021_post_txn` (20), `022_grant_refill` (16), `023_wallet_rls` (20). Full pgTAP run: 177 assertions, all pass.
 - **Share:** mostly AI
+
+## 2026-11-10 · Phase 2 PR 2: wallet API, starter grant on claim, ledger invariant test
+- **Author:** Catcher
+- **Tool / model:** Claude Code (Claude Fable 5.2), main session.
+- **Prompt:** "Merge and start PR 2" (`feat/api-wallet` from `docs/plans/phase-2-coin-wallet-ledger.md`).
+- **What the AI produced:**
+  - `game-core/src/config.ts` with `ECONOMY` and `RULES_VERSION`.
+  - `POST /profile/claim` requires `rulesVersion` and passes it to `claim_profile`, which opens the wallet and grants the coins in one transaction; `POST /wallet/refill`; three new error codes.
+  - `integration/wallet.test.ts` (16) and `integration/ledger-invariant.test.ts` (1,000 random steps checked against an independent model).
+  - The app's onboarding sends `rulesVersion` so sign-up keeps working.
+- **What we changed and why:**
+  - Tests first: the config test and the wallet tests failed before the code existed.
+  - **Bug in the AI's own test, caught by running it:** the invariant test read every account and compared balances. Once the shared test database held more than 1,000 accounts, the API's row cap hid the newest ones and the test failed on a correct ledger. It now reads only its own accounts and asks the database for any negative balance. The wallet test helper had the same trap and was fixed too.
+  - The first version of the test's pretend clock only moved forward, so repeat refills almost never hit the cooldown. The clock now lands anywhere in 48 h; a run posts about 100 refills and is refused by the cooldown 30 to 60 times, and the test fails if either count is zero.
+  - The AI ran `deno fmt`, which rewrote the function code to double quotes. Reverted; the files are formatted with Prettier as before. Noted in `CLAUDE.md`.
+  - Ledger-internal error codes (`insufficient_funds`, `ledger_unbalanced`) are deliberately not API codes yet: they reach a client as `internal`.
+  - Smoke test through the served function: `/health` ok, `/wallet/refill` and `/profile/claim` answer 401 without a token. A signed-in refill was only run in process (integration tests), not through the served function.
+- **Tests added:** `test/config.test.ts` (2), `integration/wallet.test.ts` (16), `integration/ledger-invariant.test.ts` (1), 2 in `errors.test.ts`. Invariant test passed with seeds 1, 20261110 and one random seed (15 to 22 s each).
+- **Share:** mostly AI

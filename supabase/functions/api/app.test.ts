@@ -53,7 +53,7 @@ Deno.test('a verifier that throws is 500 internal and never reaches the handler'
   const app = createApp(
     fakeDeps({ verifyAccessToken: () => Promise.reject(new Error('auth server down')) }),
   );
-  const res = await claim(app, '{"username":"abc"}');
+  const res = await claim(app, '{"username":"abc","rulesVersion":1}');
   assertEquals(res.status, 500);
   assertEquals(await res.json(), { error: { code: 'internal', message: 'internal error' } });
 });
@@ -95,7 +95,7 @@ Deno.test('bodies over 4,096 bytes are 413 payload_too_large', async () => {
 
 Deno.test('an unexpected error is 500 internal with no detail', async () => {
   // fakeDeps' admin client throws on rpc(): the handler must not leak that message.
-  const res = await claim(signedIn(), '{"username":"abc"}');
+  const res = await claim(signedIn(), '{"username":"abc","rulesVersion":1}');
   assertEquals(res.status, 500);
   assertEquals(await res.json(), { error: { code: 'internal', message: 'internal error' } });
 });

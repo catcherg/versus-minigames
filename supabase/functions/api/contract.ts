@@ -14,6 +14,9 @@ export type ApiErrorCode =
   | 'profile_exists' // 409: caller already claimed a different username
   | 'already_friends' // 409
   | 'invite_used' // 409
+  | 'refill_not_needed' // 409: balance is at or above the refill threshold
+  | 'refill_cooldown' // 409: a refill was claimed less than 24 h ago
+  | 'rules_version_mismatch' // 409: the app showed another rules version than the server's
   | 'invite_expired' // 410
   | 'payload_too_large' // 413: body over 4,096 bytes (LIMITS.MAX_ACTION_BYTES)
   | 'invalid_username' // 422
@@ -32,7 +35,8 @@ export type PublicProfile = {
 };
 
 // POST /api/profile/claim
-export type ClaimProfileRequest = { username: string; displayName?: string };
+/** `rulesVersion` is the rules page version the person accepted; it must be the current one. */
+export type ClaimProfileRequest = { username: string; displayName?: string; rulesVersion: number };
 export type ClaimProfileResponse = { profile: PublicProfile };
 
 // POST /api/friends/request · /respond · /remove
@@ -51,3 +55,7 @@ export type CreateInviteRequest = Record<string, never>; // task 3.5 adds { game
 export type CreateInviteResponse = { code: string; url: string; expiresAt: string };
 export type AcceptInviteRequest = { code: string };
 export type AcceptInviteResponse = { inviter: PublicProfile; status: 'accepted' };
+
+// POST /api/wallet/refill
+export type WalletRefillRequest = Record<string, never>;
+export type WalletRefillResponse = { balance: number; nextRefillAt: string };
