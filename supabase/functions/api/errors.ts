@@ -1,0 +1,52 @@
+import type { Context } from 'hono';
+import type { ContentfulStatusCode } from 'hono/utils/http-status';
+import type { ApiErrorBody, ApiErrorCode } from './contract.ts';
+
+export const ERROR_STATUS = {
+  bad_request: 400,
+  unauthorized: 401,
+  profile_required: 403,
+  not_recipient: 403,
+  not_found: 404,
+  user_not_found: 404,
+  request_not_found: 404,
+  invite_not_found: 404,
+  username_taken: 409,
+  profile_exists: 409,
+  already_friends: 409,
+  invite_used: 409,
+  invite_expired: 410,
+  payload_too_large: 413,
+  invalid_username: 422,
+  invalid_display_name: 422,
+  self_request: 422,
+  own_invite: 422,
+  internal: 500,
+} as const satisfies Record<ApiErrorCode, ContentfulStatusCode>;
+
+const KNOWN = new Set<string>(Object.keys(ERROR_STATUS));
+
+export class ApiFailure extends Error {
+  constructor(
+    readonly code: ApiErrorCode,
+    message: string = code.replaceAll('_', ' '),
+  ) {
+    super(message);
+  }
+}
+
+/**
+ * Maps a PostgREST/Postgres error from an rpc() call. Our SQL functions raise P0001 with an API
+ * error code as the message; anything else is `internal` and never leaks database details.
+ */
+export function failureFromDb(error: { code?: string; message?: string }): ApiFailure {
+  if (error.code === 'P0001' && error.message && KNOWN.has(error.message)) {
+    return new ApiFailure(error.message as ApiErrorCode);
+  }
+  return new ApiFailure('internal', 'internal error');
+}
+
+export function errorResponse(c: Context, failure: ApiFailure): Response {
+  const body: ApiErrorBody = { error: { code: failure.code, message: failure.message } };
+  return c.json(body, ERROR_STATUS[failure.code]);
+}

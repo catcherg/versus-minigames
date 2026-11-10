@@ -197,7 +197,9 @@ password_requirements = ""
 
 [auth.rate_limit]
 # Number of emails that can be sent per hour. Requires auth.email.smtp to be enabled.
-email_sent = 2
+# Local only: raised from 2 so the OTP tests and manual sign-ins don't run out. Hosted limits are
+# set in the dashboard.
+email_sent = 100
 # Number of SMS messages that can be sent per hour. Requires auth.sms to be enabled.
 sms_sent = 30
 # Number of anonymous sign-ins that can be made per hour per IP address. Requires enable_anonymous_sign_ins = true.
@@ -249,6 +251,16 @@ otp_expiry = 3600
 # [auth.email.template.invite]
 # subject = "You have been invited"
 # content_path = "./supabase/templates/invite.html"
+
+# Email-code sign-in (ROADMAP task 1.1): both templates show the 6-digit code, never a link.
+# Supabase sends "magic_link" to existing users and "confirmation" to new users.
+[auth.email.template.magic_link]
+subject = "Your Versus sign-in code"
+content_path = "./supabase/templates/otp-code.html"
+
+[auth.email.template.confirmation]
+subject = "Your Versus sign-up code"
+content_path = "./supabase/templates/otp-code.html"
 
 # Uncomment to customize notification email template
 # [auth.email.notification.password_changed]
@@ -395,10 +407,10 @@ deno_version = 2
 
 # The single `api` Edge Function (ROADMAP §5). Entrypoint and import map use the CLI defaults:
 # supabase/functions/api/index.ts and supabase/functions/api/deno.json.
+# verify_jwt stays false: the function verifies callers itself (ADR 0003). GET /api/health is
+# public; every other route requires a user access token.
 [functions.api]
 enabled = true
-# Phase 0 only: GET /api/health must answer without a JWT. Phase 1 turns this back on (or keeps a
-# JWT-less /health route) and records the choice in the Phase 1 plan.
 verify_jwt = false
 
 [analytics]

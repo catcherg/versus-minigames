@@ -913,8 +913,8 @@ Everyone does Phase 0 together. After task 3.1 lands the `GameModule` contract, 
 
 ### Phase 1 · Accounts & social graph (W1–W2)
 
-- [ ] **1.1 Auth.** Supabase email OTP (6-digit code) sign-in; session stored with an `expo-secure-store` adapter; sign-out.
-- [ ] **1.2 Onboarding + profiles.** Migration 0001 (`games`, `profiles`, `friendships`, `invites`, `push_tokens`) with RLS. `POST /profile/claim` (username rules from §7). Onboarding screens: username → display name → rules (stub page until 2.6) → home. (The coin grant is added to this route in 2.2.)
+- [x] **1.1 Auth.** Supabase email OTP (6-digit code) sign-in; session stored with an `expo-secure-store` adapter; sign-out.
+- [x] **1.2 Onboarding + profiles.** Migration 0001 (`games`, `profiles`, `friendships`, `invites`, `push_tokens`) with RLS. `POST /profile/claim` (username rules from §7). Onboarding screens: username → display name → rules (stub page until 2.6) → home. (The coin grant is added to this route in 2.2.)
   *Accept:* pgTAP: users can't update another user's profile; usernames are unique and match the regex.
 - [ ] **1.3 Friends.** `/friends/request|respond|remove`; Friends tab with username search, incoming/outgoing requests and the friend list.
   *Accept:* API tests for request → accept → remove, self-request rejected, duplicate request idempotent.
