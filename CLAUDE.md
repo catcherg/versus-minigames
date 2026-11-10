@@ -51,7 +51,8 @@ A friends-only mobile app where two players stake the same amount of **virtual c
 **Phase 2 (coin wallet & ledger):** the plan is `docs/plans/phase-2-coin-wallet-ledger.md` (merged as #20; 4 PRs, decisions D1–D12, open questions Q1–Q8, human steps H0–H4). No teammate has approved the plan yet (§0.2); it was started anyway at Catcher's request on 2026-11-10.
 
 - **PR 1** (`feat/db-wallet-ledger`): migration 0002 (accounts, ledger, `post_txn`, `open_user_account`, `claim_refill`, `ledger_invariant`, `claim_profile` now opens the wallet), RLS, pgTAP 177/177. Merged as #23.
-- **PR 2** (`feat/api-wallet`): `POST /profile/claim` now needs `rulesVersion` and grants 1,000 coins in the same transaction; `POST /wallet/refill`; `ECONOMY` and `RULES_VERSION` in `game-core/src/config.ts`; the 1,000-step randomized ledger test. Deno: 37 unit + 72 integration. Tasks 2.2 and 2.4 are ticked on this branch. Next: PR 3 (`feat/app-wallet`) and PR 4 (`feat/app-rules`).
+- **PR 2** (`feat/api-wallet`): `POST /profile/claim` now needs `rulesVersion` and grants 1,000 coins in the same transaction; `POST /wallet/refill`; `ECONOMY` and `RULES_VERSION` in `game-core/src/config.ts`; the 1,000-step randomized ledger test. Deno: 37 unit + 72 integration. Merged as #24.
+- **PR 3** (`feat/app-wallet`): Wallet tab (balance, history, refill with cooldown), the balance on Home, live balance over Realtime. Verified on the iOS simulator (screenshots in `docs/evidence/phase-2/`). Task 2.5 is ticked on this branch. Next: PR 4 (`feat/app-rules`), the last of Phase 2.
 
 - **`demo/mvp` is reference only** (the 2026-11-11 presentation slice: wallet, `dev_tap` match, demo bot). Never merge it; Phases 2 and 3 redo that work with tests first and review.
 
@@ -60,6 +61,7 @@ A friends-only mobile app where two players stake the same amount of **virtual c
 **Open blockers / decisions**
 
 - [ ] The review rule was changed by Catcher alone on 2026-11-10. Tell Zach, Jackson and Arman, and confirm the team agrees (ROADMAP §0.11).
+- [ ] Sign-out fails for a session whose user no longer exists (seen on the simulator after a database reset). Find out which step throws in `src/lib/sign-out.ts` and make sign-out always clear the local session.
 - [ ] Who owns the paid Apple Developer account? Task 0.7 needs it for iOS device builds and TestFlight (§14 #6).
 - [ ] The pitch deck and the CIS 370 cheat sheet are not in the repo yet. Save them as `docs/spec/versus-minigames-deck.pdf` and `docs/spec/cis370-exam2-cheatsheet.pdf`.
 - [ ] Confirm the real demo date and adjust §11.1 to match.
@@ -201,6 +203,8 @@ pnpm dlx eas-cli@27.4.1 <cmd>               # (in apps/mobile) EAS CLI. Not a de
 - Format function code with Prettier (`pnpm format`), never `deno fmt`: it rewrites every file to double quotes.
 - Replay a failed ledger invariant run with `LEDGER_SEED=<n> deno task test:integration`; `LEDGER_STEPS=<n>` changes its length.
 - Tests share one local database: never read "all rows" of a table through supabase-js, the API caps a response at 1,000 rows. Filter by the ids the test created.
+- `pnpm dev:api:auth` now also runs Realtime: the Wallet tab's live balance needs it.
+- A simulator session left over from before a `db reset` cannot sign out ("Couldn't sign out"). Clear it with `xcrun simctl keychain booted reset` and relaunch the app.
 - The app's debug screen says "server unreachable" when the local API isn't running. Start it with `pnpm dev:api` (Docker on), then tap Check again.
 - Docker comes from OrbStack (`~/.orbstack/bin/docker`). If `docker info` fails, run `orb start`. For pgTAP only, `pnpm exec supabase db start` is lighter than a full `supabase start`.
 

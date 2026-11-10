@@ -931,7 +931,7 @@ Everyone does Phase 0 together. After task 3.1 lands the `GameModule` contract, 
 - [x] **2.3 RLS.** Users read only their own account and entries.
   *Accept:* pgTAP: user A cannot read user B's account or entries.
 - [x] **2.4 Randomized invariant test.** A Deno test that runs 1,000 random grant/refill/lock/settle/refund sequences against local Supabase and asserts `ledger_invariant() = 0` and no negative user/escrow balance after each step. (Uses the Phase 3 functions; write the harness now and extend it in 3.4.)
-- [ ] **2.5 Wallet UI.** Balance header (updates via Realtime on own account row), history list (grant, refill, stake, win, refund) linking to matches, refill button with cooldown state.
+- [x] **2.5 Wallet UI.** Balance header (updates via Realtime on own account row), history list (grant, refill, stake, win, refund) linking to matches, refill button with cooldown state.
 - [ ] **2.6 Rules screen.** `app/rules.tsx` with the content of §8 in plain language: coins have no cash value and can't be bought or cashed out; equal stakes; 10% fee with the worked example; ties, forfeits and timers; how ratings, suggestions and the guardrail work. Shows the rules version; onboarding records `rules_accepted_version`.
 
 ### Phase 3 · Match engine, built with `dev_tap` (W2–W3)
