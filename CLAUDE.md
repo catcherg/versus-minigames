@@ -48,6 +48,11 @@ A friends-only mobile app where two players stake the same amount of **virtual c
 - **PR 8 = #19** (`feat/push`, stacked on #18): the server sends an Expo push when a new friend request arrives; the app registers its push token after onboarding, removes it at sign-out, and opens Friends when a push is tapped. Adds `expo-notifications`, so **everyone must rebuild their dev build**. Task 1.5 stays unticked until the two-phone test.
 - **All eight Phase 1 PRs are written.** What is left is human: reviews (#11 needs two), then the phone tests for 1.4 and 1.5, which need `eas init`, the Apple Developer account (APNs key, team id), the hosted `dev` project and the invite domain.
 
+**Phase 2 (coin wallet & ledger):** the plan is `docs/plans/phase-2-coin-wallet-ledger.md` (PR #20; 4 PRs, decisions D1–D12, open questions Q1–Q8, human steps H0–H4). It waits on a teammate's approval; nothing is built.
+
+- **Phase 1 PRs 5–8 (#15, #17, #18, #19) are not on `main`.** They were merged into their stacked base branches. `feat/push` holds everything; it needs one PR into `main` (plan step H1) before Phase 2 branches start from `main`.
+- **`demo/mvp` is reference only** (the 2026-11-11 presentation slice: wallet, `dev_tap` match, demo bot). Never merge it; Phases 2 and 3 redo that work with tests first and review.
+
 **iOS only (Catcher, 2026-11-10):** the rest of the roadmap targets iOS. Do not spend time on Android builds, the emulator or Android evidence. The Android config stays in the repo untouched. The roadmap's Android acceptance items (0.7, 1.1, §13) need a team decision or an ADR before they are rewritten.
 
 **Open blockers / decisions**
