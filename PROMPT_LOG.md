@@ -172,3 +172,75 @@ One entry per AI-assisted PR, using the template in `ROADMAP.md` Appendix B. Eac
   - Rebased onto `main` after #5 merged.
 - **Tests added:** 010_social_schema, 011_profiles_rls, 012_friendships_invites_rls, 013_push_tokens_rls, 014_profile_friend_functions, 015_invite_functions.
 - **Share:** mostly AI
+
+## 2026-11-10 · PR #13 · Phase 1 PR 2: API auth foundation + POST /profile/claim
+- **Author:** Catcher
+- **Tool / model:** Claude Code (Claude Fable 5.2), main session.
+- **Prompt:** "Continue the implementation of phase 1." The session picked PR 2 (`feat/api-auth-profile`) from `docs/plans/phase-1-accounts-social.md` and stacked it on PR #11, which is still waiting for its two reviewers.
+- **What the AI produced:**
+  - `_shared/env.ts` (new API keys first, legacy fallback) and `_shared/supabase.ts` (service client, `getClaims` token verifier).
+  - `api/`: `contract.ts`, `errors.ts`, `deps.ts`, `middleware.ts` (`requireUser`, `readJsonObject`), `routes/profile.ts`, `createApp(deps)`, a 4,096-byte body limit.
+  - Code-only OTP email templates and a higher local email rate limit in `config.toml`.
+  - Root scripts `dev:api:auth` and `test:api:up`; the CI `functions` job now runs the integration tests against a lean local stack.
+  - ADR 0003 (API auth and keys).
+- **What we changed and why:**
+  - Tests first: the unit tests failed on missing modules, and the integration tests failed with 500 until the route called `claim_profile`.
+  - The plan expected new users to get the "confirmation" email. Locally (`enable_confirmations = false`) they get "magic_link", so the OTP test accepts either Versus subject. Both templates point at the same code-only file.
+  - The plan's `AppDeps` was trimmed to the two fields this PR uses, and `expoAccessToken` was left out of `ServerEnv` until PR 8.
+  - Added tests beyond the plan: API keys as bearer tokens are rejected, a body cannot name another user's id, clients cannot call `claim_profile` directly, a wrong OTP code does not sign in.
+  - Found while running: the API integration tests leave rows that break pgTAP file 011 (it expects an empty `profiles` table). Documented `supabase db reset` before pgTAP instead of touching PR 1's RLS tests.
+  - Checked through the real Edge Runtime: `/health` 200, `/profile/claim` 401 without a token and 200 with one. The local runtime sets only the legacy key names, which ADR 0003 records.
+- **Tests added:** `app.test.ts` (10), `errors.test.ts` (6), `env.test.ts` (4), `integration/profile.test.ts` (13), `integration/auth-otp.test.ts` (2).
+
+## 2026-11-10 · PR #14 · Phase 1 PR 3: app email-code sign-in, secure session, gating
+- **Author:** Catcher
+- **Tool / model:** Claude Code (Claude Fable 5.2), main session.
+- **Prompt:** "Start PR 3" (`feat/app-auth` from `docs/plans/phase-1-accounts-social.md`). Mid-task: "stop the implementation for androids here. We will only focus on iOS for the remainder of the roadmap."
+- **What the AI produced:**
+  - `src/lib/chunked-storage.ts` (session split across SecureStore entries, two slots so a failed write keeps the old value), `secure-store-kv.ts`, `env.ts`, `supabase.ts`, `query-client.ts`, `sign-out.ts`.
+  - `src/auth/session-provider.tsx`, `email-otp.ts`, shared styles.
+  - Screens `(auth)/sign-in.tsx` and `(auth)/verify.tsx`, guards in the root layout, a temporary signed-in home with Sign out.
+  - Vitest for the app's pure modules; the env var renamed to `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` in the examples and docs.
+- **What we changed and why:**
+  - Tests first: both test files failed on missing modules before the code existed.
+  - The plan's guards showed "Unmatched Route" when signed out, because the default redirect target (`index`) is itself guarded. Fixed with explicit `redirectTo` on both guards, found on the simulator.
+  - The plan's `lock: processLock` option is deprecated in supabase-js 2.118 (runtime warning), so it was dropped.
+  - After a wrong code the field lost focus (it is disabled while checking). It now takes focus back.
+  - `signOut` uses scope `local` (this phone only) and reports a failure instead of pretending it worked.
+  - Android verification was stopped at Catcher's instruction: iOS only from here on.
+  - On this branch alone the local email still carries a link, because the code-only template is in PR #13. The simulator run used a code from the local admin API.
+- **Tests added:** `chunked-storage.test.ts` (13), `email-otp.test.ts` (3). Manual iOS simulator run: sign in, wrong code, restart keeps the session, sign out, restart stays signed out.
+## 2026-11-07 · PR #11 · Phase 1 PR 1: migration 0001 + RLS + pgTAP
+- **Author:** Catcher
+- **Tool / model:** Claude Code (Claude Opus 5.5). A subagent built it in its own git worktree (resumed once after a session restart). The main session ran pgTAP.
+- **Prompt:** Implement Phase 1 PR 1 (`feat/db-social-schema`) exactly as `docs/plans/phase-1-accounts-social.md` specifies: pgTAP tests first, then migration 0001, using the plan's defaults for Q1–Q15. This was started before the plan's teammate approval (§0.2), at Catcher's explicit request.
+- **What the AI produced:**
+  - `supabase/tests/database/010`–`015` (113 assertions; 114 with the smoke test).
+  - `supabase/migrations/0001_games_profiles_social.sql`: 5 tables, RLS on every table, explicit grants starting from `revoke all`, the push-token take-over trigger, and 6 service-role-only write functions.
+  - The SQL is copied verbatim from the plan. The fixtures for 012, 013 and 015 were written from the plan's prose.
+- **What we changed and why:**
+  - pgTAP was run on both commits: the tests-only commit failed (`relation "public.profiles" does not exist`), and the migration commit passed 114/114.
+  - A mutation check (RLS off on `invites`) made two tests fail, so the RLS tests do catch that regression.
+  - The agent's two flagged risks (the `public.friendships.accepted_at` reference, an unexpected function in `public`) did not occur.
+  - Rebased onto `main` after #5 merged.
+- **Tests added:** 010_social_schema, 011_profiles_rls, 012_friendships_invites_rls, 013_push_tokens_rls, 014_profile_friend_functions, 015_invite_functions.
+- **Share:** mostly AI
+
+## 2026-11-10 · PR #16 · Phase 1 PR 4: onboarding, tabs shell, profile screen
+- **Author:** Catcher
+- **Tool / model:** Claude Code (Claude Fable 5.2), main session.
+- **Prompt:** "Build PR 4" (`feat/app-onboarding` from `docs/plans/phase-1-accounts-social.md`), on a branch that merges the unmerged PRs #13 and #14.
+- **What the AI produced:**
+  - `src/api/`: `types.ts` (type-only re-export of the server contract), `api-error.ts`, `client.ts` (`apiPost`), `profile.ts`.
+  - `src/lib/username.ts`, `src/hooks/use-my-profile.ts`, `src/components/rules-summary.tsx`.
+  - Screens: `onboarding.tsx` (three steps), `rules.tsx` (stub), `(tabs)/_layout.tsx`, `(tabs)/index.tsx`, `(tabs)/profile.tsx`.
+  - Root layout with three states: signed out, signed in without a profile, signed in with one.
+- **What we changed and why:**
+  - Tests first for the pure parts (username and display-name rules, API error parsing).
+  - The plan rendered the stack while the profile was still loading. With explicit redirects that can loop, so the stack now mounts only once the state is known, with a spinner before and a retry view when the profile can't be read.
+  - Found on the simulator and fixed: the rules page's top content was hidden under the iOS header; the username field inherited the code field's wide letter spacing; the Profile tab glyph rendered as a colour emoji.
+  - `Tabs` is imported from `expo-router/js-tabs`, because the export from `expo-router` is marked deprecated in SDK 58.
+  - Tab icons are text glyphs, so the PR adds no dependency.
+  - Not run on the simulator: sign in again as an existing user (lands on Home by the same guard as a relaunch), the offline retry view, and the server-side `username_taken` path (the screen blocks a taken name before submit).
+- **Tests added:** `username.test.ts` (6), `api-error.test.ts` (3). Manual iOS run with screenshots `docs/evidence/phase-1/1.2-ios-*.png`.
+- **Share:** mostly AI

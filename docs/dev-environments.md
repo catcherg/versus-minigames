@@ -29,7 +29,7 @@ The devcontainer forwards 54321, 54322, 54323 and 8081. VS Code / Codespaces for
 The app reads three values from `apps/mobile/.env.local` (git-ignored; `apps/mobile/.env.example` lists the names):
 
 - `EXPO_PUBLIC_SUPABASE_URL`
-- `EXPO_PUBLIC_SUPABASE_ANON_KEY`
+- `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
 - `EXPO_PUBLIC_API_URL`
 
 Expo inlines every `EXPO_PUBLIC_*` value into the JavaScript bundle when Metro builds it. So:
@@ -75,7 +75,7 @@ An agent never does these steps. They need a Supabase account, a browser login a
 
    ```bash
    EXPO_PUBLIC_SUPABASE_URL=https://<project-ref>.supabase.co
-   EXPO_PUBLIC_SUPABASE_ANON_KEY=<anon-key>
+   EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=<publishable-key>
    EXPO_PUBLIC_API_URL=https://<project-ref>.supabase.co/functions/v1/api
    ```
 
