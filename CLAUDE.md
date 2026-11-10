@@ -39,9 +39,11 @@ A friends-only mobile app where two players stake the same amount of **virtual c
 
 - **PR 1 = #11** (`feat/db-social-schema`): migration 0001 + RLS + six server-only SQL functions; pgTAP 114/114. Needs two reviewers.
 - **PR 2 = #13** (`feat/api-auth-profile`, stacked on #11): API foundation (token check in code with `getClaims`, error contract, new API keys with legacy fallback), `POST /api/profile/claim`, code-only OTP email templates, ADR 0003, integration tests in CI. Deno: 20 unit + 15 integration tests green.
-- **Next:** PR 3 (`feat/app-auth`, app sign-in), then PR 4 (onboarding) and PR 5 (friends API).
 
 - **PR 3 = #14** (`feat/app-auth`): the app's email-code sign-in. Session kept in SecureStore in chunks, `Stack.Protected` gating, sign-in and verify screens, sign-out. Verified on the iOS simulator (screenshots in `docs/evidence/phase-1/`). Task 1.1 is ticked once this and PR 2 (#13, the code-only email) are both merged.
+- **PR 5 = #15** (`feat/api-friends`, stacked on #13): the friends API (request, respond, remove).
+- **PR 4 = #16** (`feat/app-onboarding`, contains #13 and #14): typed API client, onboarding (username → display name → rules), tabs shell (Home, Profile), editable display name, rules stub. Verified on the iOS simulator with the real emailed code. Tasks 1.1 and 1.2 are ticked on this branch.
+- **Next:** PR 6 (Friends tab, needs #15 and #16), then PR 7 (invites) and PR 8 (push).
 
 **iOS only (Catcher, 2026-11-10):** the rest of the roadmap targets iOS. Do not spend time on Android builds, the emulator or Android evidence. The Android config stays in the repo untouched. The roadmap's Android acceptance items (0.7, 1.1, §13) need a team decision or an ADR before they are rewritten.
 
@@ -175,6 +177,9 @@ pnpm dlx eas-cli@27.4.1 <cmd>               # (in apps/mobile) EAS CLI. Not a de
 - Start Metro for a simulator check with plain `pnpm --filter @versus/mobile start`. With `CI=1`, Metro does not watch files and keeps serving the old bundle.
 - Expo Router guards: give `Stack.Protected` an explicit `redirectTo`. The default target is the anchor route (`index`), and when that is guarded too the app shows "Unmatched Route".
 - App unit tests (Vitest) cover only pure modules in `apps/mobile/src/**/*.test.ts`: a test must not import React Native or Expo code.
+- iOS screens inside a stack with a header: give a `ScrollView` `contentInsetAdjustmentBehavior="automatic"`, or its top content hides under the translucent header.
+- Tab icons are text glyphs until task 9.2. Pick glyphs with no emoji form (an emoji ignores the tint colour).
+- The app's API types come from `supabase/functions/api/contract.ts` through `apps/mobile/src/api/types.ts` (type-only re-export). Add a route's path to `ApiPath` in `src/api/client.ts`.
 - The app's debug screen says "server unreachable" when the local API isn't running. Start it with `pnpm dev:api` (Docker on), then tap Check again.
 - Docker comes from OrbStack (`~/.orbstack/bin/docker`). If `docker info` fails, run `orb start`. For pgTAP only, `pnpm exec supabase db start` is lighter than a full `supabase start`.
 

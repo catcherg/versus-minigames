@@ -211,3 +211,22 @@ One entry per AI-assisted PR, using the template in `ROADMAP.md` Appendix B. Eac
   - On this branch alone the local email still carries a link, because the code-only template is in PR #13. The simulator run used a code from the local admin API.
 - **Tests added:** `chunked-storage.test.ts` (13), `email-otp.test.ts` (3). Manual iOS simulator run: sign in, wrong code, restart keeps the session, sign out, restart stays signed out.
 - **Share:** mostly AI
+
+## 2026-11-10 · PR #16 · Phase 1 PR 4: onboarding, tabs shell, profile screen
+- **Author:** Catcher
+- **Tool / model:** Claude Code (Claude Fable 5.2), main session.
+- **Prompt:** "Build PR 4" (`feat/app-onboarding` from `docs/plans/phase-1-accounts-social.md`), on a branch that merges the unmerged PRs #13 and #14.
+- **What the AI produced:**
+  - `src/api/`: `types.ts` (type-only re-export of the server contract), `api-error.ts`, `client.ts` (`apiPost`), `profile.ts`.
+  - `src/lib/username.ts`, `src/hooks/use-my-profile.ts`, `src/components/rules-summary.tsx`.
+  - Screens: `onboarding.tsx` (three steps), `rules.tsx` (stub), `(tabs)/_layout.tsx`, `(tabs)/index.tsx`, `(tabs)/profile.tsx`.
+  - Root layout with three states: signed out, signed in without a profile, signed in with one.
+- **What we changed and why:**
+  - Tests first for the pure parts (username and display-name rules, API error parsing).
+  - The plan rendered the stack while the profile was still loading. With explicit redirects that can loop, so the stack now mounts only once the state is known, with a spinner before and a retry view when the profile can't be read.
+  - Found on the simulator and fixed: the rules page's top content was hidden under the iOS header; the username field inherited the code field's wide letter spacing; the Profile tab glyph rendered as a colour emoji.
+  - `Tabs` is imported from `expo-router/js-tabs`, because the export from `expo-router` is marked deprecated in SDK 58.
+  - Tab icons are text glyphs, so the PR adds no dependency.
+  - Not run on the simulator: sign in again as an existing user (lands on Home by the same guard as a relaunch), the offline retry view, and the server-side `username_taken` path (the screen blocks a taken name before submit).
+- **Tests added:** `username.test.ts` (6), `api-error.test.ts` (3). Manual iOS run with screenshots `docs/evidence/phase-1/1.2-ios-*.png`.
+- **Share:** mostly AI
