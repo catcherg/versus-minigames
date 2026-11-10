@@ -1,0 +1,7 @@
+# Apple fetches this file with no extension and requires a JSON content type.
+/.well-known/apple-app-site-association
+  Content-Type: application/json
+
+/i/*
+  Referrer-Policy: no-referrer
+  X-Robots-Tag: noindex
