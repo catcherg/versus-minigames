@@ -156,3 +156,19 @@ One entry per AI-assisted PR, using the template in `ROADMAP.md` Appendix B. Eac
   - Pending teammate review and answers to Q1–Q15.
 - **Tests added:** none (plan only). The plan specifies pgTAP files 010–015 and the Deno unit and integration tests.
 - **Share:** mostly AI
+
+## 2026-11-07 · PR #11 · Phase 1 PR 1: migration 0001 + RLS + pgTAP
+- **Author:** Catcher
+- **Tool / model:** Claude Code (Claude Opus 5.5). A subagent built it in its own git worktree (resumed once after a session restart). The main session ran pgTAP.
+- **Prompt:** Implement Phase 1 PR 1 (`feat/db-social-schema`) exactly as `docs/plans/phase-1-accounts-social.md` specifies: pgTAP tests first, then migration 0001, using the plan's defaults for Q1–Q15. This was started before the plan's teammate approval (§0.2), at Catcher's explicit request.
+- **What the AI produced:**
+  - `supabase/tests/database/010`–`015` (113 assertions; 114 with the smoke test).
+  - `supabase/migrations/0001_games_profiles_social.sql`: 5 tables, RLS on every table, explicit grants starting from `revoke all`, the push-token take-over trigger, and 6 service-role-only write functions.
+  - The SQL is copied verbatim from the plan. The fixtures for 012, 013 and 015 were written from the plan's prose.
+- **What we changed and why:**
+  - pgTAP was run on both commits: the tests-only commit failed (`relation "public.profiles" does not exist`), and the migration commit passed 114/114.
+  - A mutation check (RLS off on `invites`) made two tests fail, so the RLS tests do catch that regression.
+  - The agent's two flagged risks (the `public.friendships.accepted_at` reference, an unexpected function in `public`) did not occur.
+  - Rebased onto `main` after #5 merged.
+- **Tests added:** 010_social_schema, 011_profiles_rls, 012_friendships_invites_rls, 013_push_tokens_rls, 014_profile_friend_functions, 015_invite_functions.
+- **Share:** mostly AI
