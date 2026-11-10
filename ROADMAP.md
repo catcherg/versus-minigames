@@ -916,7 +916,7 @@ Everyone does Phase 0 together. After task 3.1 lands the `GameModule` contract, 
 - [x] **1.1 Auth.** Supabase email OTP (6-digit code) sign-in; session stored with an `expo-secure-store` adapter; sign-out.
 - [x] **1.2 Onboarding + profiles.** Migration 0001 (`games`, `profiles`, `friendships`, `invites`, `push_tokens`) with RLS. `POST /profile/claim` (username rules from §7). Onboarding screens: username → display name → rules (stub page until 2.6) → home. (The coin grant is added to this route in 2.2.)
   *Accept:* pgTAP: users can't update another user's profile; usernames are unique and match the regex.
-- [ ] **1.3 Friends.** `/friends/request|respond|remove`; Friends tab with username search, incoming/outgoing requests and the friend list.
+- [x] **1.3 Friends.** `/friends/request|respond|remove`; Friends tab with username search, incoming/outgoing requests and the friend list.
   *Accept:* API tests for request → accept → remove, self-request rejected, duplicate request idempotent.
 - [ ] **1.4 Invite links.** `POST /invites` and `/invites/accept`; share via the system share sheet (so it reaches any phone contact through Messages, WhatsApp, etc.). Universal/app links on the Namecheap domain (`https://<domain>/i/<code>`) plus a custom-scheme fallback (`versus://i/<code>`). `web/` hosts a one-page landing site with `apple-app-site-association` and `assetlinks.json`. A new user who opens the link signs up and lands on the friendship confirmation.
   *Accept:* on two physical phones, an invite sent over iMessage or WhatsApp results in a friendship.

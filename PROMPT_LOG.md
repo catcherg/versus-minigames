@@ -243,3 +243,19 @@ One entry per AI-assisted PR, using the template in `ROADMAP.md` Appendix B. Eac
   - Checked through the real Edge Runtime: all three routes answer 401 without a token.
 - **Tests added:** `integration/friends.test.ts` (17). The unit route-table test now covers the three new routes automatically.
 - **Share:** mostly AI
+
+## 2026-11-10 · PR #17 · Phase 1 PR 6: Friends tab
+- **Author:** Catcher
+- **Tool / model:** Claude Code (Claude Fable 5.2), main session.
+- **Prompt:** "Build PR 6" (`feat/app-friends` from `docs/plans/phase-1-accounts-social.md`), on a branch that merges the unmerged PRs #15 and #16.
+- **What the AI produced:**
+  - `src/lib/friendships.ts` (`classifyFriendships`, `escapeLikePrefix`), `src/api/friends.ts`, `src/hooks/use-friends.ts`, `src/hooks/use-username-search.ts`.
+  - `src/components/friend-row.tsx` and the `(tabs)/friends.tsx` screen; the Friends tab in the tabs layout.
+- **What we changed and why:**
+  - Tests first for the pure parts: which list a friendship row belongs to, newest-first order, and escaping of the `_` wildcard in username search.
+  - Search results show the relationship (Add, Requested, Accept, Friends) instead of always offering Add.
+  - After any action the list is refetched even when the action failed, since a failure usually means the list was out of date.
+  - The invite button in the empty state is left for PR 7, so the empty text only mentions search.
+  - Verified with one simulator plus two users driven through the API. Not run on the simulator: Decline, Cancel on a sent request, and the error messages.
+- **Tests added:** `friendships.test.ts` (9). Manual iOS run with screenshots `docs/evidence/phase-1/1.3-ios-*.png`.
+- **Share:** mostly AI
