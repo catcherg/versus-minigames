@@ -8,5 +8,12 @@ export function fakeDeps(overrides: Partial<AppDeps> = {}): AppDeps {
       throw new Error('no database in unit tests');
     },
   } as unknown as SupabaseClient;
-  return { admin, verifyAccessToken: () => Promise.resolve(null), ...overrides };
+  return {
+    admin,
+    verifyAccessToken: () => Promise.resolve(null),
+    inviteBaseUrl: null,
+    randomBytes: (length) => crypto.getRandomValues(new Uint8Array(length)),
+    now: () => new Date(),
+    ...overrides,
+  };
 }
