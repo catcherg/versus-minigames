@@ -1,5 +1,6 @@
 import * as Sentry from '@sentry/react-native';
 import { QueryClientProvider } from '@tanstack/react-query';
+import * as Notifications from 'expo-notifications';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
@@ -14,6 +15,16 @@ import { initSentry, isSentryEnabled } from '@/lib/sentry';
 initSentry();
 // Keep the splash up until the stored session has been read, so there is no sign-in flash.
 void SplashScreen.preventAutoHideAsync();
+// Show pushes that arrive while the app is open (the default is to hide them).
+Notifications.setNotificationHandler({
+  handleNotification: () =>
+    Promise.resolve({
+      shouldShowBanner: true,
+      shouldShowList: true,
+      shouldPlaySound: true,
+      shouldSetBadge: false,
+    }),
+});
 
 function RootLayout() {
   return (
