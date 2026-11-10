@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Your Versus invite</title>
+    <meta name="robots" content="noindex" />
+    <meta name="referrer" content="no-referrer" />
+    <style>
+      :root {
+        color-scheme: light dark;
+      }
+      body {
+        font:
+          17px/1.5 system-ui,
+          -apple-system,
+          sans-serif;
+        margin: 0;
+        padding: 48px 24px;
+      }
+      main {
+        max-width: 34rem;
+        margin: 0 auto;
+      }
+      h1 {
+        font-size: 1.75rem;
+        margin: 0 0 0.5rem;
+      }
+      .button {
+        display: inline-block;
+        min-height: 48px;
+        line-height: 48px;
+        padding: 0 24px;
+        border-radius: 10px;
+        background: #1a73d6;
+        color: #fff;
+        font-weight: 600;
+        text-decoration: none;
+      }
+      .button:focus-visible {
+        outline: 3px solid currentColor;
+        outline-offset: 3px;
+      }
+      [hidden] {
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <!--
+      Served for every /i/<code> path (see ../_redirects). With the app installed, the phone opens
+      the app directly and this page is never shown. No tracking, no auto-redirect.
+    -->
+    <main>
+      <div id="valid" hidden>
+        <h1>You've been invited to Versus</h1>
+        <p><a id="open" class="button" href="#">Open in Versus</a></p>
+        <p>
+          Versus is a private class beta. If the button does nothing, ask the person who invited you
+          for an install link, install the app, then tap your invite link again.
+        </p>
+      </div>
+      <div id="broken" hidden>
+        <h1>This invite link looks broken</h1>
+        <p>Ask the person who sent it for a new one.</p>
+      </div>
+      <noscript>
+        <h1>You've been invited to Versus</h1>
+        <p>Open this link on a phone with the Versus app installed.</p>
+      </noscript>
+    </main>
+    <script>
+      // The same shape the app and the API accept: 10 characters, lowercase Crockford base32.
+      var match = /^\/i\/([0-9a-hjkmnp-tv-z]{10})\/?$/.exec(location.pathname.toLowerCase());
+      if (match) {
+        document.getElementById('open').href = 'versus://i/' + match[1];
+        document.getElementById('valid').hidden = false;
+      } else {
+        document.getElementById('broken').hidden = false;
+      }
+    </script>
+  </body>
+</html>

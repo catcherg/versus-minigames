@@ -3,6 +3,7 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { type ApiApp, createApp } from '../app.ts';
 import type { AppDeps } from '../deps.ts';
+import { fakeDeps } from '../testing/fakes.ts';
 import { createAccessTokenVerifier } from '../../_shared/supabase.ts';
 
 export type Stack = { url: string; publishableKey: string; secretKey: string; mailpitUrl: string };
@@ -42,14 +43,14 @@ export const userClient = (s: Stack, token: string): SupabaseClient =>
   });
 
 export function depsFor(s: Stack, overrides: Partial<AppDeps> = {}): AppDeps {
-  return {
+  return fakeDeps({
     admin: adminClient(s),
     verifyAccessToken: createAccessTokenVerifier({
       supabaseUrl: s.url,
       publishableKey: s.publishableKey,
     }),
     ...overrides,
-  };
+  });
 }
 
 export const appFor = (s: Stack, overrides: Partial<AppDeps> = {}): ApiApp =>

@@ -244,3 +244,69 @@ One entry per AI-assisted PR, using the template in `ROADMAP.md` Appendix B. Eac
   - Not run on the simulator: sign in again as an existing user (lands on Home by the same guard as a relaunch), the offline retry view, and the server-side `username_taken` path (the screen blocks a taken name before submit).
 - **Tests added:** `username.test.ts` (6), `api-error.test.ts` (3). Manual iOS run with screenshots `docs/evidence/phase-1/1.2-ios-*.png`.
 - **Share:** mostly AI
+
+## 2026-11-10 · PR #15 · Phase 1 PR 5: friends API
+- **Author:** Catcher
+- **Tool / model:** Claude Code (Claude Fable 5.2), main session.
+- **Prompt:** "Start PR 5" (`feat/api-friends` from `docs/plans/phase-1-accounts-social.md`), stacked on PR #13.
+- **What the AI produced:** `routes/friends.ts` with `POST /api/friends/request`, `/respond` and `/remove` (one RPC each to the PR 1 SQL functions), the friend types in `contract.ts`, and `integration/friends.test.ts`.
+- **What we changed and why:**
+  - Tests first: all route tests failed with 404 before the routes existed.
+  - Added tests beyond the plan's table: responding with no request, declining an accepted friendship, withdrawing a pending request, a third user trying to accept or remove someone else's pair, every route without a token, and direct client writes or RPC calls being refused.
+  - The route checks the shape of what the SQL functions return and answers `internal` for anything unexpected, instead of passing database output through.
+  - Checked through the real Edge Runtime: all three routes answer 401 without a token.
+- **Tests added:** `integration/friends.test.ts` (17). The unit route-table test now covers the three new routes automatically.
+- **Share:** mostly AI
+
+## 2026-11-10 · PR #17 · Phase 1 PR 6: Friends tab
+- **Author:** Catcher
+- **Tool / model:** Claude Code (Claude Fable 5.2), main session.
+- **Prompt:** "Build PR 6" (`feat/app-friends` from `docs/plans/phase-1-accounts-social.md`), on a branch that merges the unmerged PRs #15 and #16.
+- **What the AI produced:**
+  - `src/lib/friendships.ts` (`classifyFriendships`, `escapeLikePrefix`), `src/api/friends.ts`, `src/hooks/use-friends.ts`, `src/hooks/use-username-search.ts`.
+  - `src/components/friend-row.tsx` and the `(tabs)/friends.tsx` screen; the Friends tab in the tabs layout.
+- **What we changed and why:**
+  - Tests first for the pure parts: which list a friendship row belongs to, newest-first order, and escaping of the `_` wildcard in username search.
+  - Search results show the relationship (Add, Requested, Accept, Friends) instead of always offering Add.
+  - After any action the list is refetched even when the action failed, since a failure usually means the list was out of date.
+  - The invite button in the empty state is left for PR 7, so the empty text only mentions search.
+  - Verified with one simulator plus two users driven through the API. Not run on the simulator: Decline, Cancel on a sent request, and the error messages.
+- **Tests added:** `friendships.test.ts` (9). Manual iOS run with screenshots `docs/evidence/phase-1/1.3-ios-*.png`.
+- **Share:** mostly AI
+
+## 2026-11-10 · PR #18 · Phase 1 PR 7: invite links
+- **Author:** Catcher
+- **Tool / model:** Claude Code (Claude Fable 5.2), main session.
+- **Prompt:** "Build PR 7" (`feat/invites` from `docs/plans/phase-1-accounts-social.md`), stacked on PR #17.
+- **What the AI produced:**
+  - API: `lib/invite-code.ts`, `routes/invites.ts` (`POST /api/invites`, `/api/invites/accept`), contract types, and `inviteBaseUrl` / `randomBytes` / `now` in the injected dependencies.
+  - App: `src/lib/invite-code.ts`, the pending-invite store, `src/api/invites.ts`, the Invite button (system share sheet), the `/i/[code]` screen, the resume hook, and `INVITE_HOST` → iOS Associated Domains in `app.config.ts`.
+  - `web/`: landing page, invite page, `apple-app-site-association`, `_headers`, `_redirects`, and a README with the human steps.
+- **What we changed and why:**
+  - Tests first on both sides: invite-code and invites API tests failed before the routes existed; the app's code-parsing and store tests failed before those modules existed.
+  - **Bug found on the simulator:** after a new user finished onboarding, the app stayed on Home instead of returning to the invite. The resume ran in the root layout at the moment the guards switched, and the guard's redirect overrode it. It now runs from the tabs layout, which only mounts once the switch is done. Re-run with a second new user: fixed.
+  - Removed the scroll inset I had added to onboarding in PR 4: it pushed the centred form down.
+  - Android App Links (`assetlinks.json`, the intent filter) were left out: iOS only, per Catcher on 2026-11-10.
+  - Added tests beyond the plan: collision retry and double collision, code trimming, bad bodies, direct client writes refused, and the invite staying usable after a no-profile attempt.
+  - Not run on the simulator: "Not now", an expired or already-used invite, and the signed-in-without-profile entry state. Real `https://` links cannot be tested without the domain and Apple team id.
+- **Tests added:** `lib/invite-code.test.ts` (5), `integration/invites.test.ts` (16), `src/lib/invite-code.test.ts` (3), `src/stores/pending-invite.test.ts` (7). Manual iOS run with screenshots `docs/evidence/phase-1/1.4-ios-*.png`.
+- **Share:** mostly AI
+
+## 2026-11-10 · PR #19 · Phase 1 PR 8: push notifications
+- **Author:** Catcher
+- **Tool / model:** Claude Code (Claude Fable 5.2), main session.
+- **Prompt:** "Build PR 8" (`feat/push` from `docs/plans/phase-1-accounts-social.md`), stacked on PR #18.
+- **What the AI produced:**
+  - Server: `_shared/push.ts` (Expo push sender, batches of 100, 3 s timeout, removes dead tokens, never throws), wired into the API's dependencies; `/friends/request` sends "Friend request: @name wants to be friends" for a new request only.
+  - App: `expo-notifications` 58.1.8; `src/lib/push.ts` (register, watch for token changes, unregister), `src/lib/push-logic.ts`, `src/hooks/use-push-registration.ts`; a foreground notification handler; sign-out removes this device's token first.
+- **What we changed and why:**
+  - Tests first: the sender and friend-request push tests failed before the code existed; so did the app's `push-logic` tests.
+  - The plan asked for permission before checking the EAS project id. The order is swapped, so a build without a project id never shows a pointless prompt.
+  - A tapped notification only opens routes from an allowlist, and the navigation runs from the tabs layout (the lesson from PR 7's guard race).
+  - Android notification channel setup was left out: iOS only, per Catcher on 2026-11-10.
+  - `pod install` failed until it ran with a UTF-8 locale; noted in `CLAUDE.md`.
+  - **Found while checking on the simulator, fixed here:** an invite that one person opened and never answered was offered to the next person who signed in on the same phone (sign-out now clears it), and onboarding had no way to sign out (added "Use a different email").
+  - Verified on the simulator: the rebuilt app starts with the native module; with no project id it logs "Push is off" and shows no prompt; sign-out still works; "Not now" on an invite clears it.
+  - **Not verified anywhere:** getting a real token, the `push_tokens` row from a device, a delivered push, and tap-to-open. Those need `eas init`, an APNs key and a physical iPhone.
+- **Tests added:** `push.test.ts` (9), 3 more in `integration/friends.test.ts`, `integration/push.test.ts` (4), 1 in `env.test.ts`, `src/lib/push-logic.test.ts` (5).
+- **Share:** mostly AI

@@ -4,6 +4,8 @@ export type ServerEnv = {
   secretKey: string;
   /** e.g. https://<invite host>, without a trailing slash. Null until invite links ship. */
   inviteBaseUrl: string | null;
+  /** Expo "enhanced push security" access token. Null unless the team turns that on. */
+  expoAccessToken: string | null;
 };
 
 type Get = (name: string) => string | undefined;
@@ -48,5 +50,6 @@ export function readServerEnv(get: Get = (n) => Deno.env.get(n)): ServerEnv {
       'SUPABASE_SERVICE_ROLE_KEY',
     ),
     inviteBaseUrl: get('INVITE_BASE_URL')?.replace(/\/+$/, '') || null,
+    expoAccessToken: get('EXPO_ACCESS_TOKEN') || null,
   };
 }

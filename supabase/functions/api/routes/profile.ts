@@ -9,7 +9,7 @@ const MAX_USERNAME_INPUT = 64;
 const MAX_DISPLAY_NAME_INPUT = 100;
 
 /** Maps a `profiles` row to the public shape. Anything unexpected is an internal error. */
-function toPublicProfile(row: unknown): PublicProfile {
+export function toPublicProfile(row: unknown): PublicProfile {
   const r = (typeof row === 'object' && row !== null ? row : {}) as Record<string, unknown>;
   const { id, username, display_name: displayName, avatar_url: avatarUrl } = r;
   if (typeof id !== 'string' || typeof username !== 'string' || typeof displayName !== 'string') {
