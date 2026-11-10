@@ -17,6 +17,7 @@ import { removeFriend, requestFriend, respondFriend } from '@/api/friends';
 import type { PublicProfile } from '@/api/types';
 import { authStyles as form } from '@/auth/auth-styles';
 import { FriendRow, RowButton, RowStatus } from '@/components/friend-row';
+import { InviteButton } from '@/components/invite-button';
 import { FRIENDS_KEY, type FriendLists, useFriends } from '@/hooks/use-friends';
 import { MIN_SEARCH_LENGTH, useUsernameSearch } from '@/hooks/use-username-search';
 import { USERNAME_MAX_LENGTH } from '@/lib/username';
@@ -140,6 +141,7 @@ export default function Friends() {
           {error}
         </Text>
       ) : null}
+      {searching ? null : <InviteButton />}
 
       {searching ? (
         <Section title="Search results">
@@ -245,7 +247,7 @@ export default function Friends() {
       ) : null}
 
       {nothingYet && !searching ? (
-        <Text style={styles.empty}>No friends yet. Search for a friend by their username.</Text>
+        <Text style={styles.empty}>No friends yet. Search by username or send an invite link.</Text>
       ) : null}
     </ScrollView>
   );

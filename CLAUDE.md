@@ -44,7 +44,8 @@ A friends-only mobile app where two players stake the same amount of **virtual c
 - **PR 5 = #15** (`feat/api-friends`, stacked on #13): the friends API (request, respond, remove).
 - **PR 4 = #16** (`feat/app-onboarding`, contains #13 and #14): typed API client, onboarding (username → display name → rules), tabs shell (Home, Profile), editable display name, rules stub. Verified on the iOS simulator with the real emailed code. Tasks 1.1 and 1.2 are ticked on this branch.
 - **PR 6 = #17** (`feat/app-friends`, contains #15 and #16): Friends tab with username search, Requests (accept / decline), Sent (cancel) and Friends (remove). Verified on the iOS simulator against a second user driven through the API. Task 1.3 is ticked on this branch.
-- **Next:** PR 7 (invite links) and PR 8 (push). Both need human steps for their phone tests (domain, hosted `dev` project, EAS project id, Apple account).
+- **PR 7 = #18** (`feat/invites`, stacked on #17): `POST /api/invites` and `/api/invites/accept`, the Invite button and share sheet, the invite screen at `/i/<code>`, resume after sign-up, and the `web/` landing site. Verified on the iOS simulator with `versus://` links. Task 1.4 stays unticked until the two-phone test (needs the domain, the Apple team id and the hosted `dev` project: see `web/README.md`).
+- **Next:** PR 8 (push). Registration needs the EAS project id from `eas init`; delivery needs a physical iPhone and an APNs key.
 
 **iOS only (Catcher, 2026-11-10):** the rest of the roadmap targets iOS. Do not spend time on Android builds, the emulator or Android evidence. The Android config stays in the repo untouched. The roadmap's Android acceptance items (0.7, 1.1, §13) need a team decision or an ADR before they are rewritten.
 
@@ -182,6 +183,9 @@ pnpm dlx eas-cli@27.4.1 <cmd>               # (in apps/mobile) EAS CLI. Not a de
 - Tab icons are text glyphs until task 9.2. Pick glyphs with no emoji form (an emoji ignores the tint colour).
 - The app's API types come from `supabase/functions/api/contract.ts` through `apps/mobile/src/api/types.ts` (type-only re-export). Add a route's path to `ApiPath` in `src/api/client.ts`.
 - To check a two-person flow on one simulator, create the second user with `createTestUser` from `supabase/functions/api/integration/stack.ts` and drive it with `curl` against the served `api` function.
+- Navigation right after a root guard flips gets overridden by the guard's redirect. Navigate from a screen or layout that only mounts in the new state (the invite resume lives in `(tabs)/_layout.tsx` for this reason).
+- Test a deep link on the simulator with `xcrun simctl openurl booted "versus://i/<code>"`.
+- `INVITE_HOST` (app build) and `INVITE_BASE_URL` (API secret) turn on https invite links. Unset, links use `versus://`.
 - The app's debug screen says "server unreachable" when the local API isn't running. Start it with `pnpm dev:api` (Docker on), then tap Check again.
 - Docker comes from OrbStack (`~/.orbstack/bin/docker`). If `docker info` fails, run `orb start`. For pgTAP only, `pnpm exec supabase db start` is lighter than a full `supabase start`.
 

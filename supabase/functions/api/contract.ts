@@ -44,3 +44,10 @@ export type FriendRespondResponse = { friendId: string; status: 'accepted' | 'de
 export type FriendRemoveRequest = { userId: string };
 /** Also withdraws the caller's own pending request. `false` when there was nothing to remove. */
 export type FriendRemoveResponse = { removed: boolean };
+
+// POST /api/invites · /api/invites/accept
+export type CreateInviteRequest = Record<string, never>; // task 3.5 adds { gameId, stake }
+/** `url` is https://<invite host>/i/<code>, or versus://i/<code> when no host is configured. */
+export type CreateInviteResponse = { code: string; url: string; expiresAt: string };
+export type AcceptInviteRequest = { code: string };
+export type AcceptInviteResponse = { inviter: PublicProfile; status: 'accepted' };

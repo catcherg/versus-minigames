@@ -114,11 +114,7 @@ export default function Onboarding() {
       style={styles.flex}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
-      <ScrollView
-        contentContainerStyle={styles.container}
-        contentInsetAdjustmentBehavior="automatic"
-        keyboardShouldPersistTaps="handled"
-      >
+      <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
         <Text style={styles.progress}>
           Step {step === 'username' ? 1 : step === 'displayName' ? 2 : 3} of 3
         </Text>

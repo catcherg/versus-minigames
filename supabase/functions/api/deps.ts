@@ -7,6 +7,12 @@ export interface AppDeps {
   admin: SupabaseClient;
   /** Verified user id (JWT `sub`) for a valid, non-anonymous access token, else null. */
   verifyAccessToken(token: string): Promise<string | null>;
+  /** e.g. https://<invite host>. Null means invite links use the versus:// scheme. */
+  inviteBaseUrl: string | null;
+  /** Cryptographically secure random bytes. Injected so tests can fix invite codes. */
+  randomBytes(length: number): Uint8Array;
+  /** The current time. Injected so tests can fix invite expiry. */
+  now(): Date;
 }
 
 /** Hono env: `requireUser` sets `userId` for every protected route. */
@@ -18,5 +24,8 @@ export function createDepsFromEnv(): AppDeps {
   return {
     admin: createAdminClient(env),
     verifyAccessToken: createAccessTokenVerifier(env),
+    inviteBaseUrl: env.inviteBaseUrl,
+    randomBytes: (length) => crypto.getRandomValues(new Uint8Array(length)),
+    now: () => new Date(),
   };
 }

@@ -259,3 +259,21 @@ One entry per AI-assisted PR, using the template in `ROADMAP.md` Appendix B. Eac
   - Verified with one simulator plus two users driven through the API. Not run on the simulator: Decline, Cancel on a sent request, and the error messages.
 - **Tests added:** `friendships.test.ts` (9). Manual iOS run with screenshots `docs/evidence/phase-1/1.3-ios-*.png`.
 - **Share:** mostly AI
+
+## 2026-11-10 · PR #18 · Phase 1 PR 7: invite links
+- **Author:** Catcher
+- **Tool / model:** Claude Code (Claude Fable 5.2), main session.
+- **Prompt:** "Build PR 7" (`feat/invites` from `docs/plans/phase-1-accounts-social.md`), stacked on PR #17.
+- **What the AI produced:**
+  - API: `lib/invite-code.ts`, `routes/invites.ts` (`POST /api/invites`, `/api/invites/accept`), contract types, and `inviteBaseUrl` / `randomBytes` / `now` in the injected dependencies.
+  - App: `src/lib/invite-code.ts`, the pending-invite store, `src/api/invites.ts`, the Invite button (system share sheet), the `/i/[code]` screen, the resume hook, and `INVITE_HOST` → iOS Associated Domains in `app.config.ts`.
+  - `web/`: landing page, invite page, `apple-app-site-association`, `_headers`, `_redirects`, and a README with the human steps.
+- **What we changed and why:**
+  - Tests first on both sides: invite-code and invites API tests failed before the routes existed; the app's code-parsing and store tests failed before those modules existed.
+  - **Bug found on the simulator:** after a new user finished onboarding, the app stayed on Home instead of returning to the invite. The resume ran in the root layout at the moment the guards switched, and the guard's redirect overrode it. It now runs from the tabs layout, which only mounts once the switch is done. Re-run with a second new user: fixed.
+  - Removed the scroll inset I had added to onboarding in PR 4: it pushed the centred form down.
+  - Android App Links (`assetlinks.json`, the intent filter) were left out: iOS only, per Catcher on 2026-11-10.
+  - Added tests beyond the plan: collision retry and double collision, code trimming, bad bodies, direct client writes refused, and the invite staying usable after a no-profile attempt.
+  - Not run on the simulator: "Not now", an expired or already-used invite, and the signed-in-without-profile entry state. Real `https://` links cannot be tested without the domain and Apple team id.
+- **Tests added:** `lib/invite-code.test.ts` (5), `integration/invites.test.ts` (16), `src/lib/invite-code.test.ts` (3), `src/stores/pending-invite.test.ts` (7). Manual iOS run with screenshots `docs/evidence/phase-1/1.4-ios-*.png`.
+- **Share:** mostly AI
