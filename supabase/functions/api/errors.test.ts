@@ -43,6 +43,9 @@ Deno.test('ERROR_STATUS has exactly the statuses listed in contract.ts', () => {
     profile_exists: 409,
     already_friends: 409,
     invite_used: 409,
+    refill_not_needed: 409,
+    refill_cooldown: 409,
+    rules_version_mismatch: 409,
     invite_expired: 410,
     payload_too_large: 413,
     invalid_username: 422,
@@ -51,4 +54,20 @@ Deno.test('ERROR_STATUS has exactly the statuses listed in contract.ts', () => {
     own_invite: 422,
     internal: 500,
   });
+});
+
+Deno.test('failureFromDb maps the refill codes', () => {
+  assertEquals(
+    failureFromDb({ code: 'P0001', message: 'refill_cooldown' }).code,
+    'refill_cooldown',
+  );
+  assertEquals(
+    failureFromDb({ code: 'P0001', message: 'refill_not_needed' }).code,
+    'refill_not_needed',
+  );
+});
+
+Deno.test('failureFromDb hides ledger-internal codes', () => {
+  assertEquals(failureFromDb({ code: 'P0001', message: 'insufficient_funds' }).code, 'internal');
+  assertEquals(failureFromDb({ code: 'P0001', message: 'ledger_unbalanced' }).code, 'internal');
 });

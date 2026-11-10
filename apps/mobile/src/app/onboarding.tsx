@@ -12,6 +12,8 @@ import {
   TextInput,
 } from 'react-native';
 
+import { RULES_VERSION } from '@versus/game-core';
+
 import { ApiError } from '@/api/api-error';
 import { claimProfile, isUsernameTaken } from '@/api/profile';
 import { authStyles as form } from '@/auth/auth-styles';
@@ -82,6 +84,7 @@ export default function Onboarding() {
       const profile = await claimProfile({
         username,
         displayName: normalizeDisplayName(displayName),
+        rulesVersion: RULES_VERSION,
       });
       // The root layout's guard sees the profile and swaps this screen for the tabs.
       queryClient.setQueryData(MY_PROFILE_KEY, profile);

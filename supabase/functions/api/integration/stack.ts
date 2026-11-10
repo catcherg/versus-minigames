@@ -5,6 +5,7 @@ import { type ApiApp, createApp } from '../app.ts';
 import type { AppDeps } from '../deps.ts';
 import { fakeDeps } from '../testing/fakes.ts';
 import { createAccessTokenVerifier } from '../../_shared/supabase.ts';
+import { RULES_VERSION } from '../../_shared/game-core.ts';
 
 export type Stack = { url: string; publishableKey: string; secretKey: string; mailpitUrl: string };
 export type TestUser = { id: string; email: string; token: string; username: string };
@@ -93,7 +94,10 @@ export function call(
 }
 
 export async function claimProfile(app: ApiApp, u: TestUser): Promise<TestUser> {
-  const res = await call(app, '/api/profile/claim', u.token, { username: u.username });
+  const res = await call(app, '/api/profile/claim', u.token, {
+    username: u.username,
+    rulesVersion: RULES_VERSION,
+  });
   if (res.status !== 200) throw new Error(`claim failed: ${res.status} ${await res.text()}`);
   await res.body?.cancel();
   return u;

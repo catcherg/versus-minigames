@@ -10,7 +10,8 @@ export type ApiPath =
   | '/friends/respond'
   | '/friends/remove'
   | '/invites'
-  | '/invites/accept';
+  | '/invites/accept'
+  | '/wallet/refill';
 
 const API_TIMEOUT_MS = 10_000;
 
