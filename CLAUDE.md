@@ -7,6 +7,16 @@ This file is the working memory for the project. It loads automatically into eve
 - If the two ever disagree, `ROADMAP.md` wins. Fix this file to match.
 - Tick task checkboxes and phase status in `ROADMAP.md` (§11 and the Status table), not here.
 
+## ⚠️ This is the `demo/mvp` branch: a demo shortcut, not project work
+
+Built by Claude on 2026-11-10 for Catcher's 2026-11-11 presentation, cut from `feat/push`. **It skipped the phase plan, teammate approval and PR review that §0 requires, and the two-reviewer rule for ledger, settlement and RLS code.** Do not open a PR from it into `main`. Phases 2 and 3 must be planned, reviewed and rebuilt properly; treat this code as a reference at most.
+
+- **What it adds:** migrations `0002_wallet_ledger.sql` and `0003_matches.sql` (ledger, `post_txn`, starter grant, escrow, `lock_stake` / `settle_match` / `refund_match`), `dev_tap` + `settleAmounts` in `game-core`, API routes `/challenges`, `/challenges/:id/respond`, `/matches/:id/start`, `/matches/:id/action`, and app screens (balance on Home, Challenge on a friend row, stake picker, play, results).
+- **Run it:** `docs/demo-runbook.md` (`pnpm demo:seed`, `pnpm demo:opponent play 8`).
+- **Left out on purpose:** refill, wallet history, rules page, `match_secrets`, `match_actions` (input log), client `seq`, forfeits, cancel, the sweep and all timers except the round deadline, ratings, guardrail, `get_match_view()`, push for challenges, Realtime (the app polls every 2 s), the randomized invariant test.
+- **Known shortcuts to fix in the real phases:** the starter grant is a second RPC after `claim_profile`, not one transaction; a round only closes when the player sends an action after the 5 s window (no sweep), so an abandoned round stays open; `dev_tap` is enabled for every build.
+- No `ROADMAP.md` boxes are ticked for this work, and the status table below still describes `feat/push`.
+
 ## What we're building
 
 A friends-only mobile app where two players stake the same amount of **virtual coins** (no cash value) on a head-to-head skill game that lasts two minutes or less. The **server verifies every score**, and the winner's wallet gets the pot minus a 10% fee. V1 ships three games (Darts, Trivia, Word Race), with Pool as a stretch goal. It also ships Elo ratings with a stake guardrail, one AI opponent (the Darts Bot), and AI features that map to CIS 370 course concepts.

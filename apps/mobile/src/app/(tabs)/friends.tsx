@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { useFocusEffect } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import {
   ActivityIndicator,
@@ -233,6 +233,18 @@ export default function Friends() {
         <Section title="Friends">
           {lists.friends.map((person) => (
             <FriendRow key={person.id} profile={person}>
+              <RowButton
+                label="Challenge"
+                kind="primary"
+                onPress={() =>
+                  router.push({
+                    pathname: '/challenge/[friendId]',
+                    params: { friendId: person.id, name: person.displayName },
+                  })
+                }
+                accessibilityLabel={`Challenge ${person.displayName}`}
+                testID={`challenge-${person.username}`}
+              />
               <RowButton
                 label="Remove"
                 kind="danger"

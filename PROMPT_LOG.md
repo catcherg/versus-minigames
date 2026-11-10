@@ -296,3 +296,24 @@ One entry per AI-assisted PR, using the template in `ROADMAP.md` Appendix B. Eac
   - **Not verified anywhere:** getting a real token, the `push_tokens` row from a device, a delivered push, and tap-to-open. Those need `eas init`, an APNs key and a physical iPhone.
 - **Tests added:** `push.test.ts` (9), 3 more in `integration/friends.test.ts`, `integration/push.test.ts` (4), 1 in `env.test.ts`, `src/lib/push-logic.test.ts` (5).
 - **Share:** mostly AI
+
+## 2026-11-10 · no PR (branch `demo/mvp`) · Demo slice: wallet, one dev_tap match, challenge flow
+- **Author:** Catcher
+- **Tool / model:** Claude Code (Claude Fable 5.2)
+- **Prompt:** Build the smallest demo-ready slice of the core loop for the 2026-11-11 presentation on a demo branch: seed script and runbook, wallet ledger, minimal match engine with `dev_tap`, challenge and match API routes, plain app screens, and a second-player script. No PR into `main`.
+- **What the AI produced:**
+  - SQL: `0002_wallet_ledger.sql` (accounts, append-only double-entry ledger, `post_txn`, `open_user_account`, `ledger_invariant`, RLS) and `0003_matches.sql` (`matches`, `match_players`, `create_challenge`, `respond_challenge`, `lock_stake`, `settle_match`, `refund_match`, `start_match`, `apply_action`).
+  - `game-core`: `config.ts` (`settleAmounts`), `types.ts` (the §9.0 contract, `decideWinner`), `games/dev-tap`.
+  - API: `routes/matches.ts` (four routes, all behind `requireUser`), 1,000-coin grant in `/profile/claim`.
+  - App: balance and match lists on Home, Challenge button, stake picker, play screen, results screen.
+  - `scripts/demo/` (`seed.ts`, `opponent.ts`) and `docs/demo-runbook.md`.
+- **What we changed and why:**
+  - **Process skipped on purpose:** no phase plan, no teammate approval, no review. `CLAUDE.md` says so at the top; Phases 2 and 3 must redo this properly.
+  - Tests were written before the SQL and the game module. First pgTAP run caught two mistakes: a test read the wrong JSON key, and an older RLS test inserted the `dev_tap` game that migration 0003 now seeds.
+  - Every money function is `SECURITY DEFINER` and the service role has SELECT only on the ledger and match tables, so even API code cannot write a balance directly.
+  - Taps are judged by server time. Two taps from one player can race, so `apply_action` only saves when the player's `next_seq` is unchanged and the route retries.
+  - The demo opponent script first counted its "wait for the window" polls as taps (27 instead of 12). Fixed: it now sleeps until the window has closed.
+  - Verified on the iOS simulator: sign-in, 1,000 coins, challenge at 50, Ben accepts and plays from the script, loss screen (−50, balance 950), incoming challenge accepted in the app, draw screen. Database: ava 950, ben 1040, house 10, `ledger_invariant()` = 0.
+  - **Not verified on the simulator:** the "You won" screen (covered by the integration test only).
+- **Tests added:** pgTAP `020_wallet_ledger` (24), `030_matches` (46); Vitest `economy.test.ts`, `dev-tap.test.ts`, `match-view.test.ts`; Deno `integration/matches.test.ts` (5).
+- **Share:** mostly AI

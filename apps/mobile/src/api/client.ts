@@ -10,7 +10,12 @@ export type ApiPath =
   | '/friends/respond'
   | '/friends/remove'
   | '/invites'
-  | '/invites/accept';
+  | '/invites/accept'
+  // DEMO SLICE (demo/mvp)
+  | '/challenges'
+  | `/challenges/${string}/respond`
+  | `/matches/${string}/start`
+  | `/matches/${string}/action`;
 
 const API_TIMEOUT_MS = 10_000;
 
