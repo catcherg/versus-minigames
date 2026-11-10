@@ -3,15 +3,15 @@ import { supabase } from '@/lib/supabase';
 import { apiPost } from './client';
 import type { ClaimProfileRequest, ClaimProfileResponse, PublicProfile } from './types';
 
-const PROFILE_COLUMNS = 'id, username, display_name, avatar_url';
-type ProfileRow = {
+export const PROFILE_COLUMNS = 'id, username, display_name, avatar_url';
+export type ProfileRow = {
   id: string;
   username: string;
   display_name: string;
   avatar_url: string | null;
 };
 
-function toPublicProfile(row: ProfileRow): PublicProfile {
+export function toPublicProfile(row: ProfileRow): PublicProfile {
   return {
     id: row.id,
     username: row.username,
