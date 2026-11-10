@@ -17,7 +17,8 @@
     "dev:api:stop": "supabase stop",
     "demo:env": "supabase status -o env > supabase/functions/api/.env.test.local",
     "demo:seed": "deno run -A --env-file=supabase/functions/api/.env.test.local --config supabase/functions/api/deno.json scripts/demo/seed.ts",
-    "demo:opponent": "deno run -A --env-file=supabase/functions/api/.env.test.local --config supabase/functions/api/deno.json scripts/demo/opponent.ts"
+    "demo:opponent": "deno run -A --env-file=supabase/functions/api/.env.test.local --config supabase/functions/api/deno.json scripts/demo/opponent.ts",
+    "demo:bot": "deno run -A --env-file=supabase/functions/api/.env.test.local --config supabase/functions/api/deno.json scripts/demo/opponent.ts bot"
   },
   "devDependencies": {
     "eslint": "9.39.5",

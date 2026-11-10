@@ -7,7 +7,7 @@ phase plan and review steps (see the warning at the top of `CLAUDE.md`). iOS sim
 for 50 coins, both play, the server counts the taps, and the result screen shows the winner at
 +40, the loser at −50 and the 10-coin fee, with the wallet updated.
 
-## 1. Start everything (four terminals, from the repo root)
+## 1. Start everything (five terminals, from the repo root)
 
 ```bash
 # Terminal 1: local Supabase. Docker (OrbStack) must be running: `orb start`
@@ -22,7 +22,10 @@ pnpm exec supabase functions serve api
 # Terminal 3: Metro (keep it running; never with CI=1)
 cd apps/mobile && pnpm exec expo start --dev-client --port 8081
 
-# Terminal 4: simulator
+# Terminal 4: the bot (keep it running). Ben and Cam accept every challenge and play it at once
+pnpm demo:bot
+
+# Terminal 5: simulator
 xcrun simctl boot "iPhone 17"; open -a Simulator
 xcrun simctl install booted ~/Library/Developer/Xcode/DerivedData/Versus-*/Build/Products/Debug-iphonesimulator/Versus.app
 xcrun simctl launch booted com.versusminigames.app
@@ -47,15 +50,19 @@ the user, so sign in again after every reset.
 | Step | Do | Say / what shows |
 |---|---|---|
 | 1 | Home tab | 1,000 virtual coins, no cash value. |
-| 2 | **Friends** tab → **Challenge** next to Ben | Friends only. |
+| 2 | Home → **Play a friend** → **Challenge** next to Ben (also on the Friends tab) | Friends only. |
 | 3 | Stake **50** is preselected | Pot 100, fee 10, winner receives 90. |
 | 4 | **Send challenge · lock 50 coins** | Back on Home: balance is **950**. The stake is in escrow. |
-| 5 | Terminal: `pnpm demo:opponent play 8` | Ben accepts (his 50 is locked too), plays 8 taps, finishes. Takes about 6 s. |
+| 5 | Nothing: the bot terminal does it | Within a second Ben accepts (his 50 is locked too), then plays a random 10 to 22 taps. Takes about 6 s. Home shows **Ready to play**. |
 | 6 | Home → **Play** → **Start** → tap the big button for 5 s | "Counted by the server" follows the big number. The phone only sends taps. |
 | 7 | Result screen appears by itself | **You won! 30 – 8**, Your coins **+40**, New balance **1,040**. |
 | 8 | Terminal: `pnpm demo:opponent status` | ava 1040 · ben 950 · house 10 · `ledger_invariant() = 0`. |
 
-Steps 5 and 6 can be swapped: if Ava plays first, the result screen says "Waiting for your
+The bot is a terminal script that calls the same API routes as the app. It is not an in-app AI
+opponent (the roadmap allows only the Darts Bot), and it stays on this branch.
+
+Without the bot you can drive Ben by hand: `pnpm demo:opponent play 8` (stop the bot first, or it
+plays before you do). Steps 5 and 6 can be swapped: if Ava plays first, the result screen says "Waiting for your
 opponent" (Ben's score stays hidden) and flips to the result when Ben finishes.
 
 To show the other direction (an incoming challenge with **Accept** on Home):

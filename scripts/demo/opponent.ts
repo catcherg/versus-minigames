@@ -1,21 +1,20 @@
-// Demo opponent (demo/mvp branch only): plays the second player, Ben, from the terminal.
-// Ben uses the same API routes as the app and sends taps only; the server counts them.
+// Demo opponents (demo/mvp branch only): Ben and Cam, played from the terminal.
+// They use the same API routes as the app and send taps only; the server counts them.
 //
-//   pnpm demo:opponent                 accept Ava's pending challenge (if any), then play 12 taps
-//   pnpm demo:opponent play 30         same, with 30 taps (max about 60 in the 5 s window)
+//   pnpm demo:bot                      BOT MODE: keep running. Ben and Cam accept every challenge
+//                                      and play it straight away with a random 10 to 22 taps.
+//   pnpm demo:opponent play 8          one-off: Ben accepts Ava's challenge and plays 8 taps
 //   pnpm demo:opponent challenge 50    Ben challenges Ava for 50 coins (accept it in the app)
 //   pnpm demo:opponent status          balances, house fee total and ledger_invariant()
 import type { MatchActionResponse } from '../../supabase/functions/api/contract.ts';
-import { adminClient, appFor, CAST, post, readStack, signIn } from './lib.ts';
+import { adminClient, appFor, CAST, type DemoUser, post, readStack, signIn } from './lib.ts';
 
 const stack = readStack();
 const app = appFor(stack);
 const admin = adminClient(stack);
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const [command = 'play', arg] = Deno.args;
-
-const ben = await signIn(stack, CAST[1].email, CAST[1].username);
-const ava = await signIn(stack, CAST[0].email, CAST[0].username);
+const [AVA, ...BOTS] = CAST;
 
 async function status() {
   const { data: accounts } = await admin
@@ -31,58 +30,58 @@ async function status() {
   console.log(`ledger_invariant() = ${invariant}`);
 }
 
-async function play(taps: number) {
-  // Accept the newest pending challenge to Ben, if there is one.
+/** Accepts every pending challenge to `bot`, then plays every round it has not finished. */
+async function play(bot: DemoUser, taps: () => number): Promise<boolean> {
   const pending = await admin
     .from('matches')
     .select('id, stake')
-    .eq('opponent_id', ben.id)
-    .eq('status', 'pending')
-    .order('created_at', { ascending: false })
-    .limit(1);
+    .eq('opponent_id', bot.id)
+    .eq('status', 'pending');
   for (const m of pending.data ?? []) {
-    await post(app, `/challenges/${m.id}/respond`, ben.token, { accept: true });
-    console.log(`Ben accepted the ${m.stake}-coin challenge and locked his stake.`);
+    await post(app, `/challenges/${m.id}/respond`, bot.token, { accept: true });
+    console.log(`${bot.username} accepted the ${m.stake}-coin challenge and locked the stake.`);
   }
 
-  // Play every active match where Ben has not finished yet.
   const waiting = await admin
     .from('match_players')
     .select('match_id, status, matches!inner(status)')
-    .eq('user_id', ben.id)
+    .eq('user_id', bot.id)
     .neq('status', 'finished')
     .eq('matches.status', 'active');
-  if (!waiting.data?.length) return console.log('Nothing for Ben to play.');
+  if (!waiting.data?.length) return false;
 
   for (const { match_id: id } of waiting.data) {
-    await post(app, `/matches/${id}/start`, ben.token, {});
+    const count = taps();
+    await post(app, `/matches/${id}/start`, bot.token, {});
     const startedAt = Date.now();
     let last: MatchActionResponse | null = null;
-    for (let i = 0; i < taps && Date.now() - startedAt < 4_500; i++) {
-      last = await post<MatchActionResponse>(app, `/matches/${id}/action`, ben.token, {
+    for (let i = 0; i < count && Date.now() - startedAt < 4_500; i++) {
+      last = await post<MatchActionResponse>(app, `/matches/${id}/action`, bot.token, {
         action: { type: 'tap' },
       });
       await sleep(45);
     }
-    console.log(`Ben tapped; the server counted ${last?.score ?? 0}. Waiting for the 5 s window…`);
-    // After the window an action no longer counts: it closes Ben's round.
+    // After the window an action no longer counts: it closes the round.
     await sleep(Math.max(0, 5_300 - (Date.now() - startedAt)));
     while (!last?.finished) {
-      last = await post<MatchActionResponse>(app, `/matches/${id}/action`, ben.token, {
+      last = await post<MatchActionResponse>(app, `/matches/${id}/action`, bot.token, {
         action: { type: 'tap' },
       });
       if (!last.finished) await sleep(250);
     }
     console.log(
-      `Ben finished with ${last.score}. ` +
-        (last.settled ? 'Match settled.' : 'Waiting for Ava to play.'),
+      `${bot.username} finished with ${last.score} taps. ` +
+        (last.settled ? 'Match settled.' : 'Waiting for the other player.'),
     );
   }
+  return true;
 }
 
 if (command === 'status') {
   await status();
 } else if (command === 'challenge') {
+  const ben = await signIn(stack, BOTS[0].email, BOTS[0].username);
+  const ava = await signIn(stack, AVA.email, AVA.username);
   const stake = Number(arg ?? 50);
   const { matchId } = await post<{ matchId: string }>(app, '/challenges', ben.token, {
     opponentId: ava.id,
@@ -90,10 +89,26 @@ if (command === 'status') {
   });
   console.log(`Ben challenged Ava for ${stake} coins (${matchId}). Accept it on Home.`);
 } else if (command === 'play') {
-  await play(Number(arg ?? 12));
+  const ben = await signIn(stack, BOTS[0].email, BOTS[0].username);
+  if (!(await play(ben, () => Number(arg ?? 12)))) console.log('Nothing for Ben to play.');
   await status();
+} else if (command === 'bot') {
+  console.log('Bot mode: Ben and Cam accept and play every challenge. Ctrl+C to stop.');
+  const randomTaps = () => 10 + Math.floor(Math.random() * 13);
+  for (;;) {
+    for (const person of BOTS) {
+      try {
+        // Sign in each round, so a long-running bot never holds an expired token.
+        const bot = await signIn(stack, person.email, person.username);
+        if (await play(bot, randomTaps)) await status();
+      } catch (e) {
+        console.error(`${person.username}: ${e instanceof Error ? e.message : e}`);
+      }
+    }
+    await sleep(1_000);
+  }
 } else {
-  console.error('usage: pnpm demo:opponent [play <taps> | challenge <stake> | status]');
+  console.error('usage: pnpm demo:opponent [bot | play <taps> | challenge <stake> | status]');
   Deno.exit(1);
 }
 Deno.exit(0);

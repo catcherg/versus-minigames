@@ -7,6 +7,7 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { respondChallenge } from '@/api/matches';
 import { RowButton, RowStatus } from '@/components/friend-row';
+import { useFriends } from '@/hooks/use-friends';
 import { BALANCE_KEY, MATCHES_KEY, useBalance, useMatches, useMyId } from '@/hooks/use-matches';
 import { useMyProfile } from '@/hooks/use-my-profile';
 import { outcomeFor, signed } from '@/lib/match-view';
@@ -17,6 +18,7 @@ export default function Home() {
   const balance = useBalance();
   const matches = useMatches();
   const queryClient = useQueryClient();
+  const friends = useFriends().data?.friends ?? [];
   const [busyId, setBusyId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -61,6 +63,29 @@ export default function Home() {
       </View>
 
       {error ? <Text style={styles.error}>{error}</Text> : null}
+
+      <Section title="Play a friend">
+        {friends.length === 0 ? (
+          <Text style={styles.empty}>Add a friend on the Friends tab to start a match.</Text>
+        ) : (
+          friends.map((person) => (
+            <Row key={person.id} title={person.displayName} detail="Tap Race · 5 seconds">
+              <RowButton
+                label="Challenge"
+                kind="primary"
+                onPress={() =>
+                  router.push({
+                    pathname: '/challenge/[friendId]',
+                    params: { friendId: person.id, name: person.displayName },
+                  })
+                }
+                accessibilityLabel={`Challenge ${person.displayName}`}
+                testID={`home-challenge-${person.username}`}
+              />
+            </Row>
+          ))
+        )}
+      </Section>
 
       {incoming.length > 0 ? (
         <Section title="Challenges for you">
@@ -133,10 +158,6 @@ export default function Home() {
             );
           })}
         </Section>
-      ) : null}
-
-      {all.length === 0 && !matches.isPending ? (
-        <Text style={styles.empty}>No matches yet. Open Friends and challenge someone.</Text>
       ) : null}
 
       {__DEV__ ? (
