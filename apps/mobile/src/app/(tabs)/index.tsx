@@ -1,6 +1,7 @@
 import { Link } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
 
+import { BalanceHeader } from '@/components/balance-header';
 import { useMyProfile } from '@/hooks/use-my-profile';
 
 // Placeholder Home. Phase 3 (task 3.7) fills it with challenges, your turn and recent results.
@@ -11,7 +12,8 @@ export default function Home() {
       <Text style={styles.title} testID="home-greeting">
         Hi, {profile.data?.displayName ?? 'there'}
       </Text>
-      <Text style={styles.subtitle}>Friends and matches are coming next.</Text>
+      <BalanceHeader />
+      <Text style={styles.subtitle}>Matches are coming next.</Text>
       {__DEV__ ? (
         <Link href="/debug" style={styles.link}>
           Debug: game-core versions
