@@ -35,7 +35,11 @@ A friends-only mobile app where two players stake the same amount of **virtual c
   - 0.7: `eas login` + `eas init` (paste the projectId into `EAS_PROJECT_ID_COMMITTED` in `app.config.ts`), a Sentry project + DSN in `.env.local`, `eas env:set` for `SENTRY_AUTH_TOKEN`, an Android device build, an iOS simulator build, and the test error visible in Sentry. The Apple device build waits on the Apple account.
 - Teammate PRs #2 and #4 must merge `main` (with `ci.yml`) once #5 lands, so the required checks report on them.
 
-**Phase 1 (accounts & social graph):** the plan is `docs/plans/phase-1-accounts-social.md` (its own PR, stacked on #5): 8 PRs, migration 0001 + RLS + 114 pgTAP assertions, the team's open questions Q1–Q15, and human steps H0–H13. **No Phase 1 code until a teammate approves it (§0.2).**
+**Phase 1 (accounts & social graph):** the plan is `docs/plans/phase-1-accounts-social.md` (8 PRs, open questions Q1–Q15, human steps H0–H13). Started before a teammate approved the plan, at Catcher's request, using the plan's defaults for Q1–Q15.
+
+- **PR 1 = #11** (`feat/db-social-schema`): migration 0001 + RLS + six server-only SQL functions; pgTAP 114/114. Needs two reviewers.
+- **PR 2 = #13** (`feat/api-auth-profile`, stacked on #11): API foundation (token check in code with `getClaims`, error contract, new API keys with legacy fallback), `POST /api/profile/claim`, code-only OTP email templates, ADR 0003, integration tests in CI. Deno: 20 unit + 15 integration tests green.
+- **Next:** PR 3 (`feat/app-auth`, app sign-in), then PR 4 (onboarding) and PR 5 (friends API).
 
 **Open blockers / decisions**
 
@@ -142,6 +146,9 @@ pnpm exec supabase start                    # local stack (needs Docker / OrbSta
 pnpm exec supabase test db                  # pgTAP, whenever SQL changes
 cd supabase/functions/api && deno task lint && deno task check && deno task test   # api Edge Function
 pnpm dev:api                                # local API: lean Supabase (db + kong + edge runtime) + serve `api`; keep it running
+pnpm dev:api:auth                           # Phase 1+: same plus GoTrue, PostgREST, Mailpit (sign-in works); keep it running
+pnpm test:api:up                            # stack for API integration tests (no edge runtime); writes api/.env.test.local
+cd supabase/functions/api && deno task test:integration   # needs pnpm test:api:up first
 pnpm dev:api:stop                           # stop the local Supabase stack
 curl http://127.0.0.1:54321/functions/v1/api/health   # expect {"status":"ok",…,"gameCore":"0.1.0"}
 pnpm --filter @versus/mobile ios            # build + run dev build on the iOS simulator
@@ -157,6 +164,9 @@ pnpm dlx eas-cli@27.4.1 <cmd>               # (in apps/mobile) EAS CLI. Not a de
 - pnpm 12 blocks dependency install scripts. Allow or deny each one in `pnpm-workspace.yaml` `allowBuilds` with a comment (`@sentry/cli` is denied: its optional platform package already ships the binary).
 - After bumping native (Expo) packages, regenerate the git-ignored native folders: `CI=1 pnpm exec expo prebuild --clean --platform ios` (in `apps/mobile`). A stale `Podfile.lock` makes `pod install` fail.
 - Server code imports `game-core` ONLY through `supabase/functions/_shared/game-core.ts` (ADR 0001). The CLI's import walker also scans comments, so never write an example `import`/`export … from` line in a comment there.
+- API integration tests leave users and profiles in the local database, and pgTAP file 011 expects an empty `profiles` table. Run `pnpm exec supabase db reset` before `pnpm exec supabase test db` if you ran them first.
+- Sign-in codes sent by the local stack land in Mailpit: `http://127.0.0.1:54324`.
+- Every `api` route except `GET /health` attaches `requireUser(deps)` (ADR 0003). The route-table test in `app.test.ts` fails for one that forgets.
 - The app's debug screen says "server unreachable" when the local API isn't running. Start it with `pnpm dev:api` (Docker on), then tap Check again.
 - Docker comes from OrbStack (`~/.orbstack/bin/docker`). If `docker info` fails, run `orb start`. For pgTAP only, `pnpm exec supabase db start` is lighter than a full `supabase start`.
 

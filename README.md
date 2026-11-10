@@ -63,7 +63,7 @@ pnpm exec supabase stop                     # when you're done
 
 **Run the app**
 
-1. Start the local API (Docker/OrbStack running): `pnpm dev:api`. This starts a lean Supabase stack (Postgres, Kong, Edge Runtime) and serves the `api` function. Leave it running, and stop it later with `pnpm dev:api:stop`. Check it with `curl http://127.0.0.1:54321/functions/v1/api/health`.
+1. Start the local API (Docker/OrbStack running): `pnpm dev:api`. This starts a lean Supabase stack (Postgres, Kong, Edge Runtime) and serves the `api` function. Leave it running, and stop it later with `pnpm dev:api:stop`. Check it with `curl http://127.0.0.1:54321/functions/v1/api/health`. From Phase 1 on, use `pnpm dev:api:auth` instead: it adds sign-in (GoTrue), PostgREST and Mailpit (emailed codes at `http://127.0.0.1:54324`).
 2. Create the app's env file: `cp apps/mobile/.env.example apps/mobile/.env.local`. It is git-ignored. Fill it in for the target you're running:
 
    | Variable | iOS simulator | Android emulator |
