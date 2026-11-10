@@ -1,4 +1,5 @@
 import { assertEquals } from '@std/assert';
+import { recordingPush } from '../testing/fakes.ts';
 import {
   appFor,
   call,
@@ -257,3 +258,56 @@ Deno.test(
     assertEquals(await visibleTo(alice), []);
   },
 );
+
+Deno.test('friends: a new request sends one push to the other person', LOOSE, async () => {
+  const push = recordingPush();
+  const pushing = appFor(stack, { push });
+  const alice = await newUser();
+  const bob = await newUser();
+
+  await (await call(pushing, REQUEST, alice.token, { username: bob.username })).body?.cancel();
+  assertEquals(push.calls, [
+    {
+      userIds: [bob.id],
+      notification: {
+        title: 'Friend request',
+        body: `@${alice.username} wants to be friends`,
+        data: { url: '/friends' },
+      },
+    },
+  ]);
+
+  // A duplicate request is not news.
+  await (await call(pushing, REQUEST, alice.token, { username: bob.username })).body?.cancel();
+  assertEquals(push.calls.length, 1);
+});
+
+Deno.test(
+  'friends: asking back (auto-accept) and failed requests send no push',
+  LOOSE,
+  async () => {
+    const push = recordingPush();
+    const pushing = appFor(stack, { push });
+    const alice = await newUser();
+    const bob = await newUser();
+    await (await call(app, REQUEST, alice.token, { username: bob.username })).body?.cancel();
+
+    await (await call(pushing, REQUEST, bob.token, { username: alice.username })).body?.cancel();
+    await (await call(pushing, REQUEST, bob.token, { username: bob.username })).body?.cancel();
+    await (
+      await call(pushing, REQUEST, bob.token, { username: 'nobody_has_this_1' })
+    ).body?.cancel();
+    assertEquals(push.calls, []);
+  },
+);
+
+Deno.test('friends: a push that fails does not fail the request', LOOSE, async () => {
+  const failing = appFor(stack, {
+    push: { notifyUsers: () => Promise.reject(new Error('push exploded')) },
+  });
+  const alice = await newUser();
+  const bob = await newUser();
+  const res = await call(failing, REQUEST, alice.token, { username: bob.username });
+  assertEquals(res.status, 200);
+  assertEquals(await res.json(), { friendId: bob.id, status: 'pending' });
+});

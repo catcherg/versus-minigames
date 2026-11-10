@@ -59,6 +59,15 @@ Deno.test('readServerEnv errors name variables and never values', () => {
   assert(!error.message.includes('kong'));
 });
 
+Deno.test('readServerEnv reads the optional Expo access token', () => {
+  const keys = { ...URL, SUPABASE_SECRET_KEY: 's', SUPABASE_PUBLISHABLE_KEY: 'p' };
+  assertEquals(readServerEnv(getter(keys)).expoAccessToken, null);
+  assertEquals(
+    readServerEnv(getter({ ...keys, EXPO_ACCESS_TOKEN: 'expo' })).expoAccessToken,
+    'expo',
+  );
+});
+
 Deno.test('readServerEnv reads the optional invite base URL', () => {
   const keys = { ...URL, SUPABASE_SECRET_KEY: 's', SUPABASE_PUBLISHABLE_KEY: 'p' };
   assertEquals(readServerEnv(getter(keys)).inviteBaseUrl, null);
