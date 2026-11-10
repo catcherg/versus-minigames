@@ -18,7 +18,7 @@
 |---|---|---|---|---|
 | 0 | Foundations | W1 | ◐ In progress | |
 | 1 | Accounts & social graph | W1–W2 | ☐ Not started | |
-| 2 | Coin wallet & ledger | W2 | ☐ Not started | |
+| 2 | Coin wallet & ledger | W2 | ◐ In progress | |
 | 3 | Match engine (with `dev_tap`) | W2–W3 | ☐ Not started | |
 | 4 | Darts + Darts Bot (AI opponent) | W3 | ☐ Not started | |
 | 5 | Trivia + AI content pipeline + Live mode | W4 | ☐ Not started | |
@@ -925,10 +925,10 @@ Everyone does Phase 0 together. After task 3.1 lands the `GameModule` contract, 
 
 ### Phase 2 · Coin wallet & ledger (W2)
 
-- [ ] **2.1 Ledger schema + `post_txn`.** Migration 0002 with the append-only triggers, deferred sum-to-zero constraint trigger, a `mint` and a `house` account seeded, and `post_txn()`. Tests first (pgTAP): sum-to-zero enforced, negative user balance rejected, repeated idempotency key returns the same txn, UPDATE/DELETE on ledger tables fail.
+- [x] **2.1 Ledger schema + `post_txn`.** Migration 0002 with the append-only triggers, deferred sum-to-zero constraint trigger, a `mint` and a `house` account seeded, and `post_txn()`. Tests first (pgTAP): sum-to-zero enforced, negative user balance rejected, repeated idempotency key returns the same txn, UPDATE/DELETE on ledger tables fail.
 - [ ] **2.2 Grants.** `open_user_account()` called from `/profile/claim` (1,000 coins); `claim_refill()` + `POST /wallet/refill`.
   *Accept:* pgTAP for the refill threshold and the 24 h cooldown.
-- [ ] **2.3 RLS.** Users read only their own account and entries.
+- [x] **2.3 RLS.** Users read only their own account and entries.
   *Accept:* pgTAP: user A cannot read user B's account or entries.
 - [ ] **2.4 Randomized invariant test.** A Deno test that runs 1,000 random grant/refill/lock/settle/refund sequences against local Supabase and asserts `ledger_invariant() = 0` and no negative user/escrow balance after each step. (Uses the Phase 3 functions; write the harness now and extend it in 3.4.)
 - [ ] **2.5 Wallet UI.** Balance header (updates via Realtime on own account row), history list (grant, refill, stake, win, refund) linking to matches, refill button with cooldown state.

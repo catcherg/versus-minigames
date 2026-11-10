@@ -41,7 +41,7 @@ select is_empty(
   'clients cannot execute any function in public');
 
 -- 22–27: the api (service_role) can execute each write function.
-select function_privs_are('public', 'claim_profile', array['uuid', 'text', 'text'], 'service_role', array['EXECUTE'], 'service_role executes claim_profile');
+select function_privs_are('public', 'claim_profile', array['uuid', 'text', 'text', 'integer'], 'service_role', array['EXECUTE'], 'service_role executes claim_profile');
 select function_privs_are('public', 'request_friend', array['uuid', 'text'], 'service_role', array['EXECUTE'], 'service_role executes request_friend');
 select function_privs_are('public', 'respond_friend', array['uuid', 'uuid', 'boolean'], 'service_role', array['EXECUTE'], 'service_role executes respond_friend');
 select function_privs_are('public', 'remove_friend', array['uuid', 'uuid'], 'service_role', array['EXECUTE'], 'service_role executes remove_friend');

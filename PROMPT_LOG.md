@@ -336,3 +336,16 @@ One entry per AI-assisted PR, using the template in `ROADMAP.md` Appendix B. Eac
   - The plan-approval rule (§0.2) was not changed.
 - **Tests added:** none (docs and a repo setting).
 - **Share:** mostly AI
+
+## 2026-11-10 · Phase 2 PR 1: migration 0002, wallet ledger + RLS + pgTAP
+- **Author:** Catcher
+- **Tool / model:** Claude Code (Claude Fable 5.2), main session.
+- **Prompt:** "lets develope the phase 2 plan now" (`feat/db-wallet-ledger` from `docs/plans/phase-2-coin-wallet-ledger.md`). Started before a teammate approved the plan, at Catcher's request.
+- **What the AI produced:** `supabase/migrations/0002_wallet_ledger.sql` (accounts, ledger tables, append-only and sum-to-zero triggers, RLS, read-only grants, `post_txn`, `open_user_account`, `claim_refill`, `ledger_invariant`, a `claim_profile` that opens the wallet in the same transaction) and pgTAP files 020–023.
+- **What we changed and why:**
+  - Tests first: the four pgTAP files were committed and seen failing (no `accounts` table) before the migration was added. They then passed unchanged.
+  - One Phase 1 test (010) named the old three-argument `claim_profile`; its signature was updated to the four-argument one.
+  - Two refills at once for one user, run by hand in two database sessions: the second waited, then was refused with `refill_not_needed` (not `refill_cooldown` as the plan predicted, because the balance check runs first). One refill posted, balance 540, invariant 0. The plan text was corrected.
+  - Not verified: Realtime delivery of `accounts` changes (only the publication membership is tested); that is checked in PR 3.
+- **Tests added:** `020_wallet_schema` (7), `021_post_txn` (20), `022_grant_refill` (16), `023_wallet_rls` (20). Full pgTAP run: 177 assertions, all pass.
+- **Share:** mostly AI
