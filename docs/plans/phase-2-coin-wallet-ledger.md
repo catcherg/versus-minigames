@@ -16,7 +16,7 @@
 - **Money writes are server-only** (§3.6). `authenticated` gets `SELECT` only on `accounts`, `ledger_txns`, `ledger_entries`. `anon` gets nothing. RLS is on for all three.
 - **Ledger integrity** (§3.7). Append-only, double-entry; each transaction's entries sum to 0; user and escrow balances are never negative; `ledger_invariant()` = 0.
 - **Tests first** (§0.3) for every SQL function that moves coins: the pgTAP file is written and seen to fail before the SQL it tests.
-- **Two human reviewers** (§0.11) for every PR that touches the ledger or RLS: PR 1 and PR 2 here.
+- **Review** (§0.11, changed 2026-11-10): `main` needs a PR and green CI; a teammate's approval no longer blocks a merge. PR 1 and PR 2 touch the ledger and RLS, so ask a teammate to look at them. Where this plan says "needs 2 reviewers" or names a reviewer count, read it as that request.
 - **Economy values** (§8, Appendix A): starter grant 1,000; refill +500 when balance < 50, at most once per 24 h.
 - **Rules version** (§3.15): the rules page shows the current version, and onboarding records it in `profiles.rules_accepted_version`.
 - **TypeScript `strict: true`**, no `any` in `game-core` (§3.14). `game-core` stays pure (§3.8).
@@ -27,7 +27,7 @@
 
 ### Repo facts that matter here
 
-- **Phase 1 PRs 5–8 are not on `main` yet.** #15, #17, #18 and #19 were merged into their stacked base branches. `main` holds #11, #13, #14 and #16 only; `feat/push` holds everything. Phase 2 branches start from `main` **after** `feat/push` lands there (🧑 H1). Until then, branch from `origin/feat/push` and retarget later.
+- **All of Phase 1 is on `main`** (PRs 5–8 landed through #21 on 2026-11-10). Phase 2 branches start from `main`.
 - **The `demo/mvp` branch is reference only.** It has its own `0002_wallet_ledger.sql` and `0003_matches.sql`, written on 2026-11-10 for the presentation with no plan and no review. Never merge it. Its ledger SQL is a useful starting point and this plan reuses the parts that held up (lock order, idempotency race handling, truncate guard). What it lacks: one-transaction claim, refill, wallet history, the randomized invariant test, RLS tests.
 - `pgTAP` file 011 expects an empty `profiles` table: run `pnpm exec supabase db reset` before `pnpm exec supabase test db` if integration tests ran first.
 - Hosted `dev` does not exist yet, so migration `0001` has not been pushed anywhere. This plan still treats `0001` as frozen and changes `claim_profile` from `0002`.
@@ -173,7 +173,7 @@ export function useRefill(): UseMutationResult<WalletRefillResponse, ApiError, v
 
 ### Steps
 
-- [ ] **Step 1: Branch.** `git fetch origin && git checkout -b feat/db-wallet-ledger origin/main` (after 🧑 H1; otherwise from `origin/feat/push`). Start Postgres: `pnpm exec supabase db start`.
+- [ ] **Step 1: Branch.** `git fetch origin && git checkout -b feat/db-wallet-ledger origin/main` . Start Postgres: `pnpm exec supabase db start`.
 
 - [ ] **Step 2: Write `020_wallet_schema.test.sql`.**
 
@@ -965,9 +965,9 @@ Put the subscription in one place (a `WalletSync` component mounted in `(tabs)/_
 | # | When | Who | What |
 |---|---|---|---|
 | H0 | Before anything | A teammate | Approve this plan (§0.2), including D1–D12 and the open questions |
-| H1 | Before PR 1 | Catcher + a reviewer | Get Phase 1 PRs 5–8 onto `main`: open and merge one PR from `feat/push` into `main` (its content was already reviewed as #15, #17, #18, #19) |
-| H2 | PR 1 and PR 2 | Two teammates each | Review the ledger SQL, RLS, grants and the money tests (§0.11) |
-| H3 | PR 3 and PR 4 | A reviewer | Review and merge |
+| H1 | Done 2026-11-10 | Catcher | Phase 1 PRs 5–8 are on `main` (#21) |
+| H2 | PR 1 and PR 2 | A teammate, if one is available | Look at the ledger SQL, RLS, grants and the money tests (requested, not required: §0.11) |
+| H3 | Every PR | Catcher | Merge once CI is green |
 | H4 | When the hosted `dev` project exists (Phase 0.4) | Catcher | `pnpm exec supabase db push` (applies 0001 and 0002), `pnpm exec supabase functions deploy api`, and check in the dashboard that Realtime is on for `accounts` |
 
 ## Risks and mitigations

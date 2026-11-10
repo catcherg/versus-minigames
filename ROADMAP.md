@@ -43,7 +43,7 @@ Status values: ☐ Not started · ◐ In progress · ☑ Done · ✂ Cut.
 8. **Check the docs, not memory, for library APIs.** Expo, Supabase, Skia and Reanimated change often. Pin versions in Phase 0 (ADR 0002) and consult the official docs for those versions.
 9. **Small files with clear homes.** Game-specific code lives in that game's folder on both client and server; shared rules live in `game-core`.
 10. **No secrets in git.** Use `.env.local` for the app and `supabase secrets` for functions. The service-role key never ships in the app.
-11. **Human review on every PR.** Any PR that touches the ledger, settlement or RLS needs two human reviewers.
+11. **Review is optional.** `main` requires a PR and green CI (`js`, `functions`, `db`). A teammate's approval is not required to merge (changed by Catcher on 2026-11-10; before that it was one review, and two for the ledger, settlement or RLS). For a PR that touches the ledger, settlement or RLS, ask a teammate to look at it; the request does not block the merge.
 12. **Write up each course-concept feature.** When a §10.4 feature lands, add a short `docs/ai/<topic>.md`: the concept and lecture, how we applied it, and measured results. The class presentation is built from these.
 
 **Naming conventions:** game ids are snake_case (`word_race`); folders are kebab-case (`word-race/`); SQL is snake_case; TypeScript is camelCase; React components are PascalCase.
@@ -906,7 +906,7 @@ Everyone does Phase 0 together. After task 3.1 lands the `GameModule` contract, 
   *Accept:* local `curl …/functions/v1/api/health` and the app show the same `game-core` version.
 - [ ] **0.4 Dev environment.** `.devcontainer/` for Codespaces (Node LTS, pnpm, Deno, Supabase CLI, Docker-in-Docker). README quickstart. Create the hosted `dev` Supabase project; document how phones connect to it.
   *Accept:* a teammate who has never touched the repo runs `supabase start` and the tests in a Codespace in under 15 minutes.
-- [x] **0.5 CI.** GitHub Actions on every PR: install, lint, typecheck, Vitest, `supabase start` + `supabase test db`, `deno test` for functions. Branch protection on `main`: PR + 1 review + green CI.
+- [x] **0.5 CI.** GitHub Actions on every PR: install, lint, typecheck, Vitest, `supabase start` + `supabase test db`, `deno test` for functions. Branch protection on `main`: PR + 1 review + green CI. (The required review was removed on 2026-11-10: now PR + green CI, see §0.11.)
 - [ ] **0.6 Process files.** `PROMPT_LOG.md` (Appendix B), `.github/pull_request_template.md` (Appendix C), `docs/decisions/` ADR template, `CLAUDE.md` (Appendix E), deck saved to `docs/spec/`.
 - [ ] **0.7 Builds and monitoring.** EAS project with `development` and `preview` profiles; Sentry wired (a test error shows up). Confirm who owns the paid Apple Developer account (needed for iOS device builds and TestFlight).
   *Accept:* a development build installed on at least one iPhone and one Android phone; the test error is visible in Sentry.
@@ -1174,7 +1174,7 @@ export function breakEvenWinProbability(stake: number) {
 
 ## Checklist
 - [ ] AI tools used? If yes, PROMPT_LOG.md entry added
-- [ ] Touches ledger, settlement or RLS → second reviewer requested, pgTAP updated
+- [ ] Touches ledger, settlement or RLS → pgTAP updated, teammate asked to look (optional since 2026-11-10)
 - [ ] No score or outcome accepted from the client
 - [ ] New table → RLS enabled and policies tested
 - [ ] No real-money, Stripe, purchase or cash-out code
