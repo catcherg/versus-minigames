@@ -109,3 +109,19 @@ Notes on that run:
   integration test (`winner +40, loser −50, house +10`) and uses the same screen as the loss.
 - Automated checks at the time: pgTAP 9 files pass (including 24 wallet and 46 match assertions),
   Vitest 16 (game-core) + 53 (app), Deno 35 unit + 60 integration.
+
+## 6. Recording the demo yourself
+
+1. Start everything from section 1, including `pnpm demo:bot`. The bot accepts friend requests and
+   challenges and plays its round, so nothing needs a terminal while you record.
+2. In the Simulator app press **⌘R** (File → Record Screen) to start, and click the stop button in
+   the Simulator toolbar to finish. A thumbnail appears: right-click it → **Save as…**. That gives
+   a `.mov`; to get an `.mp4`, record from a terminal instead:
+
+   ```bash
+   xcrun simctl io booted recordVideo --codec h264 ~/Desktop/versus-demo.mp4   # Ctrl+C to stop
+   ```
+
+3. To show sign-up and adding a friend, sign in with an email nobody has used (for example
+   `you@example.com`; the code is in Mailpit), then search `ben` on the Friends tab and tap **Add**.
+   The bot accepts within a second or two: switch to Home and back to Friends to see it.

@@ -1,8 +1,9 @@
 // Demo opponents (demo/mvp branch only): Ben and Cam, played from the terminal.
 // They use the same API routes as the app and send taps only; the server counts them.
 //
-//   pnpm demo:bot                      BOT MODE: keep running. Ben and Cam accept every challenge
-//                                      and play it straight away with a random 10 to 22 taps.
+//   pnpm demo:bot                      BOT MODE: keep running. Ben and Cam accept every friend
+//                                      request and every challenge, and play each match straight
+//                                      away with a random 10 to 22 taps.
 //   pnpm demo:opponent play 8          one-off: Ben accepts Ava's challenge and plays 8 taps
 //   pnpm demo:opponent challenge 50    Ben challenges Ava for 50 coins (accept it in the app)
 //   pnpm demo:opponent status          balances, house fee total and ledger_invariant()
@@ -77,6 +78,22 @@ async function play(bot: DemoUser, taps: () => number): Promise<boolean> {
   return true;
 }
 
+/** Accepts every friend request sent to `bot` (asking someone back accepts their request). */
+async function acceptFriends(bot: DemoUser) {
+  const { data } = await admin
+    .from('friendships')
+    .select('requested_by')
+    .eq('status', 'pending')
+    .neq('requested_by', bot.id)
+    .or(`user_a.eq.${bot.id},user_b.eq.${bot.id}`);
+  for (const row of data ?? []) {
+    const who = await admin.from('profiles').select('username').eq('id', row.requested_by).single();
+    if (!who.data) continue;
+    await post(app, '/friends/request', bot.token, { username: who.data.username });
+    console.log(`${bot.username} accepted a friend request from ${who.data.username}.`);
+  }
+}
+
 if (command === 'status') {
   await status();
 } else if (command === 'challenge') {
@@ -100,6 +117,7 @@ if (command === 'status') {
       try {
         // Sign in each round, so a long-running bot never holds an expired token.
         const bot = await signIn(stack, person.email, person.username);
+        await acceptFriends(bot);
         if (await play(bot, randomTaps)) await status();
       } catch (e) {
         console.error(`${person.username}: ${e instanceof Error ? e.message : e}`);
