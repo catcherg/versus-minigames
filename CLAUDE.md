@@ -39,7 +39,9 @@ A friends-only mobile app where two players stake the same amount of **virtual c
 
 - **PR 1 = #11** (`feat/db-social-schema`): migration 0001 + RLS + six server-only SQL functions; pgTAP 114/114. Needs two reviewers.
 - **PR 2 = #13** (`feat/api-auth-profile`, stacked on #11): API foundation (token check in code with `getClaims`, error contract, new API keys with legacy fallback), `POST /api/profile/claim`, code-only OTP email templates, ADR 0003, integration tests in CI. Deno: 20 unit + 15 integration tests green.
-- **Next:** PR 3 (`feat/app-auth`, app sign-in), then PR 4 (onboarding) and PR 5 (friends API).
+- **PR 3 = #14** (`feat/app-auth`, based on `main`): app email-code sign-in, verified on the iOS simulator.
+- **PR 5 = #15** (`feat/api-friends`, stacked on #13): `POST /api/friends/request`, `/respond`, `/remove`. Deno: 20 unit + 32 integration tests green.
+- **Next:** PR 4 (onboarding, needs #13 and #14 merged), then PR 6 (Friends tab).
 
 **Open blockers / decisions**
 
