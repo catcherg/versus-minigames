@@ -62,7 +62,7 @@ A friends-only mobile app where two players stake the same amount of **virtual c
 - **Decide before PR 1 (plan Q1):** ROADMAP §10.2-A says `dev_tap` is unrated, but the Phase 3 accept line says ratings update after a `dev_tap` match. The plan's default is rated.
 - The plan adds to §8 (a 3 s countdown before every round; a forfeit ends the match at once) and renumbers the later migrations. ADR 0004 (in PR 1) records this; tell the team.
 
-- **PR 2** (`feat/db-matches`, task 3.3): migration 0003 (`matches`, `match_secrets`, `match_players`, `match_actions`, `ratings`, `integrity_flags`, RLS, the five `games` rows, `match_view_for`, `get_match_view`, `get_my_match_views`). pgTAP 240/240. Branched from `main` in parallel with PR 1, so its status lines here will need a merge once both land.
+- **PR 2** (`feat/db-matches`, task 3.3): migration 0003 (`matches`, `match_secrets`, `match_players`, `match_actions`, `ratings`, `integrity_flags`, RLS, the five `games` rows, `match_view_for`, `get_match_view`, `get_my_match_views`). pgTAP 240/240. Open as #29. Branched from `main` in parallel with PR 1, so its status lines here will need a merge once both land.
 
 - **`demo/mvp` is reference only** (the 2026-11-11 presentation slice: wallet, `dev_tap` match, demo bot). Never merge it; Phases 2 and 3 redo that work with tests first and review.
 
