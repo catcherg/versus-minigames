@@ -88,6 +88,14 @@ function RootNavigator() {
       </Stack.Protected>
       <Stack.Protected guard={hasProfile} redirectTo={home}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen
+          name="challenge/new"
+          options={{ headerTitle: 'New challenge', headerBackTitle: 'Back' }}
+        />
+        <Stack.Screen
+          name="challenge/[id]"
+          options={{ headerTitle: 'Challenge', headerBackTitle: 'Back' }}
+        />
       </Stack.Protected>
       {/* Outside every guard: an invite link must open in any sign-in state. */}
       <Stack.Screen name="i/[code]" options={{ headerTitle: 'Invite', headerBackTitle: 'Back' }} />

@@ -24,6 +24,11 @@ export function notificationRoute(data: unknown): NotificationRoute | null {
   return ROUTE_PATTERNS.some((pattern) => pattern.test(url)) ? (url as NotificationRoute) : null;
 }
 
+/** The match id in a challenge or match route, or null for a route without one. */
+export function matchIdOf(route: NotificationRoute): string | null {
+  return new RegExp(`^/(?:challenge|match)/(${ID})(?:/results)?$`, 'i').exec(route)?.[1] ?? null;
+}
+
 /**
  * The EAS project id that Expo push tokens are tied to: `extra.eas.projectId` from the app
  * config, then the EAS config. Null until `eas init` has been run (ROADMAP task 0.7).

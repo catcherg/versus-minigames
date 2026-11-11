@@ -20,9 +20,9 @@ A friends-only mobile app where two players stake the same amount of **virtual c
 | | |
 |---|---|
 | **Week** | W1 (Nov 4 to Nov 10): Phase 0, then start Phase 1 |
-| **Current phase** | Phase 3 in progress: PRs 1–5 (tasks 3.1–3.6 and 3.8: `game-core` foundations, migrations 0003–0005, the challenge and match API, the sweep) are on `main` (#28–#32). Task 3.7 (the app screens, PRs 6 and 7) is next. Phase 2 is complete on `main` (#23–#26). Phase 1 code is on `main`; its two-phone tests for 1.4 and 1.5 are still open |
+| **Current phase** | Phase 3 in progress: PRs 1–5 (tasks 3.1–3.6 and 3.8: `game-core` foundations, migrations 0003–0005, the challenge and match API, the sweep) are on `main` (#28–#32). Task 3.7 (the app screens): PR 6 (`feat/app-challenges`: Home, New Challenge, Challenge detail) is open as #33; PR 7 (match screen, `dev_tap`, Results) is next. Phase 2 is complete on `main` (#23–#26). Phase 1 code is on `main`; its two-phone tests for 1.4 and 1.5 are still open |
 | **Repo contents** | pnpm monorepo: `apps/mobile` (Expo SDK 58, routes in `src/app/`, dev-only debug screen, Sentry), `packages/game-core` (Vitest; from Phase 3 PR 1: the `GameModule` contract, rng, economy, elo, guardrail, settlement, `dev_tap`, registry), `supabase/` (config, pgTAP smoke test, `api` Edge Function with `/health`), CI, devcontainer, EAS profiles. ADRs 0001 (shared code), 0002 (versions), 0003 (API auth), 0004 (match engine rules). |
-| **Next step** | Phase 3 PR 6 (`feat/app-challenges`: Home, New Challenge, Challenge detail); the human steps below for Phase 0 and the 1.4 / 1.5 phone tests. |
+| **Next step** | Merge #33 once CI is green (Catcher), then Phase 3 PR 7 (`feat/app-match`: match screen, `dev_tap` renderer, Results); the human steps below for Phase 0 and the 1.4 / 1.5 phone tests. |
 | **Workstream owners** | Not yet assigned (§11.2: A Backend & economy · B App shell & social · C Games · D AI & content) |
 
 **Phase 0 progress** (everything is merged into `chore/scaffold`, which is PR #5 into `main`)
@@ -70,6 +70,8 @@ A friends-only mobile app where two players stake the same amount of **virtual c
 - **Human step for hosted projects (H3):** the sweep is off until `SWEEP_SECRET` (function secret) and the Vault secrets `sweep_secret` and `api_url` are set. See README, "Scheduled sweep".
 - Through the API a forfeit settles the match at once, so "both forfeited → void" only happens in the sweep (neither played in time).
 - A tapped challenge or match push opens Home until the match screens exist (PRs 6 and 7): see `use-push-registration.ts`.
+- **PR 6** (`feat/app-challenges`, first half of task 3.7): Home with the four match lists, New Challenge (friend → game → stake with pot / fee / payout and the guardrail cap), Challenge detail (accept, decline, cancel), a Challenge button on each friend, live updates over Realtime. App tests 94. Verified on the iOS simulator against a second user driven through the API (`docs/evidence/phase-3/3.7-ios-01..06`). Open as #33. 3.7 stays unticked until PR 7.
+- Until PR 7, every Home row and every match push opens `/challenge/<id>`, and an active match only shows "Playing the round comes with the match screen". PR 7 must send active and closed matches to `/match/<id>` and `/match/<id>/results` (Home rows, `challenge/[id].tsx`, `use-push-registration.ts`).
 
 - **`demo/mvp` is reference only** (the 2026-11-11 presentation slice: wallet, `dev_tap` match, demo bot). Never merge it; Phases 2 and 3 redo that work with tests first and review.
 
@@ -208,6 +210,8 @@ pnpm dlx eas-cli@27.4.1 <cmd>               # (in apps/mobile) EAS CLI. Not a de
 - Expo Router guards: give `Stack.Protected` an explicit `redirectTo`. The default target is the anchor route (`index`), and when that is guarded too the app shows "Unmatched Route".
 - App unit tests (Vitest) cover only pure modules in `apps/mobile/src/**/*.test.ts`: a test must not import React Native or Expo code.
 - iOS screens inside a stack with a header: give a `ScrollView` `contentInsetAdjustmentBehavior="automatic"`, or its top content hides under the translucent header.
+- The Versus dev build is installed on the **iPhone 17** simulator (not the 17 Pro). A Metro from an earlier session may already hold port 8081 and serve this checkout; a second `start` then lands on 8082 and the app ignores it.
+- Simulator typing through the tool drops characters when sent as one string: send one character per call. Taps sent in parallel also collide: send them one at a time.
 - Tab icons are text glyphs until task 9.2. Pick glyphs with no emoji form (an emoji ignores the tint colour).
 - The app's API types come from `supabase/functions/api/contract.ts` through `apps/mobile/src/api/types.ts` (type-only re-export). Add a route's path to `ApiPath` in `src/api/client.ts`.
 - To check a two-person flow on one simulator, create the second user with `createTestUser` from `supabase/functions/api/integration/stack.ts` and drive it with `curl` against the served `api` function.

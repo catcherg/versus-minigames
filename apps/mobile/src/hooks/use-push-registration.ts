@@ -5,8 +5,9 @@ import { useEffect } from 'react';
 
 import { useSession } from '@/auth/session-provider';
 import { FRIENDS_KEY } from '@/hooks/use-friends';
+import { MATCHES_KEY } from '@/hooks/use-matches';
 import { registerPushToken, watchPushToken } from '@/lib/push';
-import { notificationRoute } from '@/lib/push-logic';
+import { matchIdOf, notificationRoute } from '@/lib/push-logic';
 
 /**
  * Everything push-related for a signed-in user with a profile. Call it from the tabs layout:
@@ -29,9 +30,9 @@ export function usePushRegistration(): void {
   // A push that arrives while the app is open: refresh what it is about.
   useEffect(() => {
     const subscription = Notifications.addNotificationReceivedListener((notification) => {
-      if (notificationRoute(notification.request.content.data) === '/friends') {
-        void queryClient.invalidateQueries({ queryKey: FRIENDS_KEY });
-      }
+      const route = notificationRoute(notification.request.content.data);
+      if (route === '/friends') void queryClient.invalidateQueries({ queryKey: FRIENDS_KEY });
+      else if (route) void queryClient.invalidateQueries({ queryKey: MATCHES_KEY });
     });
     return () => subscription.remove();
   }, [queryClient]);
@@ -48,8 +49,11 @@ export function usePushRegistration(): void {
       router.navigate(route);
       return;
     }
-    // Challenge and match pushes (Phase 3). Their screens arrive with tasks 3.7 (PRs 6 and 7);
-    // until then a tap opens Home instead of a route that does not exist yet.
-    router.navigate('/');
+    // A challenge or match push. The match and results screens arrive with the second half of
+    // task 3.7; until then every match push opens the challenge screen for that match.
+    void queryClient.invalidateQueries({ queryKey: MATCHES_KEY });
+    const matchId = matchIdOf(route);
+    if (matchId) router.navigate(`/challenge/${matchId}`);
+    else router.navigate('/');
   }, [lastResponse, queryClient, router]);
 }
