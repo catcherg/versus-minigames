@@ -425,3 +425,18 @@ One entry per AI-assisted PR, using the template in `ROADMAP.md` Appendix B. Eac
   - Not covered: Realtime delivery of `matches` changes to only the two players is asserted by the publication and the SELECT policy, not by a live subscription (that is PR 6).
 - **Tests added:** `030_match_schema.test.sql` (30), `031_match_rls.test.sql` (14), `032_match_view.test.sql` (19). pgTAP total 240.
 - **Share:** mostly AI
+
+## 2026-11-11 · Phase 3 PR 3: stake lock, settlement, refund and round functions
+- **Author:** Catcher
+- **Tool / model:** Claude Code (Claude Fable 5.2), a session started from the main session.
+- **Prompt:** "Start PR 3" (`feat/db-match-functions`, task 3.4, from `docs/plans/phase-3-match-engine.md`).
+- **What the AI produced:** `supabase/migrations/0004_match_functions.sql` (13 functions: lock, refund, settle, the challenge flow, the round functions, `settle_context`), pgTAP files `040_challenge_flow`, `041_settle_refund`, `042_round_functions`, and the extended `integration/ledger-invariant.test.ts`.
+- **What we changed and why:**
+  - Tests first: the three pgTAP files were run before the migration existed (all three stopped at the missing functions). The plan's SQL then passed all of them on the first run, and the plan's hand-added balances in 041 were right.
+  - **A gap the plan missed:** `settle_match` accepted a ratings list naming only one player, or one player twice, and would have changed one rating (or one rating twice). Two tests were added first (they failed, and the bad call really settled the match), then the check: the list must name both players once, or be null.
+  - The plan says accepting without a seed raises "a plain exception (not a `P0001` API code)". A plain plpgsql `raise exception` is also `P0001`; only the message differs. The test checks the message. Noted in `CLAUDE.md`, because the API must tell the two apart by message.
+  - Invariant test: `spend` and `replay` were removed as planned. The fee is computed in the test from `ECONOMY.FEE_BPS`, not with `settleAmounts`, because this branch does not contain PR 1. Beyond the plan, each settle with a winner first tries to pay the loser and expects a refusal.
+  - The old assertion "the run must hit the refill cooldown" was dropped: with real matches a refilled player rarely falls under 50 again inside one run (0 hits in four runs). pgTAP 022 covers the cooldown.
+  - Runs: `LEDGER_SEED=1` and three random seeds (2103431654, 786652559, 736387895), 1,000 steps each, 15 to 17 s.
+- **Tests added:** `040_challenge_flow.test.sql` (42), `041_settle_refund.test.sql` (48), `042_round_functions.test.sql` (48); pgTAP total 378. The invariant test gained eight operations.
+- **Share:** mostly AI
