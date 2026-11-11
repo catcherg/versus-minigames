@@ -1,17 +1,15 @@
 // The in-app rules (ROADMAP §8 and §10.2) as data, so the text can be tested. Numbers come from
-// game-core's ECONOMY, never typed by hand. Bump RULES_VERSION in game-core when a rule changes
+// game-core's ECONOMY and settleAmounts(), never typed by hand. Bump RULES_VERSION in game-core when a rule changes
 // meaning. Task 7.4 adds the break-even and expected-value explanation.
-import { ECONOMY } from '@versus/game-core';
+import { ECONOMY, settleAmounts } from '@versus/game-core';
 
 import { formatCoins } from './wallet';
 
 export type RulesSection = { title: string; body: readonly string[] };
 
-/** What a match at this stake pays. Task 3.1 moves this to game-core as settleAmounts(). */
+/** What a match at this stake pays: game-core's settleAmounts() plus the winner's net gain. */
 export function feeExample(stake: number) {
-  const pot = stake * 2;
-  const fee = Math.floor((pot * ECONOMY.FEE_BPS) / 10_000);
-  const winnerReceives = pot - fee;
+  const { pot, fee, winnerReceives } = settleAmounts(stake);
   return { pot, fee, winnerReceives, winnerNet: winnerReceives - stake };
 }
 

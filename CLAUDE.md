@@ -20,9 +20,9 @@ A friends-only mobile app where two players stake the same amount of **virtual c
 | | |
 |---|---|
 | **Week** | W1 (Nov 4 to Nov 10): Phase 0, then start Phase 1 |
-| **Current phase** | Phase 3 is planned, not started. Phase 2 is complete on `main` (#23–#26). Phase 1 code is on `main`; its two-phone tests for 1.4 and 1.5 are still open |
-| **Repo contents** | pnpm monorepo: `apps/mobile` (Expo SDK 58, routes in `src/app/`, dev-only debug screen, Sentry), `packages/game-core` (Vitest), `supabase/` (config, pgTAP smoke test, `api` Edge Function with `/health`), CI, devcontainer, EAS profiles. ADRs 0001 (shared code) and 0002 (versions). |
-| **Next step** | Approve `docs/plans/phase-3-match-engine.md` (or tell Claude to start), then Phase 3 PR 1 (`feat/game-core-foundations`) and PR 2 (`feat/db-matches`); the human steps below for Phase 0 and the 1.4 / 1.5 phone tests. |
+| **Current phase** | Phase 3 in progress: PR 1 (`feat/game-core-foundations`, tasks 3.1 and 3.2) is committed locally, not pushed. Phase 2 is complete on `main` (#23–#26). Phase 1 code is on `main`; its two-phone tests for 1.4 and 1.5 are still open |
+| **Repo contents** | pnpm monorepo: `apps/mobile` (Expo SDK 58, routes in `src/app/`, dev-only debug screen, Sentry), `packages/game-core` (Vitest; from Phase 3 PR 1: the `GameModule` contract, rng, economy, elo, guardrail, settlement, `dev_tap`, registry), `supabase/` (config, pgTAP smoke test, `api` Edge Function with `/health`), CI, devcontainer, EAS profiles. ADRs 0001 (shared code), 0002 (versions), 0003 (API auth), 0004 (match engine rules). |
+| **Next step** | Push `feat/game-core-foundations` and open its PR (waits on Catcher), then Phase 3 PR 2 (`feat/db-matches`, migration 0003); the human steps below for Phase 0 and the 1.4 / 1.5 phone tests. |
 | **Workstream owners** | Not yet assigned (§11.2: A Backend & economy · B App shell & social · C Games · D AI & content) |
 
 **Phase 0 progress** (everything is merged into `chore/scaffold`, which is PR #5 into `main`)
@@ -56,11 +56,12 @@ A friends-only mobile app where two players stake the same amount of **virtual c
 - **PR 4** (`feat/app-rules`): the full rules page from `src/lib/rules-content.ts` with "Rules version 1", and the acceptance line in onboarding. Verified on the iOS simulator. Task 2.6 is ticked on this branch, which completes Phase 2 (all of 2.1–2.6).
 - **Next:** the Phase 3 plan (`docs/plans/phase-3-match-engine.md`). The rules text describes matches, ratings and the guardrail before those features exist: re-read it when Phases 3 and 7 land, and bump `RULES_VERSION` if a rule changes meaning.
 
-**Phase 3 (match engine with `dev_tap`):** the plan is `docs/plans/phase-3-match-engine.md` (8 PRs, decisions D1–D18, open questions Q1–Q9, human steps H0–H5). Not approved and not started.
+**Phase 3 (match engine with `dev_tap`):** the plan is `docs/plans/phase-3-match-engine.md` (8 PRs, decisions D1–D18, open questions Q1–Q9, human steps H0–H5; merged as #27). No teammate has approved it; started at Catcher's request on 2026-11-11.
 
 - PR 1 `game-core` (contract, rng, economy, elo, guardrail, settlement, `dev_tap`, ADR 0004) · PR 2 migration 0003 (match tables, RLS, `get_match_view`) · PR 3 migration 0004 (stake lock, settle, refund, round functions; invariant test extended) · PR 4 challenge and match routes · PR 5 migration 0005 + the sweep · PR 6 Home, New Challenge, Challenge detail · PR 7 match screen, `dev_tap`, Results · PR 8 invites with a challenge (optional).
-- **Decide before PR 1 (plan Q1):** ROADMAP §10.2-A says `dev_tap` is unrated, but the Phase 3 accept line says ratings update after a `dev_tap` match. The plan's default is rated.
-- The plan adds to §8 (a 3 s countdown before every round; a forfeit ends the match at once) and renumbers the later migrations. ADR 0004 (in PR 1) records this; tell the team.
+- **PR 1** (`feat/game-core-foundations`, tasks 3.1 and 3.2): Appendix A constants, `types.ts`, `rng.ts`, `economy.ts`, `elo.ts`, `guardrail.ts`, `settlement.ts`, `dev_tap`, the registry, ADR 0004. Vitest 95/95 in `game-core`. Committed locally; not pushed, no PR yet.
+- **Plan Q1 is still open:** ROADMAP §10.2-A said `dev_tap` is unrated, the Phase 3 accept line says ratings update after a `dev_tap` match. PR 1 uses the plan's default (rated) and ADR 0004 records it. If the team says unrated, flip `rated` in `games/registry.ts` and revert the §10.2-A line.
+- ADR 0004 adds to §8 (a 3 s countdown before every round; a forfeit ends the match at once), makes `dev_tap` rated, gives the sweep its own secret and renumbers the later migrations (content is 0006, quick-match 0007). Tell the team.
 
 - **`demo/mvp` is reference only** (the 2026-11-11 presentation slice: wallet, `dev_tap` match, demo bot). Never merge it; Phases 2 and 3 redo that work with tests first and review.
 
@@ -131,7 +132,7 @@ TypeScript (strict) · pnpm workspaces (`node-linker=hoisted`) · Expo + Expo Ro
 |---|---|
 | `apps/mobile/` | Expo app: `app/` routes, `src/games/<game>/` renderers + registry, `src/api/` typed client |
 | `packages/game-core/` | Pure rules: `types.ts` (GameModule contract, §9.0), `config.ts` (Appendix A), `rng.ts`, `economy.ts`, `elo.ts`, `guardrail.ts`, `games/`, `ai/darts-bot.ts`, `integrity/` |
-| `supabase/` | `migrations/0001…0005`, `seed.sql`, `tests/` (pgTAP), `functions/api/` (Hono) + `functions/_shared/` |
+| `supabase/` | `migrations/0001…0007`, `seed.sql`, `tests/` (pgTAP), `functions/api/` (Hono) + `functions/_shared/` |
 | `scripts/` | Trivia generate/review, board annealer, bot heatmaps and calibration, tamper suite, void-match |
 | `content/` | `trivia/{pending,approved}`, `wordlists/` |
 | `docs/` | `spec/`, `decisions/` (ADRs), `plans/` (one per phase), `ai/` (course-concept write-ups), `demo-script.md` |
@@ -143,12 +144,12 @@ TypeScript (strict) · pnpm workspaces (`node-linker=hoisted`) · Expo + Expo Ro
   - Starter grant: 1,000 coins. Refill: +500 when the balance is below 50, at most once per 24 h.
   - Stakes run from 10 to 500 in steps of 5. Pot = 2 × stake. Fee = 10%.
   - Expected value: `EV = stake × (1.8p − 1)`. Break-even is p ≈ 55.6%, about +39 Elo.
-- **Elo:** start at 1200. K = 40 for the first 15 rated games, then 20. Rated: challenges and quick-match. Unrated: practice and `dev_tap`.
+- **Elo:** start at 1200. K = 40 for the first 15 rated games, then 20. Rated: challenges and quick-match (`dev_tap` included, ADR 0004). Unrated: practice.
 - **Guardrail:**
   - Gap labels: Even < 100, Tough 100–299, Long shot ≥ 300.
   - A gap of 300 or more shows a warning that must be confirmed. A gap of 500 or more caps the stake at `min_stake`.
   - If either player has fewer than 5 rated games, the stake is capped at 100.
-- **Timers:** 24 h to respond, 24 h to play, round deadline = start + limit + 5 s grace. Live mode: both players ready within 120 s, then a 3 s countdown. The sweep runs every minute.
+- **Timers:** 24 h to respond, 24 h to play, every round starts 3 s after `/start` (ADR 0004), round deadline = start + limit + 5 s grace. Live mode: both players ready within 120 s, then a 3 s countdown. The sweep runs every minute.
 - **Games:**
   - `dev_tap`: 5 s of tapping, dev builds only.
   - Darts: 9 darts, max 540, 90 s.
