@@ -427,4 +427,32 @@ One entry per AI-assisted PR, using the template in `ROADMAP.md` Appendix B. Eac
   - Plan Q1 (is `dev_tap` rated?) is still open; the code uses the plan's default (rated) and ADR 0004 says how to flip it.
   - ADR 0001 check: with `pnpm dev:api` running, `curl …/api/health` answers `gameCore: 0.1.0`, and a 5,000-byte body gets `payload_too_large`, so the Deno side imports the larger package and reads `LIMITS` from it.
 - **Tests added:** `packages/game-core/test/{rng,economy,elo,guardrail,settlement,dev-tap}.test.ts` and nine new cases in `config.test.ts` (95 tests in the package).
+
+## 2026-11-11 · Phase 3 PR 2: match schema, RLS and read functions
+- **Author:** Catcher
+- **Tool / model:** Claude Code (Claude Fable 5.2), a session started from the main session.
+- **Prompt:** "Start PR 2" (`feat/db-matches`, task 3.3, from `docs/plans/phase-3-match-engine.md`).
+- **What the AI produced:** `supabase/migrations/0003_matches_ratings.sql` (six tables, RLS, the append-only trigger on `match_actions`, the five `games` rows, `match_view_for`, `get_match_view`, `get_my_match_views`), pgTAP files `030_match_schema`, `031_match_rls`, `032_match_view`, and the two Phase 1 test fixes the seed needs (010 test 21, 012 test 9).
+- **What we changed and why:**
+  - Tests first: the three pgTAP files were written from the plan's lists and run before the migration existed (030 failed 28 of 30, 031 and 032 stopped at the missing tables).
+  - The migration SQL is the plan's, unchanged. It passed on the first run, including `jsonb_agg(… order by …)` in a `language sql` function, which the plan had flagged as a risk.
+  - `032_match_view` has 19 assertions, not the plan's 16: "match_not_found" is checked separately for a non-participant and an unknown id, through both `match_view_for` and `get_match_view`, and the caller's list is checked for two different users.
+  - The first integration run failed with "missing API_URL". Cause: `pnpm test:api:up` after `supabase db start` does not start the other services. After `pnpm dev:api:stop` and a fresh start, 72/72 passed. Noted in `CLAUDE.md`.
+  - Not covered: Realtime delivery of `matches` changes to only the two players is asserted by the publication and the SELECT policy, not by a live subscription (that is PR 6).
+- **Tests added:** `030_match_schema.test.sql` (30), `031_match_rls.test.sql` (14), `032_match_view.test.sql` (19). pgTAP total 240.
+- **Share:** mostly AI
+
+## 2026-11-11 · Phase 3 PR 3: stake lock, settlement, refund and round functions
+- **Author:** Catcher
+- **Tool / model:** Claude Code (Claude Fable 5.2), a session started from the main session.
+- **Prompt:** "Start PR 3" (`feat/db-match-functions`, task 3.4, from `docs/plans/phase-3-match-engine.md`).
+- **What the AI produced:** `supabase/migrations/0004_match_functions.sql` (13 functions: lock, refund, settle, the challenge flow, the round functions, `settle_context`), pgTAP files `040_challenge_flow`, `041_settle_refund`, `042_round_functions`, and the extended `integration/ledger-invariant.test.ts`.
+- **What we changed and why:**
+  - Tests first: the three pgTAP files were run before the migration existed (all three stopped at the missing functions). The plan's SQL then passed all of them on the first run, and the plan's hand-added balances in 041 were right.
+  - **A gap the plan missed:** `settle_match` accepted a ratings list naming only one player, or one player twice, and would have changed one rating (or one rating twice). Two tests were added first (they failed, and the bad call really settled the match), then the check: the list must name both players once, or be null.
+  - The plan says accepting without a seed raises "a plain exception (not a `P0001` API code)". A plain plpgsql `raise exception` is also `P0001`; only the message differs. The test checks the message. Noted in `CLAUDE.md`, because the API must tell the two apart by message.
+  - Invariant test: `spend` and `replay` were removed as planned. The fee is computed in the test from `ECONOMY.FEE_BPS`, not with `settleAmounts`, because this branch does not contain PR 1. Beyond the plan, each settle with a winner first tries to pay the loser and expects a refusal.
+  - The old assertion "the run must hit the refill cooldown" was dropped: with real matches a refilled player rarely falls under 50 again inside one run (0 hits in four runs). pgTAP 022 covers the cooldown.
+  - Runs: `LEDGER_SEED=1` and three random seeds (2103431654, 786652559, 736387895), 1,000 steps each, 15 to 17 s.
+- **Tests added:** `040_challenge_flow.test.sql` (42), `041_settle_refund.test.sql` (48), `042_round_functions.test.sql` (48); pgTAP total 378. The invariant test gained eight operations.
 - **Share:** mostly AI

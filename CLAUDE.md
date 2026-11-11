@@ -20,9 +20,9 @@ A friends-only mobile app where two players stake the same amount of **virtual c
 | | |
 |---|---|
 | **Week** | W1 (Nov 4 to Nov 10): Phase 0, then start Phase 1 |
-| **Current phase** | Phase 3 in progress: PR 1 (`feat/game-core-foundations`, tasks 3.1 and 3.2) is open as #28. Phase 2 is complete on `main` (#23–#26). Phase 1 code is on `main`; its two-phone tests for 1.4 and 1.5 are still open |
+| **Current phase** | Phase 3 in progress: PRs 1–3 (tasks 3.1–3.4: `game-core` foundations, migrations 0003 and 0004) are on `main` (#28–#30). PR 4 (the challenge and match routes) is next. Phase 2 is complete on `main` (#23–#26). Phase 1 code is on `main`; its two-phone tests for 1.4 and 1.5 are still open |
 | **Repo contents** | pnpm monorepo: `apps/mobile` (Expo SDK 58, routes in `src/app/`, dev-only debug screen, Sentry), `packages/game-core` (Vitest; from Phase 3 PR 1: the `GameModule` contract, rng, economy, elo, guardrail, settlement, `dev_tap`, registry), `supabase/` (config, pgTAP smoke test, `api` Edge Function with `/health`), CI, devcontainer, EAS profiles. ADRs 0001 (shared code), 0002 (versions), 0003 (API auth), 0004 (match engine rules). |
-| **Next step** | Merge #28 once CI is green (Catcher), then Phase 3 PR 2 (`feat/db-matches`, migration 0003); the human steps below for Phase 0 and the 1.4 / 1.5 phone tests. |
+| **Next step** | Phase 3 PR 4 (`feat/api-matches`, tasks 3.5 and most of 3.8), on Catcher's go-ahead; the human steps below for Phase 0 and the 1.4 / 1.5 phone tests. |
 | **Workstream owners** | Not yet assigned (§11.2: A Backend & economy · B App shell & social · C Games · D AI & content) |
 
 **Phase 0 progress** (everything is merged into `chore/scaffold`, which is PR #5 into `main`)
@@ -59,9 +59,12 @@ A friends-only mobile app where two players stake the same amount of **virtual c
 **Phase 3 (match engine with `dev_tap`):** the plan is `docs/plans/phase-3-match-engine.md` (8 PRs, decisions D1–D18, open questions Q1–Q9, human steps H0–H5; merged as #27). No teammate has approved it; started at Catcher's request on 2026-11-11.
 
 - PR 1 `game-core` (contract, rng, economy, elo, guardrail, settlement, `dev_tap`, ADR 0004) · PR 2 migration 0003 (match tables, RLS, `get_match_view`) · PR 3 migration 0004 (stake lock, settle, refund, round functions; invariant test extended) · PR 4 challenge and match routes · PR 5 migration 0005 + the sweep · PR 6 Home, New Challenge, Challenge detail · PR 7 match screen, `dev_tap`, Results · PR 8 invites with a challenge (optional).
-- **PR 1** (`feat/game-core-foundations`, tasks 3.1 and 3.2): Appendix A constants, `types.ts`, `rng.ts`, `economy.ts`, `elo.ts`, `guardrail.ts`, `settlement.ts`, `dev_tap`, the registry, ADR 0004. Vitest 95/95 in `game-core`. Open as #28.
+- **PR 1** (`feat/game-core-foundations`, tasks 3.1 and 3.2): Appendix A constants, `types.ts`, `rng.ts`, `economy.ts`, `elo.ts`, `guardrail.ts`, `settlement.ts`, `dev_tap`, the registry, ADR 0004. Vitest 95/95 in `game-core`. Merged as #28.
 - **Plan Q1 is still open:** ROADMAP §10.2-A said `dev_tap` is unrated, the Phase 3 accept line says ratings update after a `dev_tap` match. PR 1 uses the plan's default (rated) and ADR 0004 records it. If the team says unrated, flip `rated` in `games/registry.ts` and revert the §10.2-A line.
 - ADR 0004 adds to §8 (a 3 s countdown before every round; a forfeit ends the match at once), makes `dev_tap` rated, gives the sweep its own secret and renumbers the later migrations (content is 0006, quick-match 0007). Tell the team.
+
+- **PR 2** (`feat/db-matches`, task 3.3): migration 0003 (`matches`, `match_secrets`, `match_players`, `match_actions`, `ratings`, `integrity_flags`, RLS, the five `games` rows, `match_view_for`, `get_match_view`, `get_my_match_views`). pgTAP 240/240. Merged as #29.
+- **PR 3** (`feat/db-match-functions`, task 3.4): migration 0004 (`lock_stake`, `settle_match`, `refund_match`, the challenge functions, the round functions, `settle_context`). pgTAP 378/378; the randomized ledger test now runs challenges, accepts, settlements, draws, forfeits and voids. Merged as #30. Its ledger test still computes the fee by hand; PR 4 switches it to `settleAmounts`.
 
 - **`demo/mvp` is reference only** (the 2026-11-11 presentation slice: wallet, `dev_tap` match, demo bot). Never merge it; Phases 2 and 3 redo that work with tests first and review.
 
@@ -210,11 +213,14 @@ pnpm dlx eas-cli@27.4.1 <cmd>               # (in apps/mobile) EAS CLI. Not a de
 - Push is off until `eas init` has set the EAS project id: the app logs a dev warning and skips registration, without showing the permission prompt.
 - `EXPO_ACCESS_TOKEN` (optional API secret) is only needed if the team turns on Expo's enhanced push security.
 - Format function code with Prettier (`pnpm format`), never `deno fmt`: it rewrites every file to double quotes.
+- A plain `raise exception '…'` in plpgsql also has SQLSTATE `P0001`. An API error code is told apart from an internal refusal by its message, never by the SQLSTATE.
 - Replay a failed ledger invariant run with `LEDGER_SEED=<n> deno task test:integration`; `LEDGER_STEPS=<n>` changes its length.
 - Tests share one local database: never read "all rows" of a table through supabase-js, the API caps a response at 1,000 rows. Filter by the ids the test created.
 - `pnpm dev:api:auth` now also runs Realtime: the Wallet tab's live balance needs it.
 - A simulator session left over from before a `db reset` cannot sign out ("Couldn't sign out"). Clear it with `xcrun simctl keychain booted reset` and relaunch the app.
 - The app's debug screen says "server unreachable" when the local API isn't running. Start it with `pnpm dev:api` (Docker on), then tap Check again.
+- `pnpm test:api:up` does nothing useful while only `supabase db start` is running (the CLI sees a running stack and the env file comes out without `API_URL`). Run `pnpm dev:api:stop` first.
+- The `games` rows are seeded by migration 0003. A pgTAP test must not insert a game or expect `dev_tap` to be the only one.
 - Docker comes from OrbStack (`~/.orbstack/bin/docker`). If `docker info` fails, run `orb start`. For pgTAP only, `pnpm exec supabase db start` is lighter than a full `supabase start`.
 
 ## ROADMAP.md section index
