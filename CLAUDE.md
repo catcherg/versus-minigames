@@ -73,7 +73,7 @@ A friends-only mobile app where two players stake the same amount of **virtual c
 - **PR 6** (`feat/app-challenges`, first half of task 3.7): Home with the four match lists, New Challenge (friend → game → stake with pot / fee / payout and the guardrail cap), Challenge detail (accept, decline, cancel), a Challenge button on each friend, live updates over Realtime. App tests 94. Verified on the iOS simulator against a second user driven through the API (`docs/evidence/phase-3/3.7-ios-01..06`). Merged as #33.
 - **PR 7** (`feat/app-match`, second half of task 3.7): the match screen (brief, Start, 3-2-1 countdown on the server clock, the round, "Checking your score…", Connection lost / Try again), the `dev_tap` renderer, Results, and wallet history rows that open their match. `matchRoute()` in `lib/match-view.ts` decides which screen a match opens. App tests 118. Verified on the iOS simulator: a 50-coin match won (+40, house +10, `ledger_invariant()` 0) (`docs/evidence/phase-3/3.7-ios-07..13`). Merged as #34.
 - **Phase accept on one simulator is done; on two phones it is still open (H5).** Forfeit, Rematch, a relaunch after killing the app mid-round, and "Connection lost" / Try again were tried on the simulator afterwards (`3.7-ios-14`, `-15`).
-- **Fix after PR 7** (`fix/match-sync-cold-start`, open as #35): the Realtime sync for matches and the wallet moved from the tabs layout to the root layout. Before, a result opened by a deep link on a cold start never updated when the other player finished.
+- **Fix after PR 7** (`fix/match-sync-cold-start`, merged as #35): the Realtime sync for matches and the wallet moved from the tabs layout to the root layout. Before, a result opened by a deep link on a cold start never updated when the other player finished.
 
 - **`demo/mvp` is reference only** (the 2026-11-11 presentation slice: wallet, `dev_tap` match, demo bot). Never merge it; Phases 2 and 3 redo that work with tests first and review.
 
@@ -224,7 +224,7 @@ pnpm dlx eas-cli@27.4.1 <cmd>               # (in apps/mobile) EAS CLI. Not a de
 - Test a deep link on the simulator with `xcrun simctl openurl booted "versus://i/<code>"`.
 - `INVITE_HOST` (app build) and `INVITE_BASE_URL` (API secret) turn on https invite links. Unset, links use `versus://`.
 - `pod install` fails with "Unicode Normalization not appropriate for ASCII-8BIT" when the shell has no UTF-8 locale. Run it with `LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8`.
-- Push is off until `eas init` has set the EAS project id: the app logs a dev warning and skips registration, without showing the permission prompt.
+- The EAS project is `@catcher-dev/versus-minigames`; its id is committed in `app.config.ts` (`EAS_PROJECT_ID_COMMITTED`), so push registration is on. A dev build made before that change still has no project id: rebuild it.
 - `EXPO_ACCESS_TOKEN` (optional API secret) is only needed if the team turns on Expo's enhanced push security.
 - Format function code with Prettier (`pnpm format`), never `deno fmt`: it rewrites every file to double quotes.
 - A plain `raise exception '…'` in plpgsql also has SQLSTATE `P0001`. An API error code is told apart from an internal refusal by its message, never by the SQLSTATE.
