@@ -397,3 +397,17 @@ One entry per AI-assisted PR, using the template in `ROADMAP.md` Appendix B. Eac
   - Not tested: the `rules_version_mismatch` message on a device (it needs an app older than the server), and the page with large font sizes.
 - **Tests added:** `src/lib/rules-content.test.ts` (7). Manual iOS run: `docs/evidence/phase-2/2.6-ios-01..03`.
 - **Share:** mostly AI
+
+## 2026-11-11 · Phase 3 plan
+- **Author:** Catcher
+- **Tool / model:** Claude Code (Claude Fable 5.2), main session.
+- **Prompt:** "Develop the phase 3 plan".
+- **What the AI produced:** `docs/plans/phase-3-match-engine.md`: 8 PRs for tasks 3.1–3.8, with the `game-core` tests and code, the SQL for migrations 0003–0005, the pgTAP and integration test lists, the route handlers, the app screens, decisions D1–D18, open questions Q1–Q9 and human steps H0–H5. `CLAUDE.md` status updated.
+- **What we changed and why:**
+  - Read the current code and the `demo/mvp` slice first, and the Supabase docs for scheduling a function with `pg_cron` / `pg_net` / Vault and for Realtime Postgres Changes.
+  - The AI found a contradiction in ROADMAP: §10.2-A says `dev_tap` is unrated, the Phase 3 accept line says ratings update after a `dev_tap` match. The plan defaults to rated and asks the team (Q1).
+  - The AI's first draft of the settlement pgTAP file had two assertions that contradicted the plan's own rules (a tiebreak winner with equal scores; refunding a settled match). Both were corrected before the plan was saved, and the expected balances were added up by hand.
+  - Nothing in the plan has been run: the SQL and tests are untested until each PR's "run until green" step.
+  - No teammate has approved the plan yet (§0.2).
+- **Tests added:** none (plan only).
+- **Share:** mostly AI
