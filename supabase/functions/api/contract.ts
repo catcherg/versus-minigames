@@ -158,3 +158,5 @@ export type MatchActionResponse = {
 };
 // POST /api/matches/:id/forfeit
 export type ForfeitResponse = { matchStatus: MatchStatus };
+// POST /api/internal/sweep (pg_cron only, with the sweep secret; never called by the app)
+export type SweepResponse = { expired: number; settled: number; voided: number; failed: number };

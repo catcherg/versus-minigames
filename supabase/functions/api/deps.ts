@@ -25,6 +25,8 @@ export interface AppDeps {
   games: GameRegistry;
   /** Countdown between /start and the round (TIMERS.LIVE_COUNTDOWN_MS). Tests use 0 or 150. */
   roundLeadMs: number;
+  /** The secret pg_cron sends to /internal/sweep. Null: the route refuses every caller. */
+  sweepSecret: string | null;
 }
 
 /** Hono env: `requireUser` sets `userId` for every protected route. */
@@ -46,5 +48,6 @@ export function createDepsFromEnv(): AppDeps {
     }),
     games: GAMES,
     roundLeadMs: TIMERS.LIVE_COUNTDOWN_MS,
+    sweepSecret: env.sweepSecret,
   };
 }

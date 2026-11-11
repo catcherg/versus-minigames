@@ -6,6 +6,11 @@ export type ServerEnv = {
   inviteBaseUrl: string | null;
   /** Expo "enhanced push security" access token. Null unless the team turns that on. */
   expoAccessToken: string | null;
+  /**
+   * What pg_cron must send to POST /internal/sweep (ADR 0004). Null means the route refuses
+   * every caller, which is the state of local, test and CI stacks.
+   */
+  sweepSecret: string | null;
 };
 
 type Get = (name: string) => string | undefined;
@@ -51,5 +56,6 @@ export function readServerEnv(get: Get = (n) => Deno.env.get(n)): ServerEnv {
     ),
     inviteBaseUrl: get('INVITE_BASE_URL')?.replace(/\/+$/, '') || null,
     expoAccessToken: get('EXPO_ACCESS_TOKEN') || null,
+    sweepSecret: get('SWEEP_SECRET') || null,
   };
 }

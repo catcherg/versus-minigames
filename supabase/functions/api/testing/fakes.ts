@@ -33,6 +33,7 @@ export function fakeDeps(overrides: Partial<AppDeps> = {}): AppDeps {
     push: recordingPush(),
     games: GAMES,
     roundLeadMs: TIMERS.LIVE_COUNTDOWN_MS,
+    sweepSecret: null,
     ...overrides,
   };
 }
