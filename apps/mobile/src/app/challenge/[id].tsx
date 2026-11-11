@@ -1,5 +1,5 @@
 import { stakeGuardrail } from '@versus/game-core';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import {
   ActivityIndicator,
@@ -18,7 +18,7 @@ import { useGames } from '@/hooks/use-games';
 import { useMatchView, useProfiles, useRefreshMatches } from '@/hooks/use-matches';
 import { useRatings } from '@/hooks/use-ratings';
 import { formatDeadline } from '@/lib/format-time';
-import { challengeErrorMessage, statusLine } from '@/lib/match-view';
+import { challengeErrorMessage, matchRoute, statusLine } from '@/lib/match-view';
 import { formatCoins } from '@/lib/wallet';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -61,6 +61,9 @@ export default function ChallengeDetail() {
       </View>
     );
   }
+
+  // Accepted, or over: the match screen or the results screen has it from here.
+  if (!pending) return <Redirect href={matchRoute(view)} />;
 
   const other = profiles.data?.get(view.opponent.userId);
   const otherName = other?.displayName ?? 'Player';
@@ -147,10 +150,7 @@ export default function ChallengeDetail() {
       <View style={styles.card}>
         <Row label="Game" value={gameName} />
         <Row label="Stake" value={`${formatCoins(view.stake)} coins each`} />
-        {pending ? <Row label="Answer by" value={formatDeadline(view.respondBy)} /> : null}
-        {view.status === 'active' && view.playBy ? (
-          <Row label="Play by" value={formatDeadline(view.playBy)} />
-        ) : null}
+        <Row label="Answer by" value={formatDeadline(view.respondBy)} />
       </View>
 
       {/* An incoming challenge already says who is asking and by when, above. */}
@@ -195,14 +195,6 @@ export default function ChallengeDetail() {
             danger
           />
         </>
-      ) : null}
-
-      {view.status === 'active' ? (
-        // Temporary: playing a round and the results screen arrive with the second half of
-        // task 3.7. Until then this screen only shows where the match stands.
-        <Text style={styles.note} testID="challenge-active-note">
-          Both stakes are locked. Playing the round comes with the match screen.
-        </Text>
       ) : null}
     </ScrollView>
   );

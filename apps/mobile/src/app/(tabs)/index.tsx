@@ -17,7 +17,7 @@ import { clientGame } from '@/games/registry';
 import { useMatches, useProfiles } from '@/hooks/use-matches';
 import { useMyProfile } from '@/hooks/use-my-profile';
 import { useWalletBalance } from '@/hooks/use-wallet';
-import { homeSections } from '@/lib/match-view';
+import { homeSections, matchRoute } from '@/lib/match-view';
 
 const SECTIONS = [
   { key: 'incoming', title: 'Challenges for you' },
@@ -68,9 +68,7 @@ export default function Home() {
         opponentName={opponent?.displayName ?? 'Player'}
         opponentUsername={opponent?.username ?? 'them'}
         gameName={clientGame(view.gameId)?.name ?? view.gameId}
-        // Every row opens the challenge screen for now. The match and results screens arrive
-        // with the second half of task 3.7.
-        onPress={() => router.push(`/challenge/${view.id}`)}
+        onPress={() => router.push(matchRoute(view))}
       />
     );
   }

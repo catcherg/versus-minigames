@@ -2,7 +2,7 @@ import { useQuery, useQueryClient, type UseQueryResult } from '@tanstack/react-q
 import { useEffect } from 'react';
 
 import { fetchProfilesByIds } from '@/api/friends';
-import { fetchMatchView, fetchMyMatches } from '@/api/matches';
+import { fetchMatch, fetchMatchView, fetchMyMatches } from '@/api/matches';
 import type { MatchView, PublicProfile } from '@/api/types';
 import { useSession } from '@/auth/session-provider';
 import { supabase } from '@/lib/supabase';
@@ -29,6 +29,21 @@ export function useMatchView(id: string | null): UseQueryResult<MatchView> {
   return useQuery({
     queryKey: matchKey(id ?? ''),
     queryFn: () => fetchMatchView(id as string),
+    enabled: myId !== null && id !== null,
+    retry: false,
+  });
+}
+
+/**
+ * One of my matches through the API, which first closes a round whose time is up and settles
+ * the match if it can. Used by the match and results screens. Its key starts with MATCHES_KEY,
+ * so a Realtime change on the match refetches it.
+ */
+export function useMatch(id: string | null): UseQueryResult<MatchView> {
+  const myId = useMyId();
+  return useQuery({
+    queryKey: [...matchKey(id ?? ''), 'synced'],
+    queryFn: () => fetchMatch(id as string),
     enabled: myId !== null && id !== null,
     retry: false,
   });

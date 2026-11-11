@@ -5,6 +5,7 @@ import type { MatchView } from '@/api/types';
 import {
   challengeErrorMessage,
   homeSections,
+  matchRoute,
   outcomeFor,
   stakeRange,
   statusLine,
@@ -273,6 +274,22 @@ describe('homeSections', () => {
 
   it('is empty for no matches', () => {
     expect(homeSections([])).toEqual({ incoming: [], yourTurn: [], waiting: [], recent: [] });
+  });
+});
+
+describe('matchRoute', () => {
+  it('opens the challenge, the match or the results', () => {
+    const id = settled.id;
+    expect(matchRoute(pending())).toBe(`/challenge/${id}`);
+    expect(matchRoute(pending({}, false))).toBe(`/challenge/${id}`);
+    expect(matchRoute(active('waiting'))).toBe(`/match/${id}`);
+    expect(matchRoute(active('playing'))).toBe(`/match/${id}`);
+    expect(matchRoute(active('finished'))).toBe(`/match/${id}/results`);
+    expect(matchRoute(active('forfeited'))).toBe(`/match/${id}/results`);
+    expect(matchRoute(settled)).toBe(`/match/${id}/results`);
+    for (const status of ['void', 'declined', 'cancelled', 'expired'] as const) {
+      expect(matchRoute(pending({ status }))).toBe(`/match/${id}/results`);
+    }
   });
 });
 

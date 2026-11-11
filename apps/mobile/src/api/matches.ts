@@ -1,14 +1,17 @@
 import { toMatchView } from '@/lib/match-view';
 import { supabase } from '@/lib/supabase';
 
-import { apiPost } from './client';
+import { apiGet, apiPost } from './client';
 import type {
   CancelChallengeResponse,
   CreateChallengeRequest,
   CreateChallengeResponse,
+  ForfeitResponse,
+  MatchActionResponse,
   MatchView,
   RespondChallengeRequest,
   RespondChallengeResponse,
+  StartMatchResponse,
 } from './types';
 
 const LIST_LIMIT = 50;
@@ -95,4 +98,33 @@ export function respondChallenge(
 
 export function cancelChallenge(matchId: string): Promise<CancelChallengeResponse> {
   return apiPost<CancelChallengeResponse>(`/challenges/${matchId}/cancel`, {});
+}
+
+// Playing a match. The app sends inputs only; every score in these answers was computed by the
+// server (ROADMAP §3.2).
+
+/**
+ * The match through the API: the server first closes my round if its time is up and settles
+ * the match if it can, then returns the view.
+ */
+export function fetchMatch(matchId: string): Promise<MatchView> {
+  return apiGet<MatchView>(`/matches/${matchId}`);
+}
+
+/** Starts my round, once. Safe to repeat: a second call returns the round as it stands. */
+export function startMatch(matchId: string): Promise<StartMatchResponse> {
+  return apiPost<StartMatchResponse>(`/matches/${matchId}/start`, {});
+}
+
+/** Sends one input. `seq` must be the next action number. */
+export function sendAction(
+  matchId: string,
+  seq: number,
+  action: unknown,
+): Promise<MatchActionResponse> {
+  return apiPost<MatchActionResponse>(`/matches/${matchId}/action`, { seq, action });
+}
+
+export function forfeitMatch(matchId: string): Promise<ForfeitResponse> {
+  return apiPost<ForfeitResponse>(`/matches/${matchId}/forfeit`, {});
 }
