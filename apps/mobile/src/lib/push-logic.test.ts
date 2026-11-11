@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { isExpoPushToken, notificationRoute, readEasProjectId } from './push-logic';
+import { isExpoPushToken, matchIdOf, notificationRoute, readEasProjectId } from './push-logic';
 
 describe('notificationRoute', () => {
   const ID = '3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b';
@@ -50,6 +50,21 @@ describe('notificationRoute', () => {
       { URL: '/friends' },
     ];
     for (const data of bad) expect(notificationRoute(data), JSON.stringify(data)).toBeNull();
+  });
+});
+
+describe('matchIdOf', () => {
+  const ID = '3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b';
+
+  it('finds the match id in a challenge or match route', () => {
+    expect(matchIdOf(`/challenge/${ID}`)).toBe(ID);
+    expect(matchIdOf(`/match/${ID}`)).toBe(ID);
+    expect(matchIdOf(`/match/${ID}/results`)).toBe(ID);
+  });
+
+  it('is null for a route without one', () => {
+    expect(matchIdOf('/friends')).toBeNull();
+    expect(matchIdOf('/match/not-an-id')).toBeNull();
   });
 });
 

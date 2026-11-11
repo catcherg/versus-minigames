@@ -495,3 +495,21 @@ One entry per AI-assisted PR, using the template in `ROADMAP.md` Appendix B. Eac
   - Not tested: the hosted projects (they do not exist yet), and a sweep under real concurrency.
 - **Tests added:** pgTAP 378 → 412; Deno unit 74 → 82; integration 103 → 110.
 - **Share:** mostly AI
+
+## 2026-11-11 · Phase 3 PR 6: Home, New Challenge and Challenge detail
+- **Author:** Catcher
+- **Tool / model:** Claude Code (Claude Fable 5.2), a session started from the main session.
+- **Prompt:** "Start PR 6" (`feat/app-challenges`, first half of task 3.7, from `docs/plans/phase-3-match-engine.md`).
+- **What the AI produced:** `src/lib/match-view.ts` (view parser, Home sections, outcome, status line, stake range, error text), `src/api/matches.ts`, `use-matches` / `use-games` / `use-ratings`, `games/registry.ts`, `MatchRow`, `StakePicker`, the new Home, `challenge/new.tsx`, `challenge/[id].tsx`, a Challenge button on each friend, the Realtime sync for matches, push taps that open the challenge.
+- **What we changed and why:**
+  - Tests first: `match-view.test.ts` (21 tests) failed on the missing module, then passed.
+  - **Not as the plan says:** the plan sends active and closed matches to `/match/<id>` and `/match/<id>/results`, which do not exist until PR 7. Every row and every match push opens `/challenge/<id>` for now, and an active match shows a short note. PR 7 has to switch these.
+  - The stake picker starts at the game's minimum and moves only by ±5. The screen shows the range, the pot, the fee and what the winner receives, and why a cap applies. No preset, shortcut or suggested amount (§3.16).
+  - `outcomeFor` takes the coin change from the server's `result`, never from a fee worked out on the phone; a test pins that.
+  - The guardrail warning is shown before sending when the app can already see the gap, and again if the server asks for it.
+  - Lint refused three non-null assertions in the test; replaced with a typed constant.
+  - Verified on the iPhone 17 simulator with a real emailed code and a second user (`bob`) driven with `curl`: sent a 50-coin challenge from the app (balance 950, "Waiting"); bob challenged and declined through the API and both changes appeared **without touching the phone** (balance back to 1,000); accepted bob's 30-coin challenge; sent and cancelled a 10-coin one from the Friends button. Database afterwards: declined / active / cancelled, both balances 970, `ledger_invariant()` 0.
+  - After the screenshots, the detail screen stopped repeating the "answer by" time for an incoming challenge. That one-line change was not looked at again on the simulator.
+  - Not tested: the guardrail alert (it needs ratings 300 apart), a tapped push (push is off until `eas init`), large font sizes, the no-friends and not-enough-coins states. No docs were read for expo-router or TanStack Query; the screens follow the patterns already in the app.
+- **Tests added:** `match-view.test.ts` (21), two `matchIdOf` cases in `push-logic.test.ts`; app total 71 → 94. Manual iOS run: `docs/evidence/phase-3/3.7-ios-01..06`.
+- **Share:** mostly AI
