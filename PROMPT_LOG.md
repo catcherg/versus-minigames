@@ -411,3 +411,17 @@ One entry per AI-assisted PR, using the template in `ROADMAP.md` Appendix B. Eac
   - No teammate has approved the plan yet (§0.2).
 - **Tests added:** none (plan only).
 - **Share:** mostly AI
+
+## 2026-11-11 · Phase 3 PR 2: match schema, RLS and read functions
+- **Author:** Catcher
+- **Tool / model:** Claude Code (Claude Fable 5.2), a session started from the main session.
+- **Prompt:** "Start PR 2" (`feat/db-matches`, task 3.3, from `docs/plans/phase-3-match-engine.md`).
+- **What the AI produced:** `supabase/migrations/0003_matches_ratings.sql` (six tables, RLS, the append-only trigger on `match_actions`, the five `games` rows, `match_view_for`, `get_match_view`, `get_my_match_views`), pgTAP files `030_match_schema`, `031_match_rls`, `032_match_view`, and the two Phase 1 test fixes the seed needs (010 test 21, 012 test 9).
+- **What we changed and why:**
+  - Tests first: the three pgTAP files were written from the plan's lists and run before the migration existed (030 failed 28 of 30, 031 and 032 stopped at the missing tables).
+  - The migration SQL is the plan's, unchanged. It passed on the first run, including `jsonb_agg(… order by …)` in a `language sql` function, which the plan had flagged as a risk.
+  - `032_match_view` has 19 assertions, not the plan's 16: "match_not_found" is checked separately for a non-participant and an unknown id, through both `match_view_for` and `get_match_view`, and the caller's list is checked for two different users.
+  - The first integration run failed with "missing API_URL". Cause: `pnpm test:api:up` after `supabase db start` does not start the other services. After `pnpm dev:api:stop` and a fresh start, 72/72 passed. Noted in `CLAUDE.md`.
+  - Not covered: Realtime delivery of `matches` changes to only the two players is asserted by the publication and the SELECT policy, not by a live subscription (that is PR 6).
+- **Tests added:** `030_match_schema.test.sql` (30), `031_match_rls.test.sql` (14), `032_match_view.test.sql` (19). pgTAP total 240.
+- **Share:** mostly AI

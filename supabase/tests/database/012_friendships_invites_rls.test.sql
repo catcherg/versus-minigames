@@ -17,7 +17,6 @@ insert into public.friendships (user_a, user_b, requested_by, status, accepted_a
 insert into public.invites (code, inviter_id, expires_at) values
   ('aaaaaaaa23', '11111111-1111-1111-1111-111111111111', now() + interval '1 day'),
   ('bbbbbbbb23', '22222222-2222-2222-2222-222222222222', now() + interval '1 day');
-insert into public.games (id, name) values ('dev_tap', 'Tap');
 
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"33333333-3333-3333-3333-333333333333","role":"authenticated"}', true);
@@ -35,7 +34,7 @@ select results_eq($$select code from public.invites$$, $$values ('aaaaaaaa23'::t
 select throws_ok($$insert into public.invites (code, inviter_id, expires_at) values ('cccccccc23', '11111111-1111-1111-1111-111111111111', now())$$,
   '42501', null, 'clients cannot create invites directly');                                                          -- 7
 select throws_ok($$update public.invites set used_by = '11111111-1111-1111-1111-111111111111'$$, '42501', null, 'clients cannot update invites'); -- 8
-select results_eq($$select id from public.games$$, $$values ('dev_tap'::text)$$, 'signed-in users can read games');  -- 9
+select results_eq($$select id from public.games where id = 'dev_tap'$$, $$values ('dev_tap'::text)$$, 'signed-in users can read games'); -- 9
 select throws_ok($$insert into public.games (id, name) values ('x', 'X')$$, '42501', null, 'clients cannot write games'); -- 10
 reset role;
 

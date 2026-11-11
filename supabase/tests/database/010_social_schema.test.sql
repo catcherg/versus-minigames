@@ -31,14 +31,16 @@ select table_privs_are('public', 'friendships', 'authenticated', array['SELECT']
 select table_privs_are('public', 'invites', 'authenticated', array['SELECT'], 'authenticated: invites read-only');
 select table_privs_are('public', 'push_tokens', 'authenticated', array['DELETE', 'INSERT', 'SELECT'], 'authenticated: own push tokens');
 
--- 21: no non-extension function in public is executable by clients (allowlist grows in Phase 3).
+-- 21: clients can execute no non-extension function in public, except the two match read functions
+-- (migration 0003), which answer only for auth.uid().
 select is_empty(
   $$select p.proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace
     where n.nspname = 'public'
       and not exists (select 1 from pg_depend d where d.objid = p.oid and d.deptype = 'e')
+      and p.proname not in ('get_match_view', 'get_my_match_views')
       and (has_function_privilege('anon', p.oid, 'execute')
            or has_function_privilege('authenticated', p.oid, 'execute'))$$,
-  'clients cannot execute any function in public');
+  'clients can execute only the two match read functions in public');
 
 -- 22–27: the api (service_role) can execute each write function.
 select function_privs_are('public', 'claim_profile', array['uuid', 'text', 'text', 'integer'], 'service_role', array['EXECUTE'], 'service_role executes claim_profile');

@@ -62,6 +62,8 @@ A friends-only mobile app where two players stake the same amount of **virtual c
 - **Decide before PR 1 (plan Q1):** ROADMAP §10.2-A says `dev_tap` is unrated, but the Phase 3 accept line says ratings update after a `dev_tap` match. The plan's default is rated.
 - The plan adds to §8 (a 3 s countdown before every round; a forfeit ends the match at once) and renumbers the later migrations. ADR 0004 (in PR 1) records this; tell the team.
 
+- **PR 2** (`feat/db-matches`, task 3.3): migration 0003 (`matches`, `match_secrets`, `match_players`, `match_actions`, `ratings`, `integrity_flags`, RLS, the five `games` rows, `match_view_for`, `get_match_view`, `get_my_match_views`). pgTAP 240/240. Branched from `main` in parallel with PR 1, so its status lines here will need a merge once both land.
+
 - **`demo/mvp` is reference only** (the 2026-11-11 presentation slice: wallet, `dev_tap` match, demo bot). Never merge it; Phases 2 and 3 redo that work with tests first and review.
 
 **iOS only (Catcher, 2026-11-10):** the rest of the roadmap targets iOS. Do not spend time on Android builds, the emulator or Android evidence. The Android config stays in the repo untouched. The roadmap's Android acceptance items (0.7, 1.1, §13) need a team decision or an ADR before they are rewritten.
@@ -214,6 +216,8 @@ pnpm dlx eas-cli@27.4.1 <cmd>               # (in apps/mobile) EAS CLI. Not a de
 - `pnpm dev:api:auth` now also runs Realtime: the Wallet tab's live balance needs it.
 - A simulator session left over from before a `db reset` cannot sign out ("Couldn't sign out"). Clear it with `xcrun simctl keychain booted reset` and relaunch the app.
 - The app's debug screen says "server unreachable" when the local API isn't running. Start it with `pnpm dev:api` (Docker on), then tap Check again.
+- `pnpm test:api:up` does nothing useful while only `supabase db start` is running (the CLI sees a running stack and the env file comes out without `API_URL`). Run `pnpm dev:api:stop` first.
+- The `games` rows are seeded by migration 0003. A pgTAP test must not insert a game or expect `dev_tap` to be the only one.
 - Docker comes from OrbStack (`~/.orbstack/bin/docker`). If `docker info` fails, run `orb start`. For pgTAP only, `pnpm exec supabase db start` is lighter than a full `supabase start`.
 
 ## ROADMAP.md section index

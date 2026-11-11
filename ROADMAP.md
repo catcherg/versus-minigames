@@ -19,7 +19,7 @@
 | 0 | Foundations | W1 | ◐ In progress | |
 | 1 | Accounts & social graph | W1–W2 | ◐ In progress | |
 | 2 | Coin wallet & ledger | W2 | ☑ Done | |
-| 3 | Match engine (with `dev_tap`) | W2–W3 | ☐ Not started | |
+| 3 | Match engine (with `dev_tap`) | W2–W3 | ◐ In progress | |
 | 4 | Darts + Darts Bot (AI opponent) | W3 | ☐ Not started | |
 | 5 | Trivia + AI content pipeline + Live mode | W4 | ☐ Not started | |
 | 6 | Word Race | W4 | ☐ Not started | |
@@ -938,7 +938,7 @@ Everyone does Phase 0 together. After task 3.1 lands the `GameModule` contract, 
 
 - [ ] **3.1 `game-core` foundations.** `types.ts` (§9.0), `config.ts` (Appendix A), `rng.ts`, `economy.ts` (`settleAmounts`, `expectedValue`, `breakEvenWinProbability`), `elo.ts`, `guardrail.ts`, game registry. Tests first: rng determinism, the economy and expected-value tables in §8, Elo known values (e.g. 1200 vs 1200 win with K = 40 → 1220 / 1180), guardrail boundaries at gaps of 299/300/499/500.
 - [ ] **3.2 `dev_tap` module** + tests (tap window, min interval, finish at 5 s).
-- [ ] **3.3 Match schema.** Migration 0003 (matches, secrets, players, actions, ratings, integrity flags, and the FKs from the ledger to `matches`) with RLS; `get_match_view()`; seed the `games` rows (only `dev_tap` enabled at first).
+- [x] **3.3 Match schema.** Migration 0003 (matches, secrets, players, actions, ratings, integrity flags, and the FKs from the ledger to `matches`) with RLS; `get_match_view()`; seed the `games` rows (only `dev_tap` enabled at first).
   *Accept:* pgTAP: non-participants can't read a match; `match_secrets` unreadable by clients; opponent score redacted in async until the caller finishes.
 - [ ] **3.4 Money functions.** `lock_stake`, `settle_match`, `refund_match`. Tests first: payout and fee amounts, draw refund, double settle is a no-op, settle on a non-active match fails. Extend the 2.4 invariant test.
 - [ ] **3.5 Challenge + match routes.** `/challenges` (create, respond, cancel), `/matches/:id` (get, start, action, forfeit). Settle inline when the second player finishes. Push on challenge received, opponent finished, match settled.
