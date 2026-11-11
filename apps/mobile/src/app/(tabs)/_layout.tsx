@@ -3,8 +3,6 @@ import { type ColorValue, Text } from 'react-native';
 
 import { usePendingInviteResume } from '@/hooks/use-pending-invite-resume';
 import { usePushRegistration } from '@/hooks/use-push-registration';
-import { useMatchesSync } from '@/hooks/use-matches';
-import { useWalletSync } from '@/hooks/use-wallet';
 
 // Use glyphs iOS draws as text: one with an emoji form ignores the tint colour.
 // Text glyphs stand in for icons until
@@ -25,10 +23,6 @@ export default function TabsLayout() {
   usePendingInviteResume();
   // Push: ask for permission and register this device, now that onboarding is done.
   usePushRegistration();
-  // Wallet: follow my balance over Realtime for as long as the tabs are mounted.
-  useWalletSync();
-  // Matches: a new challenge or a settled match shows up without a refresh.
-  useMatchesSync();
 
   return (
     <Tabs screenOptions={{ tabBarActiveTintColor: '#208AEF' }}>

@@ -1,4 +1,5 @@
-import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
+import { Redirect, useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
+import { useCallback } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import type { MatchView } from '@/api/types';
@@ -75,6 +76,14 @@ export default function Results() {
   const view = match.data;
   const profiles = useProfiles(view ? [view.opponent.userId] : []);
 
+  // Realtime brings the result in when the other player finishes; this covers a dropped socket.
+  const { refetch } = match;
+  useFocusEffect(
+    useCallback(() => {
+      void refetch();
+    }, [refetch]),
+  );
+
   if (id === null || match.isError) {
     return (
       <View style={styles.center}>
@@ -111,7 +120,8 @@ export default function Results() {
       </Text>
       {detail ? <Text style={styles.note}>{detail}</Text> : null}
 
-      {view.status === 'settled' ? (
+      {/* A match won by forfeit before anyone played has no scores to show. */}
+      {view.status === 'settled' && (view.me.score !== null || view.opponent.score !== null) ? (
         <View
           style={styles.scores}
           accessible
