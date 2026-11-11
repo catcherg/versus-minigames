@@ -20,9 +20,9 @@ A friends-only mobile app where two players stake the same amount of **virtual c
 | | |
 |---|---|
 | **Week** | W1 (Nov 4 to Nov 10): Phase 0, then start Phase 1 |
-| **Current phase** | Phase 3 in progress: PRs 1–3 (tasks 3.1–3.4: `game-core` foundations, migrations 0003 and 0004) are on `main` (#28–#30). PR 4 (the challenge and match routes) is next. Phase 2 is complete on `main` (#23–#26). Phase 1 code is on `main`; its two-phone tests for 1.4 and 1.5 are still open |
+| **Current phase** | Phase 3 in progress: PRs 1–3 (tasks 3.1–3.4: `game-core` foundations, migrations 0003 and 0004) are on `main` (#28–#30). PR 4 (`feat/api-matches`, the challenge and match routes, task 3.5) is committed locally, not pushed. Phase 2 is complete on `main` (#23–#26). Phase 1 code is on `main`; its two-phone tests for 1.4 and 1.5 are still open |
 | **Repo contents** | pnpm monorepo: `apps/mobile` (Expo SDK 58, routes in `src/app/`, dev-only debug screen, Sentry), `packages/game-core` (Vitest; from Phase 3 PR 1: the `GameModule` contract, rng, economy, elo, guardrail, settlement, `dev_tap`, registry), `supabase/` (config, pgTAP smoke test, `api` Edge Function with `/health`), CI, devcontainer, EAS profiles. ADRs 0001 (shared code), 0002 (versions), 0003 (API auth), 0004 (match engine rules). |
-| **Next step** | Phase 3 PR 4 (`feat/api-matches`, tasks 3.5 and most of 3.8), on Catcher's go-ahead; the human steps below for Phase 0 and the 1.4 / 1.5 phone tests. |
+| **Next step** | Push `feat/api-matches` and open its PR (waits on Catcher), then Phase 3 PR 5 (`feat/api-sweep`, migration 0005, task 3.6 and the rest of 3.8); the human steps below for Phase 0 and the 1.4 / 1.5 phone tests. |
 | **Workstream owners** | Not yet assigned (§11.2: A Backend & economy · B App shell & social · C Games · D AI & content) |
 
 **Phase 0 progress** (everything is merged into `chore/scaffold`, which is PR #5 into `main`)
@@ -64,7 +64,10 @@ A friends-only mobile app where two players stake the same amount of **virtual c
 - ADR 0004 adds to §8 (a 3 s countdown before every round; a forfeit ends the match at once), makes `dev_tap` rated, gives the sweep its own secret and renumbers the later migrations (content is 0006, quick-match 0007). Tell the team.
 
 - **PR 2** (`feat/db-matches`, task 3.3): migration 0003 (`matches`, `match_secrets`, `match_players`, `match_actions`, `ratings`, `integrity_flags`, RLS, the five `games` rows, `match_view_for`, `get_match_view`, `get_my_match_views`). pgTAP 240/240. Merged as #29.
-- **PR 3** (`feat/db-match-functions`, task 3.4): migration 0004 (`lock_stake`, `settle_match`, `refund_match`, the challenge functions, the round functions, `settle_context`). pgTAP 378/378; the randomized ledger test now runs challenges, accepts, settlements, draws, forfeits and voids. Merged as #30. Its ledger test still computes the fee by hand; PR 4 switches it to `settleAmounts`.
+- **PR 3** (`feat/db-match-functions`, task 3.4): migration 0004 (`lock_stake`, `settle_match`, `refund_match`, the challenge functions, the round functions, `settle_context`). pgTAP 378/378; the randomized ledger test now runs challenges, accepts, settlements, draws, forfeits and voids. Merged as #30.
+- **PR 4** (`feat/api-matches`, task 3.5 and most of 3.8): `POST /challenges`, `/challenges/:id/respond`, `/challenges/:id/cancel`, `GET /matches/:id`, `POST /matches/:id/start`, `/action`, `/forfeit`; inline settlement (`lib/match-engine.ts`), the guardrail, four pushes, `apiGet` in the app. Deno: 74 unit + 103 integration. Smoke-tested through the served function. Committed locally; not pushed, no PR yet. Task 3.8 stays unticked until PR 5 (expire and the sweep cases).
+- Through the API a forfeit settles the match at once, so "both forfeited → void" only happens in the sweep (neither played in time). PR 5 covers it.
+- A tapped challenge or match push opens Home until the match screens exist (PRs 6 and 7): see `use-push-registration.ts`.
 
 - **`demo/mvp` is reference only** (the 2026-11-11 presentation slice: wallet, `dev_tap` match, demo bot). Never merge it; Phases 2 and 3 redo that work with tests first and review.
 
@@ -214,6 +217,8 @@ pnpm dlx eas-cli@27.4.1 <cmd>               # (in apps/mobile) EAS CLI. Not a de
 - `EXPO_ACCESS_TOKEN` (optional API secret) is only needed if the team turns on Expo's enhanced push security.
 - Format function code with Prettier (`pnpm format`), never `deno fmt`: it rewrites every file to double quotes.
 - A plain `raise exception '…'` in plpgsql also has SQLSTATE `P0001`. An API error code is told apart from an internal refusal by its message, never by the SQLSTATE.
+- Match integration tests use `friendsPair` and `FAST_GAMES` from `integration/match-helpers.ts`: the real `dev_tap` with a 600 ms window and no countdown. `AppDeps.games` and `AppDeps.roundLeadMs` are the seams.
+- The match routes never read a score from a request. A new game only needs a registry entry (`AppDeps.games`): the routes call `validate`, `apply`, `score` and `isFinished` on it.
 - Replay a failed ledger invariant run with `LEDGER_SEED=<n> deno task test:integration`; `LEDGER_STEPS=<n>` changes its length.
 - Tests share one local database: never read "all rows" of a table through supabase-js, the API caps a response at 1,000 rows. Filter by the ids the test created.
 - `pnpm dev:api:auth` now also runs Realtime: the Wallet tab's live balance needs it.

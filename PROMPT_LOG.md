@@ -456,3 +456,23 @@ One entry per AI-assisted PR, using the template in `ROADMAP.md` Appendix B. Eac
   - Runs: `LEDGER_SEED=1` and three random seeds (2103431654, 786652559, 736387895), 1,000 steps each, 15 to 17 s.
 - **Tests added:** `040_challenge_flow.test.sql` (42), `041_settle_refund.test.sql` (48), `042_round_functions.test.sql` (48); pgTAP total 378. The invariant test gained eight operations.
 - **Share:** mostly AI
+
+## 2026-11-11 · Phase 3 PR 4: challenge and match routes with inline settlement
+- **Author:** Catcher
+- **Tool / model:** Claude Code (Claude Fable 5.2), a session started from the main session.
+- **Prompt:** "Start PR 4" (`feat/api-matches`, task 3.5 and most of 3.8, from `docs/plans/phase-3-match-engine.md`).
+- **What the AI produced:** `routes/challenges.ts`, `routes/matches.ts`, `lib/match-engine.ts` (context, round-over, settle loop, guardrail), `lib/match-context.ts` (parsers), `lib/match-pushes.ts`, `lib/ids.ts`; the contract types and 17 error codes; `integration/match-helpers.ts`, `challenges.test.ts` (12 tests), `matches.test.ts` (19 tests); unit tests for the parsers, pushes, ids and the settle loop; `apiGet` and the new paths in the app; the match routes in the app's push allowlist.
+- **What we changed and why:**
+  - Tests first: the parser, push and integration tests were written and seen failing (31 integration tests failed on missing routes) before the routes existed.
+  - **The plan's "both forfeit → void" test cannot happen through the API.** A forfeit settles the match at once (ADR 0004), so the second player's forfeit gets `match_not_active`. Both players are only forfeited together by the sweep. The test forfeits both through the SQL function, as the sweep will, and checks that the next read voids and refunds; a second test checks the API behaviour.
+  - The plan's test round of 300 ms left about 20 ms of slack for four taps. The helpers use 600 ms.
+  - `parseSettleContext` allows a match with no player rows (a pending challenge); the plan's type had no room for it.
+  - `respond` checks `not_recipient` before the guardrail, so the challenger never gets a guardrail answer about their own challenge.
+  - The app: the plan only widened the push allowlist. A tap on a match push would have navigated to a screen that does not exist until PRs 6 and 7, so the tap opens Home for now.
+  - `errors.test.ts` had a test that `insufficient_funds` is hidden as `internal`. It is an API code now (409); the test checks `ledger_unbalanced` and `ledger_bad_entry` instead, and a new test checks that the match functions' own refusals stay hidden.
+  - The ledger test now takes the fee from `settleAmounts` (it could not before PR 1 was merged).
+  - Smoke test through the served function with the real 5 s window and 3 s countdown: countdown 2,999 ms, a tap during it `round_not_started`, a forged tap `invalid_action`, 5 taps against 3, winner 1,040, loser 950, house +10, ratings 1220 / 1180, `ledger_invariant()` 0.
+  - Seen in the smoke test: a round that ends by time gets `finished_at` when the server next hears from the player, capped at the deadline, not at the moment the window closed. Nothing reads it yet.
+  - Not done: the plan asks to read the Hono 4.13 and supabase-js 2.118 docs and link them. The routes follow the patterns already in this repo (`c.req.param`, `rpc()` errors by `code` and `message`), and the tests exercise both; no docs were read.
+- **Tests added:** Deno unit 37 → 74; integration 72 → 103; app 70 → 71.
+- **Share:** mostly AI
