@@ -7,7 +7,9 @@ import { useEffect } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { SessionProvider, useSession } from '@/auth/session-provider';
+import { useMatchesSync } from '@/hooks/use-matches';
 import { useMyProfile } from '@/hooks/use-my-profile';
+import { useWalletSync } from '@/hooks/use-wallet';
 import { queryClient } from '@/lib/query-client';
 import { initSentry, isSentryEnabled } from '@/lib/sentry';
 
@@ -43,6 +45,12 @@ function RootNavigator() {
   const hasProfile = signedIn && profile.isSuccess && profile.data !== null;
   // Auth is known and, when signed in, the profile query has settled (found, missing or failed).
   const ready = auth.status === 'signedOut' || (signedIn && !profile.isPending);
+
+  // Follow my balance and my matches over Realtime for as long as I am signed in. They live
+  // here and not in the tabs layout, because a deep link or a cold start can open a match or a
+  // result with the tabs never mounted. Both do nothing while signed out.
+  useWalletSync();
+  useMatchesSync();
 
   useEffect(() => {
     if (ready) void SplashScreen.hideAsync();

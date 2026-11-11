@@ -530,3 +530,19 @@ One entry per AI-assisted PR, using the template in `ROADMAP.md` Appendix B. Eac
   - Not tested in the app: Forfeit, killing the app mid-round (the resume path), airplane mode ("Connection lost" / Try again), Rematch, large font sizes, and two real phones (H5).
 - **Tests added:** `server-clock.test.ts` (6), `action-queue.test.ts` (17), one `matchRoute` case; app total 94 → 118. Manual iOS run: `docs/evidence/phase-3/3.7-ios-07..13`.
 - **Share:** mostly AI
+
+## 2026-11-11 · Phase 3 follow-up: untested app paths and a cold-start sync fix
+- **Author:** Catcher
+- **Tool / model:** Claude Code (Claude Fable 5.2), a session started from the main session.
+- **Prompt:** "Test them" (the four app paths PR 7 listed as not tested: forfeit, killing the app mid-round, airplane mode, Rematch).
+- **What the AI produced:** a simulator run of the four paths, and a fix on `fix/match-sync-cold-start`: `useMatchesSync` and `useWalletSync` moved from `(tabs)/_layout.tsx` to the root layout; the results screen refetches on focus; no score dashes for a forfeit nobody played; one line of "Connection lost" copy.
+- **What we changed and why:**
+  - **Bug found by the test:** after killing the app mid-round and reopening it with a deep link, the result said "Waiting for @bob" and stayed that way after bob finished. The Realtime subscription was mounted in the tabs layout, and a deep link on a cold start opens the result with the tabs never mounted. After the fix the same run changed to "You lost" by itself.
+  - Rematch: opens New Challenge with the friend chosen and the stake at the minimum (10), not the last match's 50.
+  - Forfeit: confirmation, then "You lost · You forfeited", −10 coins, rating 1172 → 1155; bob was paid 18.
+  - Kill mid-round: the app was killed 1 s into the round and relaunched; by the time it was back the 5 s were over. It asked the server to close the round and showed the result. Resuming into a round that is still running could not be seen with a 5 s game.
+  - Connection lost: the API gateway was paused before Start; after the 10 s timeout the screen showed "Connection lost"; after unpausing, Try again ran a normal round (2 taps counted). The copy said the round "keeps running on the server", which is not known when `/start` itself never arrived; it now says "If your round has started".
+  - A real airplane-mode switch and a drop in the middle of a round (after `/start` succeeded) were not tested.
+  - Database after the run: `ledger_invariant()` 0.
+- **Tests added:** none (layout and copy changes; the 118 app tests still pass). Manual iOS run: `docs/evidence/phase-3/3.7-ios-14-results-forfeit.png`, `3.7-ios-15-connection-lost.png`.
+- **Share:** mostly AI

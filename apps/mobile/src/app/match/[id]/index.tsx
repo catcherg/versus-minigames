@@ -209,7 +209,8 @@ function Match({ id }: { id: string }) {
         <View style={styles.center}>
           <Text style={styles.title}>Connection lost</Text>
           <Text style={styles.note}>
-            Your round keeps running on the server. Trying again never restarts the clock.
+            If your round has started, it keeps running on the server. Trying again never restarts
+            the clock.
           </Text>
           <Pressable
             style={({ pressed }) => [styles.button, styles.wide, pressed && styles.pressed]}
