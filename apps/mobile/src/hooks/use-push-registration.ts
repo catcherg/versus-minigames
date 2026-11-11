@@ -7,7 +7,7 @@ import { useSession } from '@/auth/session-provider';
 import { FRIENDS_KEY } from '@/hooks/use-friends';
 import { MATCHES_KEY } from '@/hooks/use-matches';
 import { registerPushToken, watchPushToken } from '@/lib/push';
-import { matchIdOf, notificationRoute } from '@/lib/push-logic';
+import { notificationRoute } from '@/lib/push-logic';
 
 /**
  * Everything push-related for a signed-in user with a profile. Call it from the tabs layout:
@@ -49,11 +49,9 @@ export function usePushRegistration(): void {
       router.navigate(route);
       return;
     }
-    // A challenge or match push. The match and results screens arrive with the second half of
-    // task 3.7; until then every match push opens the challenge screen for that match.
+    // A challenge or match push. Each of those screens sends the person on if the match has
+    // moved to another stage since the push was sent.
     void queryClient.invalidateQueries({ queryKey: MATCHES_KEY });
-    const matchId = matchIdOf(route);
-    if (matchId) router.navigate(`/challenge/${matchId}`);
-    else router.navigate('/');
+    router.navigate(route);
   }, [lastResponse, queryClient, router]);
 }

@@ -3,6 +3,8 @@
 import type { GameId } from '@versus/game-core';
 import type { ComponentType } from 'react';
 
+import { DevTapGame } from './dev-tap/dev-tap-game';
+
 export type GameRendererProps = {
   publicConfig: unknown;
   publicState: unknown;
@@ -20,16 +22,18 @@ export type ClientGame = {
   name: string;
   /** Hidden in production builds. */
   devOnly: boolean;
+  /** One line on how to play, shown before the round starts. */
+  howTo: string;
   Renderer: ComponentType<GameRendererProps>;
 };
 
-// Stub until the match screen lands (task 3.7, second half).
-function NoRenderer() {
-  return null;
-}
-
 export const CLIENT_GAMES: Partial<Record<GameId, ClientGame>> = {
-  dev_tap: { name: 'Tap Race', devOnly: true, Renderer: NoRenderer },
+  dev_tap: {
+    name: 'Tap Race',
+    devOnly: true,
+    howTo: 'Tap the circle as many times as you can in 5 seconds.',
+    Renderer: DevTapGame,
+  },
 };
 
 /** The client entry for a game id, or null when this build cannot show the game. */

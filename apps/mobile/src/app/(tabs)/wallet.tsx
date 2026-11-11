@@ -1,4 +1,4 @@
-import { useFocusEffect } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
 import {
   ActivityIndicator,
@@ -29,8 +29,9 @@ function refillError(error: unknown): string {
 }
 
 function HistoryItem({ row }: { row: HistoryRow }) {
-  return (
-    <View style={styles.row}>
+  const router = useRouter();
+  const content = (
+    <>
       <View style={styles.rowText}>
         <Text style={styles.rowLabel}>{historyLabel(row.kind, row.amount)}</Text>
         <Text style={styles.rowDate}>{formatWhen(new Date(row.createdAt))}</Text>
@@ -38,7 +39,22 @@ function HistoryItem({ row }: { row: HistoryRow }) {
       <Text style={[styles.rowAmount, row.amount < 0 ? styles.minus : styles.plus]}>
         {formatCoins(row.amount, { signed: true })}
       </Text>
-    </View>
+    </>
+  );
+  // A coin movement that belongs to a match opens that match. The match screens send the
+  // person on to the right stage (challenge, match or result).
+  const { matchId } = row;
+  if (!matchId) return <View style={styles.row}>{content}</View>;
+  return (
+    <Pressable
+      style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
+      onPress={() => router.push(`/match/${matchId}/results`)}
+      accessibilityRole="button"
+      accessibilityHint="Opens the match"
+      testID={`wallet-row-match-${row.id}`}
+    >
+      {content}
+    </Pressable>
   );
 }
 
@@ -149,6 +165,7 @@ const styles = StyleSheet.create({
   refillNote: { fontSize: 15, opacity: 0.6, textAlign: 'center' },
   error: { fontSize: 15, color: '#C62828', textAlign: 'center' },
   sectionTitle: { fontSize: 14, fontWeight: '700', opacity: 0.6, textTransform: 'uppercase' },
+  rowPressed: { opacity: 0.5 },
   row: {
     flexDirection: 'row',
     alignItems: 'center',

@@ -513,3 +513,20 @@ One entry per AI-assisted PR, using the template in `ROADMAP.md` Appendix B. Eac
   - Not tested: the guardrail alert (it needs ratings 300 apart), a tapped push (push is off until `eas init`), large font sizes, the no-friends and not-enough-coins states. No docs were read for expo-router or TanStack Query; the screens follow the patterns already in the app.
 - **Tests added:** `match-view.test.ts` (21), two `matchIdOf` cases in `push-logic.test.ts`; app total 71 → 94. Manual iOS run: `docs/evidence/phase-3/3.7-ios-01..06`.
 - **Share:** mostly AI
+
+## 2026-11-11 · Phase 3 PR 7: match screen, dev_tap and results
+- **Author:** Catcher
+- **Tool / model:** Claude Code (Claude Fable 5.2), a session started from the main session.
+- **Prompt:** "Start PR 7" (`feat/app-match`, second half of task 3.7, from `docs/plans/phase-3-match-engine.md`).
+- **What the AI produced:** `lib/server-clock.ts`, `lib/action-queue.ts`, `hooks/use-match-round.ts`, `games/dev-tap/dev-tap-game.tsx`, `match/[id]/index.tsx`, `match/[id]/results.tsx`, `matchRoute()`, the API calls (`fetchMatch`, `startMatch`, `sendAction`, `forfeitMatch`), wallet history rows that open their match, and the route switches PR 6 left for this PR.
+- **What we changed and why:**
+  - Tests first: `server-clock.test.ts` and `action-queue.test.ts` (23 tests) failed on the missing modules, then passed.
+  - Beyond the plan's queue rules: `not_playing` also ends the round, and an input refused as `round_not_started` is dropped without stopping the queue (it used no `seq`).
+  - The number in the tap circle is the server's count from its last answer, so the player sees what will be scored. The app sends `{ type: 'tap' }` and nothing else.
+  - Leaving mid-round: the plan asks for a confirmation on every way out. Here the back button and the back swipe are off while the clock runs, and a "Leave" link asks first. No `beforeRemove` handler, because the pinned navigation API for it was not checked.
+  - The rules text was re-read against the engine (a forfeit ends the match at once; the score stands when time runs out). No sentence is wrong and no rule changed meaning, so `RULES_VERSION` stays 1. The 3 s countdown is on the match screen, not in the rules.
+  - **A mistake in my own testing, not in the app:** the first three simulator rounds scored 0. A round is over 8 s after Start, and each tool turn takes longer than that, so my taps arrived after the window. The app reported it correctly each time ("You scored 0", then "You lost" with the server's numbers). With Start, a wait and the taps in one turn, three taps reached the server and were counted.
+  - Simulator run against a second user driven with `curl`: (a) bob played first: the brief says "Bob has already played" and shows no score for him; (b) ava's round with 3 counted taps, then bob with 0: "You won", 3–0, +40 coins, pot 100 · fee 10, rating 1146 → 1172; house 26 → 36; `ledger_invariant()` 0; Wallet 910 with "Match won +90" and "Stake locked −50"; (c) a result that was "Waiting for @bob" changed to "You lost" by itself when bob finished; (d) a wallet row opens its match; (e) accepting a challenge goes straight to the match brief.
+  - Not tested in the app: Forfeit, killing the app mid-round (the resume path), airplane mode ("Connection lost" / Try again), Rematch, large font sizes, and two real phones (H5).
+- **Tests added:** `server-clock.test.ts` (6), `action-queue.test.ts` (17), one `matchRoute` case; app total 94 → 118. Manual iOS run: `docs/evidence/phase-3/3.7-ios-07..13`.
+- **Share:** mostly AI

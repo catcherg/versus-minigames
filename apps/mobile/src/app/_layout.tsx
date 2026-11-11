@@ -96,6 +96,14 @@ function RootNavigator() {
           name="challenge/[id]"
           options={{ headerTitle: 'Challenge', headerBackTitle: 'Back' }}
         />
+        <Stack.Screen
+          name="match/[id]/index"
+          options={{ headerTitle: 'Match', headerBackTitle: 'Back' }}
+        />
+        <Stack.Screen
+          name="match/[id]/results"
+          options={{ headerTitle: 'Result', headerBackTitle: 'Back' }}
+        />
       </Stack.Protected>
       {/* Outside every guard: an invite link must open in any sign-in state. */}
       <Stack.Screen name="i/[code]" options={{ headerTitle: 'Invite', headerBackTitle: 'Back' }} />

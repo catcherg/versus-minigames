@@ -147,6 +147,16 @@ export function homeSections(views: MatchView[]): HomeSections {
   return out;
 }
 
+/** The screen a match opens: the challenge while it is pending, the match on my turn, else results. */
+export function matchRoute(
+  view: MatchView,
+): `/challenge/${string}` | `/match/${string}` | `/match/${string}/results` {
+  if (view.status === 'pending') return `/challenge/${view.id}`;
+  const myTurn = view.me.status === 'waiting' || view.me.status === 'playing';
+  if (view.status === 'active' && myTurn) return `/match/${view.id}`;
+  return `/match/${view.id}/results`;
+}
+
 export type Outcome = {
   kind: 'won' | 'lost' | 'draw' | 'void';
   myScore: number | null;
