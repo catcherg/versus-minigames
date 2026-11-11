@@ -43,7 +43,13 @@ export function usePushRegistration(): void {
     const route = notificationRoute(lastResponse.notification.request.content.data);
     Notifications.clearLastNotificationResponse();
     if (!route) return;
-    void queryClient.invalidateQueries({ queryKey: FRIENDS_KEY });
-    router.navigate(route);
+    if (route === '/friends') {
+      void queryClient.invalidateQueries({ queryKey: FRIENDS_KEY });
+      router.navigate(route);
+      return;
+    }
+    // Challenge and match pushes (Phase 3). Their screens arrive with tasks 3.7 (PRs 6 and 7);
+    // until then a tap opens Home instead of a route that does not exist yet.
+    router.navigate('/');
   }, [lastResponse, queryClient, router]);
 }

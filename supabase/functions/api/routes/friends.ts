@@ -6,19 +6,13 @@ import type {
 } from '../contract.ts';
 import type { ApiEnv, AppDeps } from '../deps.ts';
 import { ApiFailure, failureFromDb } from '../errors.ts';
+import { readUuid } from '../lib/ids.ts';
 import { readJsonObject, requireUser } from '../middleware.ts';
 
 // A loose cap that only rejects nonsense early. request_friend() normalizes and looks it up.
 const MAX_USERNAME_INPUT = 64;
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-function readUserId(body: Record<string, unknown>): string {
-  const { userId } = body;
-  if (typeof userId !== 'string' || !UUID.test(userId)) {
-    throw new ApiFailure('bad_request', 'userId must be a UUID');
-  }
-  return userId;
-}
+const readUserId = (body: Record<string, unknown>): string => readUuid(body.userId, 'userId');
 
 /** The SQL functions return jsonb. Anything that is not the expected shape is an internal error. */
 function asRecord(data: unknown): Record<string, unknown> {

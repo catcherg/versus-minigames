@@ -37,12 +37,25 @@ Deno.test('every route except GET /api/health requires a bearer token', async ()
     (r) => r.method !== 'ALL' && !(r.method === 'GET' && r.path.startsWith('/api/health')),
   );
   assert(routes.length > 0);
+  // The match routes are in the table, including the one GET that needs a token.
+  for (const expected of [
+    'POST /api/challenges',
+    'GET /api/matches/:id',
+    'POST /api/matches/:id/action',
+  ]) {
+    assert(
+      routes.some((r) => `${r.method} ${r.path}` === expected),
+      `${expected} is mounted`,
+    );
+  }
   for (const r of routes) {
     const path = r.path.replaceAll(/:\w+/g, crypto.randomUUID());
     for (const auth of [undefined, 'Bearer not-a-jwt', 'Basic abc', 'Bearer ']) {
       const headers: Record<string, string> = { 'Content-Type': 'application/json' };
       if (auth) headers.Authorization = auth;
-      const res = await app.request(path, { method: r.method, headers, body: '{}' });
+      // A GET request cannot carry a body.
+      const body = r.method === 'GET' ? undefined : '{}';
+      const res = await app.request(path, { method: r.method, headers, body });
       assertEquals(res.status, 401, `${r.method} ${r.path} with ${auth ?? 'no token'}`);
       assertEquals((await res.json()).error.code, 'unauthorized');
     }
