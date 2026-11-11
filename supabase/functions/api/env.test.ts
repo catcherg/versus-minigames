@@ -76,3 +76,18 @@ Deno.test('readServerEnv reads the optional invite base URL', () => {
     'https://example.test',
   );
 });
+
+Deno.test('readServerEnv reads the sweep secret, or null when it is unset', () => {
+  const keys = { ...URL, SUPABASE_SECRET_KEY: 'sb_secret', SUPABASE_PUBLISHABLE_KEY: 'sb_pub' };
+  assertEquals(readServerEnv(getter(keys)).sweepSecret, null);
+  assertEquals(readServerEnv(getter({ ...keys, SWEEP_SECRET: '' })).sweepSecret, null);
+  assertEquals(
+    readServerEnv(getter({ ...keys, SWEEP_SECRET: 'sweep-value' })).sweepSecret,
+    'sweep-value',
+  );
+});
+
+Deno.test('readServerEnv errors never contain the sweep secret', () => {
+  const err = assertThrows(() => readServerEnv(getter({ ...URL, SWEEP_SECRET: 'sweep-value' })));
+  assert(err instanceof Error && !err.message.includes('sweep-value'));
+});

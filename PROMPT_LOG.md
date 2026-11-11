@@ -476,3 +476,22 @@ One entry per AI-assisted PR, using the template in `ROADMAP.md` Appendix B. Eac
   - Not done: the plan asks to read the Hono 4.13 and supabase-js 2.118 docs and link them. The routes follow the patterns already in this repo (`c.req.param`, `rpc()` errors by `code` and `message`), and the tests exercise both; no docs were read.
 - **Tests added:** Deno unit 37 → 74; integration 72 → 103; app 70 → 71.
 - **Share:** mostly AI
+
+## 2026-11-11 · Phase 3 PR 5: the sweep and its pg_cron schedule
+- **Author:** Catcher
+- **Tool / model:** Claude Code (Claude Fable 5.2), a session started from the main session.
+- **Prompt:** "Start PR 5" (`feat/api-sweep`, task 3.6 and the rest of 3.8, from `docs/plans/phase-3-match-engine.md`).
+- **What the AI produced:** `supabase/migrations/0005_sweep.sql` (`sweep_due`, `invoke_sweep`, the `versus-sweep` cron job), pgTAP `050_sweep` (34), `routes/internal.ts` with `requireSweepSecret`, `ServerEnv.sweepSecret` and `AppDeps.sweepSecret`, `routes/internal.test.ts`, `integration/sweep.test.ts` (7), the README section "Scheduled sweep", the ADR 0003 note.
+- **What we changed and why:**
+  - Before writing SQL, the extensions were checked in the local image: `pg_cron` 1.6.4 and `pg_net` 0.20.4 are available, Vault 0.3.1 is installed, and the real signatures of `cron.schedule`, `net.http_post` and `vault.create_secret` match the plan. The Supabase docs the plan asks for were not read; the database itself was the reference.
+  - Tests first: `050_sweep` failed on the missing function, then passed with the plan's SQL.
+  - **Changed from the plan:** steps 2 and 3 of `sweep_due` updated players through an unlocked join on `matches`, so a match being settled at that instant could still have a player marked forfeited. They now take a shared lock on each match first and skip a locked one. This cannot be tested in pgTAP (one session); it is by reading.
+  - `net.http_request_queue` is readable by `authenticated` in the local image, which confirms why the sweep must not send the service key (ADR 0004).
+  - pgTAP beyond the plan: with both Vault secrets set, `invoke_sweep` queues one POST to `/internal/sweep` carrying only the sweep secret.
+  - One integration test expectation was wrong, not the code: a player who has finished may see the opponent's score so far, even while the opponent is still in their round (§3.11).
+  - Added a test the plan did not list: a match with both rounds finished and no settlement is picked up by the sweep with no time passing.
+  - The ledger test now closes the matches it opened (cancel or void), so the sweep tests do not inherit hundreds of them.
+  - **Real schedule, locally:** with a generated `SWEEP_SECRET` in the git-ignored `supabase/functions/.env` and the two Vault secrets, a back-dated challenge and an unplayed match were closed 14 s later: `cron.job_run_details` "succeeded", `net._http_response` 200 `{"expired":1,"settled":0,"voided":1,"failed":0}`, both players back at 1,000, `ledger_invariant()` 0. Both `kong` and the container name resolve from the database container. The file and the Vault secrets were removed afterwards.
+  - Not tested: the hosted projects (they do not exist yet), and a sweep under real concurrency.
+- **Tests added:** pgTAP 378 → 412; Deno unit 74 → 82; integration 103 → 110.
+- **Share:** mostly AI

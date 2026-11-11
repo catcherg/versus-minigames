@@ -31,7 +31,7 @@ ADR 0001 left `[functions.api] verify_jwt = false` as a Phase 0 shortcut so `GET
 
 - Every new route attaches `requireUser(deps)` on the route itself. The route-table test catches one that forgets.
 - An API key (publishable or secret) sent as a bearer token is rejected on user routes; an integration test covers this.
-- `/internal/sweep` (task 3.6) will check the secret key in code, with its own middleware and its own exemption in the route-table test. That change needs this ADR updated.
+- `/internal/sweep` (task 3.6, added 2026-11-11) does not use `requireUser`: `pg_cron` has no user token. It has its own middleware, `requireSweepSecret` (`routes/internal.ts`), which accepts only the sweep secret (`SWEEP_SECRET`, ADR 0004), not the service key and not a user token, and refuses everyone when no secret is configured. The route-table test needs no exemption: without the secret the route answers `401` like every other route.
 - The app sends the user's access token as `Authorization: Bearer …` to `api`, and its env var is named `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (Phase 1 PR 3).
 - Locally the function runs on the legacy key names (the third fallback), because the runtime sets nothing else. If Supabase removes them from the runtime, the first two fallbacks already cover the new names.
 - With symmetric signing keys, every protected request costs one extra call to the Auth server. On a hosted project with asymmetric keys the check is local. Moving `dev` and `demo` to asymmetric keys is a dashboard step for a human.

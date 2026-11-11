@@ -550,6 +550,27 @@ export async function runInvariant(
     counts[op.name] = (counts[op.name] ?? 0) + 1;
     await check(admin, model, start, `${tag} ${op.name}`);
   }
+  // Close what this run opened, so later tests (the sweep) do not inherit hundreds of matches:
+  // cancel the pending challenges, and void the active matches the way the sweep would.
+  for (const match of [...model.matches]) {
+    const tag = `seed ${seed} run ${run} cleanup ${match.id}`;
+    if (match.status === 'pending') {
+      const args = { p_match_id: match.id, p_user_id: match.a.id };
+      assertEquals(await call(admin, 'cancel_challenge', args, tag), true, tag);
+      match.a.balance += match.stake;
+      closeMatch(model, match);
+    } else {
+      for (const player of [match.a, match.b]) {
+        const args = { p_match_id: match.id, p_user_id: player.id };
+        assertEquals(await call(admin, 'forfeit_player', args, tag), true, tag);
+      }
+      const args = { p_match_id: match.id, p_new_status: 'void' };
+      assertEquals(await call(admin, 'refund_match', args, tag), true, tag);
+      modelRefundBoth(model, match);
+    }
+  }
+  await check(admin, model, start, `seed ${seed} run ${run} after cleanup`);
+  assertEquals(model.matches.length, 0);
   // Every coin this run issued is with a player, with the house, or in an open match's escrow.
   assertEquals(
     model.players.reduce((sum, p) => sum + p.balance, 0) +

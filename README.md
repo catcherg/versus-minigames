@@ -102,6 +102,42 @@ The repo ships a devcontainer (`.devcontainer/`). It has Node 26, pnpm 12.16.1, 
 
 Codespaces on this private repo use the creator's own monthly allowance, and a 4-core machine uses it four times as fast as a 1-core one. Stop the Codespace when you're done.
 
+### Scheduled sweep
+
+Every minute `pg_cron` runs `public.invoke_sweep()`, which posts to `POST /api/internal/sweep`. That route does what time decides on its own (ROADMAP §8 timers): it expires challenges nobody answered in 24 h (the stake goes back), closes rounds whose deadline passed (the score stands), forfeits players who never started within their 24 h, and then settles or voids the matches that can now close.
+
+**It is off wherever its secrets are missing**, which is the default for local, test and CI databases. Matches still settle inline when players act; only the time-based steps wait. It needs three values, set by a person, and the same secret in two places:
+
+| Where | Name | Value |
+|---|---|---|
+| Function secret | `SWEEP_SECRET` | A long random string you generate (`openssl rand -hex 24`). Never commit it. |
+| Vault (database) | `sweep_secret` | The same string. |
+| Vault (database) | `api_url` | The function's URL as the database reaches it, without a trailing slash. |
+
+Local (`pnpm dev:api:auth` running):
+
+```bash
+printf 'SWEEP_SECRET=%s\n' "$(openssl rand -hex 24)" > supabase/functions/.env   # git-ignored; restart dev:api:auth after
+```
+
+Then in SQL as `postgres` (Studio's SQL editor, or `docker exec -it supabase_db_versus-minigames psql -U postgres`):
+
+```sql
+select vault.create_secret('http://kong:8000/functions/v1/api', 'api_url');
+select vault.create_secret('<the same value as SWEEP_SECRET>', 'sweep_secret');
+```
+
+`pnpm exec supabase db reset` removes both Vault secrets again.
+
+Hosted (`dev`, `demo`): `pnpm exec supabase secrets set SWEEP_SECRET=<value>`, then run the two `vault.create_secret` calls in the project's SQL editor with `api_url` = `https://<project-ref>.supabase.co/functions/v1/api`. To change a value later, use `vault.update_secret`.
+
+To see whether it ran:
+
+```sql
+select status, return_message, start_time from cron.job_run_details order by start_time desc limit 5;
+select status_code, created from net._http_response order by created desc limit 5;   -- 200 = the route ran, 401 = the two secrets differ
+```
+
 ### More
 
 - [`docs/dev-environments.md`](docs/dev-environments.md): local vs. hosted `dev` vs. `demo`, how phones connect, the secrets rules, and the Codespace onboarding test.
