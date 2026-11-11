@@ -9,7 +9,9 @@ const MAX_BATCH = 100;
 const DEFAULT_TIMEOUT_MS = 3_000;
 
 /** `data.url` is an in-app route. The app only follows routes from its own allowlist. */
-export type PushNotification = { title: string; body: string; data: { url: '/friends' } };
+export type PushRoute =
+  '/friends' | `/challenge/${string}` | `/match/${string}` | `/match/${string}/results`;
+export type PushNotification = { title: string; body: string; data: { url: PushRoute } };
 
 export interface TokenStore {
   listTokens(userIds: string[]): Promise<string[]>;

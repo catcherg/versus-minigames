@@ -1,17 +1,27 @@
 // Pure module: no React Native or Expo imports, so Vitest can run it in Node.
 
-/** In-app routes a notification may open. Must match PushNotification in _shared/push.ts. */
-const ALLOWED_ROUTES = ['/friends'] as const;
-export type NotificationRoute = (typeof ALLOWED_ROUTES)[number];
+/** In-app routes a notification may open. Must match PushRoute in _shared/push.ts. */
+export type NotificationRoute =
+  '/friends' | `/challenge/${string}` | `/match/${string}` | `/match/${string}/results`;
+
+const ID = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}';
+const ROUTE_PATTERNS = [
+  /^\/friends$/,
+  new RegExp(`^/challenge/${ID}$`, 'i'),
+  new RegExp(`^/match/${ID}$`, 'i'),
+  new RegExp(`^/match/${ID}/results$`, 'i'),
+];
 
 /**
  * The route a tapped notification should open, or null. Notification data comes from outside
- * the app, so only exact matches from the allowlist are followed, never an arbitrary link.
+ * the app, so only these exact shapes are followed (a fixed path, or a path with a match id),
+ * never an arbitrary link.
  */
 export function notificationRoute(data: unknown): NotificationRoute | null {
   if (typeof data !== 'object' || data === null) return null;
   const { url } = data as { url?: unknown };
-  return ALLOWED_ROUTES.find((route) => route === url) ?? null;
+  if (typeof url !== 'string') return null;
+  return ROUTE_PATTERNS.some((pattern) => pattern.test(url)) ? (url as NotificationRoute) : null;
 }
 
 /**

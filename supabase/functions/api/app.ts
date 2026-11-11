@@ -3,9 +3,11 @@ import { bodyLimit } from 'hono/body-limit';
 import { LIMITS } from '../_shared/game-core.ts';
 import type { ApiEnv, AppDeps } from './deps.ts';
 import { ApiFailure, errorResponse } from './errors.ts';
+import { challengesRoutes } from './routes/challenges.ts';
 import { friendsRoutes } from './routes/friends.ts';
 import { health } from './routes/health.ts';
 import { invitesRoutes } from './routes/invites.ts';
+import { matchesRoutes } from './routes/matches.ts';
 import { profileRoutes } from './routes/profile.ts';
 import { walletRoutes } from './routes/wallet.ts';
 
@@ -29,6 +31,8 @@ export function createApp(deps: AppDeps) {
   app.route('/friends', friendsRoutes(deps));
   app.route('/invites', invitesRoutes(deps));
   app.route('/wallet', walletRoutes(deps));
+  app.route('/challenges', challengesRoutes(deps));
+  app.route('/matches', matchesRoutes(deps));
 
   app.notFound((c) => errorResponse(c, new ApiFailure('not_found')));
   app.onError((err, c) => {

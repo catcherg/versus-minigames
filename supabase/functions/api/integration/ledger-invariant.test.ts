@@ -6,7 +6,7 @@
 // Replay a failure with LEDGER_SEED=<n>; change the length with LEDGER_STEPS=<n>.
 import { assert, assertEquals } from '@std/assert';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { ECONOMY, RULES_VERSION } from '../../_shared/game-core.ts';
+import { ECONOMY, RULES_VERSION, settleAmounts } from '../../_shared/game-core.ts';
 import { adminClient, LOOSE, readStack } from './stack.ts';
 
 const HOUR_MS = 3_600_000;
@@ -83,13 +83,6 @@ const pick = <T>(rnd: () => number, items: T[]): T => items[Math.floor(rnd() * i
 const { STAKE_STEP } = ECONOMY;
 // The dev_tap row in `games` (migration 0003).
 const GAME = { id: 'dev_tap', minStake: 10, maxStake: 500 };
-
-/** Pot, fee and payout, computed here and not read from the database. */
-function payout(stake: number) {
-  const pot = stake * 2;
-  const fee = Math.floor((pot * ECONOMY.FEE_BPS) / 10_000);
-  return { pot, fee, winnerReceives: pot - fee };
-}
 
 /** Calls a SQL function that must succeed and returns its result. */
 async function call<T>(
@@ -342,7 +335,8 @@ const accept: Op = {
 
 /** Pays the winner in the model and closes the match. */
 function modelWin(model: Model, match: Match, winner: Player) {
-  const { fee, winnerReceives } = payout(match.stake);
+  // game-core's numbers, not the database's: the SQL fee must agree with them.
+  const { fee, winnerReceives } = settleAmounts(match.stake);
   winner.balance += winnerReceives;
   model.house += fee;
   closeMatch(model, match);

@@ -1,4 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { GAMES, TIMERS } from '../../_shared/game-core.ts';
 import type { PushNotification, PushSender } from '../../_shared/push.ts';
 import type { AppDeps } from '../deps.ts';
 
@@ -30,6 +31,8 @@ export function fakeDeps(overrides: Partial<AppDeps> = {}): AppDeps {
     randomBytes: (length) => crypto.getRandomValues(new Uint8Array(length)),
     now: () => new Date(),
     push: recordingPush(),
+    games: GAMES,
+    roundLeadMs: TIMERS.LIVE_COUNTDOWN_MS,
     ...overrides,
   };
 }

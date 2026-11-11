@@ -3,8 +3,37 @@ import { describe, expect, it } from 'vitest';
 import { isExpoPushToken, notificationRoute, readEasProjectId } from './push-logic';
 
 describe('notificationRoute', () => {
+  const ID = '3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b';
+
   it('allows the routes the server sends', () => {
     expect(notificationRoute({ url: '/friends' })).toBe('/friends');
+    for (const url of [`/challenge/${ID}`, `/match/${ID}`, `/match/${ID}/results`]) {
+      expect(notificationRoute({ url })).toBe(url);
+    }
+    expect(notificationRoute({ url: `/match/${ID.toUpperCase()}` })).toBe(
+      `/match/${ID.toUpperCase()}`,
+    );
+  });
+
+  it('follows a match route only when it is exactly a match id', () => {
+    const bad = [
+      '/match/../debug',
+      '/match/',
+      '/match/abc',
+      `/match/${ID}/`,
+      `/match/${ID}/results?x=1`,
+      `/match/${ID}/results/extra`,
+      `/match/${ID}#x`,
+      `/match/${ID}/../../debug`,
+      `/challenge/${ID}/results`,
+      `/challenges/${ID}`,
+      `https://evil.example/match/${ID}`,
+      `//evil.example/match/${ID}`,
+      ` /match/${ID}`,
+      `/match/${ID}\n`,
+      `/match/${ID}x`,
+    ];
+    for (const url of bad) expect(notificationRoute({ url }), url).toBeNull();
   });
 
   it('returns null for anything else: a push can never open an arbitrary link', () => {

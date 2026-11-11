@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { readServerEnv } from '../_shared/env.ts';
+import { GAMES, type GameRegistry, TIMERS } from '../_shared/game-core.ts';
 import {
   createExpoPushSender,
   createSupabaseTokenStore,
@@ -20,6 +21,10 @@ export interface AppDeps {
   now(): Date;
   /** Best-effort push. Never throws. */
   push: PushSender;
+  /** The games this server can run. Injected so tests can shorten a round or switch rating off. */
+  games: GameRegistry;
+  /** Countdown between /start and the round (TIMERS.LIVE_COUNTDOWN_MS). Tests use 0 or 150. */
+  roundLeadMs: number;
 }
 
 /** Hono env: `requireUser` sets `userId` for every protected route. */
@@ -39,5 +44,7 @@ export function createDepsFromEnv(): AppDeps {
       tokens: createSupabaseTokenStore(admin),
       accessToken: env.expoAccessToken,
     }),
+    games: GAMES,
+    roundLeadMs: TIMERS.LIVE_COUNTDOWN_MS,
   };
 }
