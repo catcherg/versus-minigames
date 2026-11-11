@@ -412,6 +412,22 @@ One entry per AI-assisted PR, using the template in `ROADMAP.md` Appendix B. Eac
 - **Tests added:** none (plan only).
 - **Share:** mostly AI
 
+## 2026-11-11 · Phase 3 PR 1: game-core foundations and `dev_tap`
+- **Author:** Catcher
+- **Tool / model:** Claude Code (Claude Fable 5.2), a session started from the main session.
+- **Prompt:** "Start implementing Phase 3 … begin with PR 1 (`feat/game-core-foundations`, tasks 3.1 and 3.2)", following `docs/plans/phase-3-match-engine.md`.
+- **What the AI produced:** in `packages/game-core`: the rest of Appendix A in `config.ts`, `types.ts` (the §9.0 contract and the registry types), `rng.ts` (cyrb128 → sfc32), `economy.ts`, `elo.ts`, `guardrail.ts`, `settlement.ts`, `games/dev-tap/index.ts`, `games/registry.ts`. `feeExample` in the app now calls `settleAmounts`; the API body limit is `LIMITS.MAX_ACTION_BYTES`. ADR 0004 and the ROADMAP / `CLAUDE.md` lines it decides.
+- **What we changed and why:**
+  - Tests first: the seven test files were written from the plan and run before any module existed (77 failing, 5 passing), then the code was added until all 95 passed.
+  - The plan's `shuffle` used a destructuring swap, which does not typecheck under `noUncheckedIndexedAccess`; it is written as an explicit swap.
+  - Two settlement tests were added to the plan's list: the tiebreak is not called when the scores differ, and a finished seat with no state throws.
+  - `dev_tap` came from the `demo/mvp` module with one change: an action must be exactly `{ type: 'tap' }`, so `{ type: 'tap', taps: 99 }` is refused.
+  - The plan named a `docs/decisions/0000-template.md` that does not exist; ADR 0004 follows the shape of ADR 0003.
+  - Beyond the plan's list of ROADMAP edits, the task 3.6 text ("with the service key") was changed to the sweep secret, so it does not contradict §5.
+  - Plan Q1 (is `dev_tap` rated?) is still open; the code uses the plan's default (rated) and ADR 0004 says how to flip it.
+  - ADR 0001 check: with `pnpm dev:api` running, `curl …/api/health` answers `gameCore: 0.1.0`, and a 5,000-byte body gets `payload_too_large`, so the Deno side imports the larger package and reads `LIMITS` from it.
+- **Tests added:** `packages/game-core/test/{rng,economy,elo,guardrail,settlement,dev-tap}.test.ts` and nine new cases in `config.test.ts` (95 tests in the package).
+
 ## 2026-11-11 · Phase 3 PR 2: match schema, RLS and read functions
 - **Author:** Catcher
 - **Tool / model:** Claude Code (Claude Fable 5.2), a session started from the main session.

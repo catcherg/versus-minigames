@@ -234,7 +234,7 @@ flowchart LR
 | `POST /matches/:id/ready` | participant | Live mode: when both are ready, sets `live_start_at = now + 3 s` |
 | `POST /matches/:id/forfeit` | participant | Forfeits this player |
 | `POST /quickmatch/join` · `/poll` · `/leave` | user | Friends quick-match queue (Phase 7) |
-| `POST /internal/sweep` | `pg_cron` (service key) | Expire pending, auto-finish past deadline, forfeit past `play_by`, settle, void |
+| `POST /internal/sweep` | `pg_cron` (sweep secret, ADR 0004) | Expire pending, auto-finish past deadline, forfeit past `play_by`, settle, void |
 
 Push tokens are written directly by the app into `push_tokens` (own rows only, via RLS).
 
@@ -475,7 +475,11 @@ create table integrity_flags (
 alter table accounts    add foreign key (match_id) references matches(id);
 alter table ledger_txns add foreign key (match_id) references matches(id);
 
--- 0004_content.sql  (Phase 5; boards seeded in Phase 6)
+-- 0004_match_functions.sql  (Phase 3): the SQL functions that lock stakes, record play, settle and refund
+-- 0005_sweep.sql            (Phase 3): the sweep function and its pg_cron schedule
+-- (numbered in build order, ADR 0004)
+
+-- 0006_content.sql  (Phase 5; boards seeded in Phase 6)
 create table trivia_questions (
   id           uuid primary key default gen_random_uuid(),
   category     text not null,
@@ -496,7 +500,7 @@ create table word_race_boards (
   max_score int not null
 );
 
--- 0005_quickmatch.sql  (Phase 7)
+-- 0007_quickmatch.sql  (Phase 7)
 create table quickmatch_queue (
   user_id   uuid primary key references profiles(id) on delete cascade,
   game_id   text not null references games(id),
@@ -579,7 +583,7 @@ stateDiagram-v2
 |---|---|
 | Both finished, scores differ | Higher score wins |
 | Both finished, scores equal | Game's tiebreak decides; if still equal → draw |
-| One finished, other forfeited | Finished player wins |
+| One forfeited, other not | The other player wins at once, whether or not they have played (ADR 0004) |
 | Both forfeited | `void`, both refunded |
 | Draw | Both refunded in full, no fee; Elo score 0.5 each |
 
@@ -589,6 +593,7 @@ stateDiagram-v2
 |---|---|
 | Respond to a challenge (`respond_by`) | 24 h after creation |
 | Play your round (`play_by`) | 24 h after acceptance |
+| Round countdown | 3 s after `/start` (`started_at = now + 3 s`); an action before that is refused (ADR 0004) |
 | Round deadline (`deadline_at`) | `started_at` + game's round limit + 5 s grace |
 | Live mode: both ready | Within 120 s, otherwise the match continues as async |
 | Live countdown | 3 s (`live_start_at = now + 3 s`) |
@@ -745,7 +750,7 @@ The deck's framing: AI builds the app (build time), then AI runs inside it (run 
 - One rating per user per game, starting at 1200.
 - `E_A = 1 / (1 + 10^((R_B − R_A) / 400))`; `R_A' = round(R_A + K·(S_A − E_A))` with S = 1 / 0.5 / 0 for win/draw/loss.
 - K = 40 while `rated_games < 15`, then 20.
-- Rated: challenge and quick-match games. Unrated: practice and `dev_tap`.
+- Rated: challenge and quick-match games, in every game whose registry entry says `rated` (`dev_tap` included, ADR 0004). Unrated: practice.
 
 **B. Fair-match tools** (`game-core/src/guardrail.ts`)
 
@@ -936,13 +941,13 @@ Everyone does Phase 0 together. After task 3.1 lands the `GameModule` contract, 
 
 ### Phase 3 · Match engine, built with `dev_tap` (W2–W3)
 
-- [ ] **3.1 `game-core` foundations.** `types.ts` (§9.0), `config.ts` (Appendix A), `rng.ts`, `economy.ts` (`settleAmounts`, `expectedValue`, `breakEvenWinProbability`), `elo.ts`, `guardrail.ts`, game registry. Tests first: rng determinism, the economy and expected-value tables in §8, Elo known values (e.g. 1200 vs 1200 win with K = 40 → 1220 / 1180), guardrail boundaries at gaps of 299/300/499/500.
-- [ ] **3.2 `dev_tap` module** + tests (tap window, min interval, finish at 5 s).
+- [x] **3.1 `game-core` foundations.** `types.ts` (§9.0), `config.ts` (Appendix A), `rng.ts`, `economy.ts` (`settleAmounts`, `expectedValue`, `breakEvenWinProbability`), `elo.ts`, `guardrail.ts`, game registry. Tests first: rng determinism, the economy and expected-value tables in §8, Elo known values (e.g. 1200 vs 1200 win with K = 40 → 1220 / 1180), guardrail boundaries at gaps of 299/300/499/500.
+- [x] **3.2 `dev_tap` module** + tests (tap window, min interval, finish at 5 s).
 - [x] **3.3 Match schema.** Migration 0003 (matches, secrets, players, actions, ratings, integrity flags, and the FKs from the ledger to `matches`) with RLS; `get_match_view()`; seed the `games` rows (only `dev_tap` enabled at first).
   *Accept:* pgTAP: non-participants can't read a match; `match_secrets` unreadable by clients; opponent score redacted in async until the caller finishes.
 - [x] **3.4 Money functions.** `lock_stake`, `settle_match`, `refund_match`. Tests first: payout and fee amounts, draw refund, double settle is a no-op, settle on a non-active match fails. Extend the 2.4 invariant test.
 - [ ] **3.5 Challenge + match routes.** `/challenges` (create, respond, cancel), `/matches/:id` (get, start, action, forfeit). Settle inline when the second player finishes. Push on challenge received, opponent finished, match settled.
-- [ ] **3.6 Sweep.** `/internal/sweep` (expire pending, auto-finish past `deadline_at`, forfeit past `play_by`, settle or void) scheduled by `pg_cron` + `pg_net` every minute with the service key.
+- [ ] **3.6 Sweep.** `/internal/sweep` (expire pending, auto-finish past `deadline_at`, forfeit past `play_by`, settle or void) scheduled by `pg_cron` + `pg_net` every minute with the sweep secret (ADR 0004).
 - [ ] **3.7 App flows.** Home (incoming challenges, your turn, waiting on opponent, recent results); New Challenge (friend → game → stake); Challenge detail (accept/decline); Match host screen that loads the game renderer from `src/games/registry.ts` and handles countdown, clock sync (`serverNow` offset) and errors; Results screen (winner, scores, coin change, rating change). Realtime subscription on `matches` for status changes.
 - [ ] **3.8 API integration tests** (Deno, local Supabase): happy path; decline; cancel; expire; one forfeit; both forfeit → void; draw; parallel settle calls → exactly one settlement; replayed `seq` rejected; action after deadline rejected; non-participant rejected; insufficient balance; stake not a multiple of 5.
   *Phase accept:* two phones play a 50-coin `dev_tap` match; the winner nets +40, the loser −50, the house +10; ratings update; `ledger_invariant()` = 0.
@@ -959,7 +964,7 @@ Everyone does Phase 0 together. After task 3.1 lands the `GameModule` contract, 
 
 ### Phase 5 · Trivia + AI content pipeline + Live mode (W4)
 
-- [ ] **5.1 Content pipeline** (scripts can start in W1). Migration 0004 (`trivia_questions`, `word_race_boards`; no client access); `generate-trivia.ts` (records model + prompt version), `review-trivia.ts` (approve/edit/reject, records reviewer), seeding of approved questions. Document in `docs/ai/trivia-pipeline.md`.
+- [ ] **5.1 Content pipeline** (scripts can start in W1). Migration 0006 (`trivia_questions`, `word_race_boards`; no client access); `generate-trivia.ts` (records model + prompt version), `review-trivia.ts` (approve/edit/reject, records reviewer), seeding of approved questions. Document in `docs/ai/trivia-pipeline.md`.
   *Accept:* ≥ 300 approved questions across 6 categories, no duplicates.
 - [ ] **5.2 Question-selection CSP.** `games/trivia/select-csp.ts` per §10.4-C: ramp domains, node consistency for recently-seen, MRV, forward checking, seeded value order, node limit and relaxation order. Tests first (property tests from §10.4-C). Write-up `docs/ai/trivia-csp.md` with node counts for the three search variants.
 - [ ] **5.3 Trivia module.** `createConfig` calls the CSP, then shuffles choices by seed; reveal timing, timing rule, scoring, tiebreak (§9.3). Tests first, including timeout and the clamp rule.
@@ -980,7 +985,7 @@ Everyone does Phase 0 together. After task 3.1 lands the `GameModule` contract, 
 - [ ] **7.1 Rating display.** Per-game rating on the profile and in the friend list; rating history sparkline from `match_players.rating_after`.
 - [ ] **7.2 Fair-match UI.** Friend picker sorted by rating gap with Even/Tough/Long shot labels; guardrail warning screen with win probability; stake picker respects caps. Server enforcement already lives in `/challenges` (3.5) via `guardrail.ts`.
   *Accept:* API tests at each guardrail boundary.
-- [ ] **7.3 Friends quick-match (should).** Migration 0005 (`quickmatch_queue`), `/quickmatch/join|poll|leave`, matcher with the widening window, auto-created `active` match (live if supported).
+- [ ] **7.3 Friends quick-match (should).** Migration 0007 (`quickmatch_queue`), `/quickmatch/join|poll|leave`, matcher with the widening window, auto-created `active` match (live if supported).
   *Accept:* two queued friends are matched within 10 s; queue entries expire after 60 s; a non-friend is never matched.
 - [ ] **7.4 Expected-value display.** Win chance + expected coin result on the stake step and the accept screen, the "rating still settling" note, and the break-even and EV-guardrail explanation on the rules screen (§10.4-A). Write-up `docs/ai/expected-value.md`.
   *Accept:* the numbers on screen match `expectedValue()` for the two players' current ratings; no copy suggests a stake.

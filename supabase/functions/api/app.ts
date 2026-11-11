@@ -1,5 +1,6 @@
 import { Hono } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
+import { LIMITS } from '../_shared/game-core.ts';
 import type { ApiEnv, AppDeps } from './deps.ts';
 import { ApiFailure, errorResponse } from './errors.ts';
 import { friendsRoutes } from './routes/friends.ts';
@@ -7,9 +8,6 @@ import { health } from './routes/health.ts';
 import { invitesRoutes } from './routes/invites.ts';
 import { profileRoutes } from './routes/profile.ts';
 import { walletRoutes } from './routes/wallet.ts';
-
-/** LIMITS.MAX_ACTION_BYTES (ROADMAP §9.6). game-core's config.ts lands in task 3.1. */
-const MAX_BODY_BYTES = 4_096;
 
 export type ApiApp = ReturnType<typeof createApp>;
 
@@ -22,7 +20,7 @@ export function createApp(deps: AppDeps) {
   app.use(
     '*',
     bodyLimit({
-      maxSize: MAX_BODY_BYTES,
+      maxSize: LIMITS.MAX_ACTION_BYTES, // ROADMAP §9.6
       onError: (c) => errorResponse(c, new ApiFailure('payload_too_large')),
     }),
   );
