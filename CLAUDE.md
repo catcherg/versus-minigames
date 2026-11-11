@@ -63,6 +63,7 @@ A friends-only mobile app where two players stake the same amount of **virtual c
 - The plan adds to §8 (a 3 s countdown before every round; a forfeit ends the match at once) and renumbers the later migrations. ADR 0004 (in PR 1) records this; tell the team.
 
 - **PR 2** (`feat/db-matches`, task 3.3): migration 0003 (`matches`, `match_secrets`, `match_players`, `match_actions`, `ratings`, `integrity_flags`, RLS, the five `games` rows, `match_view_for`, `get_match_view`, `get_my_match_views`). pgTAP 240/240. Open as #29. Branched from `main` in parallel with PR 1, so its status lines here will need a merge once both land.
+- **PR 3** (`feat/db-match-functions`, task 3.4, stacked on #29): migration 0004 (`lock_stake`, `settle_match`, `refund_match`, the challenge functions, the round functions, `settle_context`). pgTAP 378/378; the randomized ledger test now runs challenges, accepts, settlements, draws, forfeits and voids. Committed locally; not pushed, no PR yet.
 
 - **`demo/mvp` is reference only** (the 2026-11-11 presentation slice: wallet, `dev_tap` match, demo bot). Never merge it; Phases 2 and 3 redo that work with tests first and review.
 
@@ -211,6 +212,7 @@ pnpm dlx eas-cli@27.4.1 <cmd>               # (in apps/mobile) EAS CLI. Not a de
 - Push is off until `eas init` has set the EAS project id: the app logs a dev warning and skips registration, without showing the permission prompt.
 - `EXPO_ACCESS_TOKEN` (optional API secret) is only needed if the team turns on Expo's enhanced push security.
 - Format function code with Prettier (`pnpm format`), never `deno fmt`: it rewrites every file to double quotes.
+- A plain `raise exception '…'` in plpgsql also has SQLSTATE `P0001`. An API error code is told apart from an internal refusal by its message, never by the SQLSTATE.
 - Replay a failed ledger invariant run with `LEDGER_SEED=<n> deno task test:integration`; `LEDGER_STEPS=<n>` changes its length.
 - Tests share one local database: never read "all rows" of a table through supabase-js, the API caps a response at 1,000 rows. Filter by the ids the test created.
 - `pnpm dev:api:auth` now also runs Realtime: the Wallet tab's live balance needs it.
