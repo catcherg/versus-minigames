@@ -547,6 +547,21 @@ One entry per AI-assisted PR, using the template in `ROADMAP.md` Appendix B. Eac
 - **Tests added:** none (layout and copy changes; the 118 app tests still pass). Manual iOS run: `docs/evidence/phase-3/3.7-ios-14-results-forfeit.png`, `3.7-ios-15-connection-lost.png`.
 - **Share:** mostly AI
 
+## 2026-11-11 · Phase 4 plan: Darts + Darts Bot
+- **Author:** Catcher
+- **Tool / model:** Claude Code (Claude Fable 5.2), a session started from the main session.
+- **Prompt:** "Write the implementation plan for Phase 4 (Darts + Darts Bot) as `docs/plans/phase-4-darts-and-bot.md`. Plan only: write no feature code." It also asked for five points to be called out (one action per throw, ADR 0004's countdown and forfeit rule, what a 90 s round exercises that `dev_tap` did not, the iOS-only scope against the Android accept line, and `scripts/`).
+- **What the AI produced:** `docs/plans/phase-4-darts-and-bot.md` in the Phase 3 plan's structure: 18 decisions, a PR map (5 PRs), shared interfaces, per-PR steps with the tests listed first, human steps H0–H6, risks, 9 open questions and the deviations from ROADMAP. `CLAUDE.md` → Current status names the plan and now says #35 is merged.
+- **What we changed and why:**
+  - Nothing was run: this is a plan, and none of its code or SQL exists yet. The test cases for the board (ring edges, sector order, the four boundary angles) were checked by hand against §9.2 while writing.
+  - Found while reading the code, and written into the plan: the renderer never receives an action's `outcome`, so the server's per-throw result travels in `publicState`; `service_role` cannot write `integrity_flags`, so a new SQL function is needed; `settleNow()` is the one place every closing match passes through, so the integrity rules run there; four existing tests assume darts is off or unknown.
+  - Found in the repo, not in the task: Arman's open PR #4 adds its own `scripts/package.json`, and the lint and format config mark `scripts/` as teammate-owned. The plan keeps the two bot scripts clear of those files and asks the team (Q6).
+  - The plan proposes ADR 0005 (migration numbers move again; where `releaseMs` starts; tiebreak details). It is a proposal: no ADR file and no ROADMAP edit is in this change.
+  - Left for the team: the Android wording of task 4.2's accept line (Q1). The plan does not tick 4.2 until that is answered.
+  - Library calls for Skia 2.14, Reanimated 4.7, Worklets 0.13 and Gesture Handler 3.3 are deliberately not written out: PR 3 Step 1 reads the pinned docs first.
+- **Tests added:** none (documentation only). `pnpm format:check` passes.
+- **Share:** mostly AI
+
 ## 2026-11-12 · Landing site redesign ("Arcade")
 - **Author:** Catcher
 - **Tool / model:** Claude Code (Claude Opus 5.5), a session started from the main session.
