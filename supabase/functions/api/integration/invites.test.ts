@@ -13,7 +13,10 @@ import {
 } from './stack.ts';
 
 const stack = readStack();
-const NOW = new Date('2026-11-10T12:00:00.000Z');
+// The injected clock. It is the real time, read once: the database compares an invite's expiry
+// with its own clock, so a fixed date here made every invite expired a week after that date.
+const NOW = new Date();
+const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 const app = appFor(stack, { inviteBaseUrl: 'https://invite.test', now: () => NOW });
 const CREATE = '/api/invites';
 const ACCEPT = '/api/invites/accept';
@@ -46,7 +49,7 @@ Deno.test('invites: create returns a code, an https link and a 7-day expiry', LO
   const body = await res.json();
   assert(isInviteCode(body.code), body.code);
   assertEquals(body.url, `https://invite.test/i/${body.code}`);
-  assertEquals(body.expiresAt, '2026-11-17T12:00:00.000Z');
+  assertEquals(body.expiresAt, new Date(NOW.getTime() + WEEK_MS).toISOString());
   assertEquals(Object.keys(body).sort(), ['code', 'expiresAt', 'url']);
 
   // The inviter can read their own invite under RLS; nobody else can.

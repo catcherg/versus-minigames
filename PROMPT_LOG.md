@@ -562,6 +562,20 @@ One entry per AI-assisted PR, using the template in `ROADMAP.md` Appendix B. Eac
 - **Tests added:** none (documentation only). `pnpm format:check` passes.
 - **Share:** mostly AI
 
+## 2026-11-12 · Landing site redesign ("Arcade")
+- **Author:** Catcher
+- **Tool / model:** Claude Code (Claude Opus 5.5), a session started from the main session.
+- **Prompt:** change how the `web/` landing site looks, iterating with Catcher in the browser pane. Catcher picked the "Arcade" direction from three proposals and asked for every frontend design skill on the machine to be used first.
+- **What the AI produced:** `web/site.css` (shared by both pages), rewritten `web/index.html` and `web/i/index.html`, and self-hosted Barlow fonts in `web/fonts/` with their OFL licence. Home: a blue "You" vs coral "A friend" split hero with a tilted VS slab, a faint dartboard behind the blue side and a Word Race letter grid behind the coral side, then the headline, a four-game list (Pool marked "Coming later") and the coin and beta notes. Invite page: "A friend" vs "You" with a stack of coins in the middle, an "Open in Versus" button, and a grey friend's side when the link is broken.
+- **What we changed and why:**
+  - Fonts are self-hosted instead of loaded from Google Fonts, because the site promises no tracking (Catcher's choice).
+  - Pool was added to the game list at Catcher's request, marked as coming later.
+  - The accessibility checker flagged the outlined "Pool" name (1.77:1 contrast); it is now plain dimmed text. All three page states then passed.
+  - Applied from the web interface guidelines: numerals for counts, no line break inside "90 seconds", `translate="no"` on the wordmark, tap behaviour on the button. Kept sentence case instead of the guidelines' Title Case, to match the app.
+  - The letter grid was too loud next to the VS at first and was halved in strength; the invite hero was made shorter so the button shows without scrolling on a phone.
+  - The invite page's script, its `versus://i/<code>` link and its broken-link state are unchanged; `_headers`, `_redirects` and the association file are untouched.
+- **Tests added:** none (static pages). Checked in the browser pane at desktop and 375 px width in all three states, accessibility checker with no findings, Prettier clean.
+
 ## 2026-11-29 · App visual refresh (theme, shared components, every screen restyled)
 - **Author:** Catcher
 - **Tool / model:** Claude Code (Claude Fable 5.2), with the `frontend-design` skill.
@@ -597,4 +611,13 @@ One entry per AI-assisted PR, using the template in `ROADMAP.md` Appendix B. Eac
   - Not done, and why: large collapsing titles (needs a stack per tab, a route change), haptics (`expo-haptics` is a native module, so a rebuild).
   - Checked on the simulator in both appearances: Home, Wallet, a won result. Not re-checked after this pass: sign-in, onboarding, Friends, Profile, New Challenge, Challenge detail, the match brief, the countdown and the tap round.
 - **Tests added:** none (styling only). Typecheck, ESLint on `apps/mobile`, `pnpm format:check` and the 118 app tests pass. Screenshots `04`–`07` in `docs/evidence/ui-refresh/`.
+- **Share:** mostly AI
+
+## 2026-11-29 · PR #39 · Invite tests: stop using a fixed date as the clock
+- **Author:** Catcher
+- **Tool / model:** Claude Code (Claude Fable 5.2), woken by Auto-fix on a failing `functions` check.
+- **Prompt:** the app's CI event: the `functions` check failed on PR #39, and the branch conflicted with `main`.
+- **What the AI produced:** `integration/invites.test.ts` now injects the real time (read once) instead of `2026-11-10`. `main` merged into the branch; the one conflict was this file, and both sides' entries are kept.
+- **What we changed and why:** the failure was not from the PR. The tests created invites that expired on 2026-11-17 by the injected clock, and the database checks expiry against its own clock, so from that date every accept test got "expired". `main` fails the same way since 2026-11-29. No route or SQL changed.
+- **Tests added:** none. `deno task test:integration`: 110 passed against the local stack; `deno task check` and `deno task lint` pass.
 - **Share:** mostly AI
