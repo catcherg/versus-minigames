@@ -1,0 +1,14 @@
+{
+  "imports": {
+    "hono": "npm:hono@4.13.16",
+    "hono/": "npm:/hono@4.13.16/",
+    "@std/assert": "jsr:@std/assert@1.0.19",
+    "@supabase/supabase-js": "npm:@supabase/supabase-js@2.118.0"
+  },
+  "tasks": {
+    "test": "deno test --allow-read --allow-env --allow-net --ignore=integration",
+    "test:integration": "deno test --allow-read --allow-env --allow-net --env-file=.env.test.local integration/",
+    "check": "deno check index.ts",
+    "lint": "deno lint . ../_shared"
+  }
+}

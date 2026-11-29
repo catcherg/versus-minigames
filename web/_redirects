@@ -1,0 +1,3 @@
+# A rewrite (200), not a redirect: every invite path serves the same static page.
+# It only matches /i/*, so /.well-known/* is served as plain files.
+/i/*  /i/index.html  200

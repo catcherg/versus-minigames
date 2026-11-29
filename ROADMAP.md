@@ -16,10 +16,10 @@
 
 | Phase | Name | Target week | Status | Owner |
 |---|---|---|---|---|
-| 0 | Foundations | W1 | ☐ Not started | |
-| 1 | Accounts & social graph | W1–W2 | ☐ Not started | |
-| 2 | Coin wallet & ledger | W2 | ☐ Not started | |
-| 3 | Match engine (with `dev_tap`) | W2–W3 | ☐ Not started | |
+| 0 | Foundations | W1 | ◐ In progress | |
+| 1 | Accounts & social graph | W1–W2 | ◐ In progress | |
+| 2 | Coin wallet & ledger | W2 | ☑ Done | |
+| 3 | Match engine (with `dev_tap`) | W2–W3 | ◐ In progress | |
 | 4 | Darts + Darts Bot (AI opponent) | W3 | ☐ Not started | |
 | 5 | Trivia + AI content pipeline + Live mode | W4 | ☐ Not started | |
 | 6 | Word Race | W4 | ☐ Not started | |
@@ -43,7 +43,7 @@ Status values: ☐ Not started · ◐ In progress · ☑ Done · ✂ Cut.
 8. **Check the docs, not memory, for library APIs.** Expo, Supabase, Skia and Reanimated change often. Pin versions in Phase 0 (ADR 0002) and consult the official docs for those versions.
 9. **Small files with clear homes.** Game-specific code lives in that game's folder on both client and server; shared rules live in `game-core`.
 10. **No secrets in git.** Use `.env.local` for the app and `supabase secrets` for functions. The service-role key never ships in the app.
-11. **Human review on every PR.** Any PR that touches the ledger, settlement or RLS needs two human reviewers.
+11. **Review is optional.** `main` requires a PR and green CI (`js`, `functions`, `db`). A teammate's approval is not required to merge (changed by Catcher on 2026-11-10; before that it was one review, and two for the ledger, settlement or RLS). For a PR that touches the ledger, settlement or RLS, ask a teammate to look at it; the request does not block the merge.
 12. **Write up each course-concept feature.** When a §10.4 feature lands, add a short `docs/ai/<topic>.md`: the concept and lecture, how we applied it, and measured results. The class presentation is built from these.
 
 **Naming conventions:** game ids are snake_case (`word_race`); folders are kebab-case (`word-race/`); SQL is snake_case; TypeScript is camelCase; React components are PascalCase.
@@ -234,7 +234,7 @@ flowchart LR
 | `POST /matches/:id/ready` | participant | Live mode: when both are ready, sets `live_start_at = now + 3 s` |
 | `POST /matches/:id/forfeit` | participant | Forfeits this player |
 | `POST /quickmatch/join` · `/poll` · `/leave` | user | Friends quick-match queue (Phase 7) |
-| `POST /internal/sweep` | `pg_cron` (service key) | Expire pending, auto-finish past deadline, forfeit past `play_by`, settle, void |
+| `POST /internal/sweep` | `pg_cron` (sweep secret, ADR 0004) | Expire pending, auto-finish past deadline, forfeit past `play_by`, settle, void |
 
 Push tokens are written directly by the app into `push_tokens` (own rows only, via RLS).
 
@@ -475,7 +475,11 @@ create table integrity_flags (
 alter table accounts    add foreign key (match_id) references matches(id);
 alter table ledger_txns add foreign key (match_id) references matches(id);
 
--- 0004_content.sql  (Phase 5; boards seeded in Phase 6)
+-- 0004_match_functions.sql  (Phase 3): the SQL functions that lock stakes, record play, settle and refund
+-- 0005_sweep.sql            (Phase 3): the sweep function and its pg_cron schedule
+-- (numbered in build order, ADR 0004)
+
+-- 0006_content.sql  (Phase 5; boards seeded in Phase 6)
 create table trivia_questions (
   id           uuid primary key default gen_random_uuid(),
   category     text not null,
@@ -496,7 +500,7 @@ create table word_race_boards (
   max_score int not null
 );
 
--- 0005_quickmatch.sql  (Phase 7)
+-- 0007_quickmatch.sql  (Phase 7)
 create table quickmatch_queue (
   user_id   uuid primary key references profiles(id) on delete cascade,
   game_id   text not null references games(id),
@@ -579,7 +583,7 @@ stateDiagram-v2
 |---|---|
 | Both finished, scores differ | Higher score wins |
 | Both finished, scores equal | Game's tiebreak decides; if still equal → draw |
-| One finished, other forfeited | Finished player wins |
+| One forfeited, other not | The other player wins at once, whether or not they have played (ADR 0004) |
 | Both forfeited | `void`, both refunded |
 | Draw | Both refunded in full, no fee; Elo score 0.5 each |
 
@@ -589,6 +593,7 @@ stateDiagram-v2
 |---|---|
 | Respond to a challenge (`respond_by`) | 24 h after creation |
 | Play your round (`play_by`) | 24 h after acceptance |
+| Round countdown | 3 s after `/start` (`started_at = now + 3 s`); an action before that is refused (ADR 0004) |
 | Round deadline (`deadline_at`) | `started_at` + game's round limit + 5 s grace |
 | Live mode: both ready | Within 120 s, otherwise the match continues as async |
 | Live countdown | 3 s (`live_start_at = now + 3 s`) |
@@ -745,7 +750,7 @@ The deck's framing: AI builds the app (build time), then AI runs inside it (run 
 - One rating per user per game, starting at 1200.
 - `E_A = 1 / (1 + 10^((R_B − R_A) / 400))`; `R_A' = round(R_A + K·(S_A − E_A))` with S = 1 / 0.5 / 0 for win/draw/loss.
 - K = 40 while `rated_games < 15`, then 20.
-- Rated: challenge and quick-match games. Unrated: practice and `dev_tap`.
+- Rated: challenge and quick-match games, in every game whose registry entry says `rated` (`dev_tap` included, ADR 0004). Unrated: practice.
 
 **B. Fair-match tools** (`game-core/src/guardrail.ts`)
 
@@ -901,22 +906,22 @@ Everyone does Phase 0 together. After task 3.1 lands the `GameModule` contract, 
 
 - [ ] **0.1 Monorepo scaffold.** pnpm workspaces with `apps/mobile` (Expo + Router + TypeScript strict + `expo-dev-client`), `packages/game-core` (Vitest), `supabase/` (`supabase init`). ESLint, Prettier, `.editorconfig`, `.npmrc` with `node-linker=hoisted`. Root scripts: `lint`, `typecheck`, `test`.
   *Accept:* `pnpm install && pnpm lint && pnpm typecheck && pnpm test` pass; the app boots on an iOS simulator and an Android emulator.
-- [ ] **0.2 Versions ADR.** Record pinned versions of Expo SDK, React Native, Skia, Reanimated, supabase-js, Supabase CLI, Deno and Hono in `docs/decisions/0002-versions.md`.
-- [ ] **0.3 Shared-code spike (critical).** Prove `packages/game-core` imports in both Metro (app) and the Supabase Edge Function bundler (Deno). Add `GET /health` to `api` returning `game-core`'s version, and show the same version on an app debug screen. If the Deno side can't import the workspace package, add a build step that bundles `game-core` into `supabase/functions/_shared/game-core.js` with esbuild. Record the outcome in `docs/decisions/0001-shared-code.md`.
+- [x] **0.2 Versions ADR.** Record pinned versions of Expo SDK, React Native, Skia, Reanimated, supabase-js, Supabase CLI, Deno and Hono in `docs/decisions/0002-versions.md`.
+- [x] **0.3 Shared-code spike (critical).** Prove `packages/game-core` imports in both Metro (app) and the Supabase Edge Function bundler (Deno). Add `GET /health` to `api` returning `game-core`'s version, and show the same version on an app debug screen. If the Deno side can't import the workspace package, add a build step that bundles `game-core` into `supabase/functions/_shared/game-core.js` with esbuild. Record the outcome in `docs/decisions/0001-shared-code.md`.
   *Accept:* local `curl …/functions/v1/api/health` and the app show the same `game-core` version.
 - [ ] **0.4 Dev environment.** `.devcontainer/` for Codespaces (Node LTS, pnpm, Deno, Supabase CLI, Docker-in-Docker). README quickstart. Create the hosted `dev` Supabase project; document how phones connect to it.
   *Accept:* a teammate who has never touched the repo runs `supabase start` and the tests in a Codespace in under 15 minutes.
-- [ ] **0.5 CI.** GitHub Actions on every PR: install, lint, typecheck, Vitest, `supabase start` + `supabase test db`, `deno test` for functions. Branch protection on `main`: PR + 1 review + green CI.
+- [x] **0.5 CI.** GitHub Actions on every PR: install, lint, typecheck, Vitest, `supabase start` + `supabase test db`, `deno test` for functions. Branch protection on `main`: PR + 1 review + green CI. (The required review was removed on 2026-11-10: now PR + green CI, see §0.11.)
 - [ ] **0.6 Process files.** `PROMPT_LOG.md` (Appendix B), `.github/pull_request_template.md` (Appendix C), `docs/decisions/` ADR template, `CLAUDE.md` (Appendix E), deck saved to `docs/spec/`.
 - [ ] **0.7 Builds and monitoring.** EAS project with `development` and `preview` profiles; Sentry wired (a test error shows up). Confirm who owns the paid Apple Developer account (needed for iOS device builds and TestFlight).
   *Accept:* a development build installed on at least one iPhone and one Android phone; the test error is visible in Sentry.
 
 ### Phase 1 · Accounts & social graph (W1–W2)
 
-- [ ] **1.1 Auth.** Supabase email OTP (6-digit code) sign-in; session stored with an `expo-secure-store` adapter; sign-out.
-- [ ] **1.2 Onboarding + profiles.** Migration 0001 (`games`, `profiles`, `friendships`, `invites`, `push_tokens`) with RLS. `POST /profile/claim` (username rules from §7). Onboarding screens: username → display name → rules (stub page until 2.6) → home. (The coin grant is added to this route in 2.2.)
+- [x] **1.1 Auth.** Supabase email OTP (6-digit code) sign-in; session stored with an `expo-secure-store` adapter; sign-out.
+- [x] **1.2 Onboarding + profiles.** Migration 0001 (`games`, `profiles`, `friendships`, `invites`, `push_tokens`) with RLS. `POST /profile/claim` (username rules from §7). Onboarding screens: username → display name → rules (stub page until 2.6) → home. (The coin grant is added to this route in 2.2.)
   *Accept:* pgTAP: users can't update another user's profile; usernames are unique and match the regex.
-- [ ] **1.3 Friends.** `/friends/request|respond|remove`; Friends tab with username search, incoming/outgoing requests and the friend list.
+- [x] **1.3 Friends.** `/friends/request|respond|remove`; Friends tab with username search, incoming/outgoing requests and the friend list.
   *Accept:* API tests for request → accept → remove, self-request rejected, duplicate request idempotent.
 - [ ] **1.4 Invite links.** `POST /invites` and `/invites/accept`; share via the system share sheet (so it reaches any phone contact through Messages, WhatsApp, etc.). Universal/app links on the Namecheap domain (`https://<domain>/i/<code>`) plus a custom-scheme fallback (`versus://i/<code>`). `web/` hosts a one-page landing site with `apple-app-site-association` and `assetlinks.json`. A new user who opens the link signs up and lands on the friendship confirmation.
   *Accept:* on two physical phones, an invite sent over iMessage or WhatsApp results in a friendship.
@@ -925,26 +930,26 @@ Everyone does Phase 0 together. After task 3.1 lands the `GameModule` contract, 
 
 ### Phase 2 · Coin wallet & ledger (W2)
 
-- [ ] **2.1 Ledger schema + `post_txn`.** Migration 0002 with the append-only triggers, deferred sum-to-zero constraint trigger, a `mint` and a `house` account seeded, and `post_txn()`. Tests first (pgTAP): sum-to-zero enforced, negative user balance rejected, repeated idempotency key returns the same txn, UPDATE/DELETE on ledger tables fail.
-- [ ] **2.2 Grants.** `open_user_account()` called from `/profile/claim` (1,000 coins); `claim_refill()` + `POST /wallet/refill`.
+- [x] **2.1 Ledger schema + `post_txn`.** Migration 0002 with the append-only triggers, deferred sum-to-zero constraint trigger, a `mint` and a `house` account seeded, and `post_txn()`. Tests first (pgTAP): sum-to-zero enforced, negative user balance rejected, repeated idempotency key returns the same txn, UPDATE/DELETE on ledger tables fail.
+- [x] **2.2 Grants.** `open_user_account()` called from `/profile/claim` (1,000 coins); `claim_refill()` + `POST /wallet/refill`.
   *Accept:* pgTAP for the refill threshold and the 24 h cooldown.
-- [ ] **2.3 RLS.** Users read only their own account and entries.
+- [x] **2.3 RLS.** Users read only their own account and entries.
   *Accept:* pgTAP: user A cannot read user B's account or entries.
-- [ ] **2.4 Randomized invariant test.** A Deno test that runs 1,000 random grant/refill/lock/settle/refund sequences against local Supabase and asserts `ledger_invariant() = 0` and no negative user/escrow balance after each step. (Uses the Phase 3 functions; write the harness now and extend it in 3.4.)
-- [ ] **2.5 Wallet UI.** Balance header (updates via Realtime on own account row), history list (grant, refill, stake, win, refund) linking to matches, refill button with cooldown state.
-- [ ] **2.6 Rules screen.** `app/rules.tsx` with the content of §8 in plain language: coins have no cash value and can't be bought or cashed out; equal stakes; 10% fee with the worked example; ties, forfeits and timers; how ratings, suggestions and the guardrail work. Shows the rules version; onboarding records `rules_accepted_version`.
+- [x] **2.4 Randomized invariant test.** A Deno test that runs 1,000 random grant/refill/lock/settle/refund sequences against local Supabase and asserts `ledger_invariant() = 0` and no negative user/escrow balance after each step. (Uses the Phase 3 functions; write the harness now and extend it in 3.4.)
+- [x] **2.5 Wallet UI.** Balance header (updates via Realtime on own account row), history list (grant, refill, stake, win, refund) linking to matches, refill button with cooldown state.
+- [x] **2.6 Rules screen.** `app/rules.tsx` with the content of §8 in plain language: coins have no cash value and can't be bought or cashed out; equal stakes; 10% fee with the worked example; ties, forfeits and timers; how ratings, suggestions and the guardrail work. Shows the rules version; onboarding records `rules_accepted_version`.
 
 ### Phase 3 · Match engine, built with `dev_tap` (W2–W3)
 
-- [ ] **3.1 `game-core` foundations.** `types.ts` (§9.0), `config.ts` (Appendix A), `rng.ts`, `economy.ts` (`settleAmounts`, `expectedValue`, `breakEvenWinProbability`), `elo.ts`, `guardrail.ts`, game registry. Tests first: rng determinism, the economy and expected-value tables in §8, Elo known values (e.g. 1200 vs 1200 win with K = 40 → 1220 / 1180), guardrail boundaries at gaps of 299/300/499/500.
-- [ ] **3.2 `dev_tap` module** + tests (tap window, min interval, finish at 5 s).
-- [ ] **3.3 Match schema.** Migration 0003 (matches, secrets, players, actions, ratings, integrity flags, and the FKs from the ledger to `matches`) with RLS; `get_match_view()`; seed the `games` rows (only `dev_tap` enabled at first).
+- [x] **3.1 `game-core` foundations.** `types.ts` (§9.0), `config.ts` (Appendix A), `rng.ts`, `economy.ts` (`settleAmounts`, `expectedValue`, `breakEvenWinProbability`), `elo.ts`, `guardrail.ts`, game registry. Tests first: rng determinism, the economy and expected-value tables in §8, Elo known values (e.g. 1200 vs 1200 win with K = 40 → 1220 / 1180), guardrail boundaries at gaps of 299/300/499/500.
+- [x] **3.2 `dev_tap` module** + tests (tap window, min interval, finish at 5 s).
+- [x] **3.3 Match schema.** Migration 0003 (matches, secrets, players, actions, ratings, integrity flags, and the FKs from the ledger to `matches`) with RLS; `get_match_view()`; seed the `games` rows (only `dev_tap` enabled at first).
   *Accept:* pgTAP: non-participants can't read a match; `match_secrets` unreadable by clients; opponent score redacted in async until the caller finishes.
-- [ ] **3.4 Money functions.** `lock_stake`, `settle_match`, `refund_match`. Tests first: payout and fee amounts, draw refund, double settle is a no-op, settle on a non-active match fails. Extend the 2.4 invariant test.
-- [ ] **3.5 Challenge + match routes.** `/challenges` (create, respond, cancel), `/matches/:id` (get, start, action, forfeit). Settle inline when the second player finishes. Push on challenge received, opponent finished, match settled.
-- [ ] **3.6 Sweep.** `/internal/sweep` (expire pending, auto-finish past `deadline_at`, forfeit past `play_by`, settle or void) scheduled by `pg_cron` + `pg_net` every minute with the service key.
-- [ ] **3.7 App flows.** Home (incoming challenges, your turn, waiting on opponent, recent results); New Challenge (friend → game → stake); Challenge detail (accept/decline); Match host screen that loads the game renderer from `src/games/registry.ts` and handles countdown, clock sync (`serverNow` offset) and errors; Results screen (winner, scores, coin change, rating change). Realtime subscription on `matches` for status changes.
-- [ ] **3.8 API integration tests** (Deno, local Supabase): happy path; decline; cancel; expire; one forfeit; both forfeit → void; draw; parallel settle calls → exactly one settlement; replayed `seq` rejected; action after deadline rejected; non-participant rejected; insufficient balance; stake not a multiple of 5.
+- [x] **3.4 Money functions.** `lock_stake`, `settle_match`, `refund_match`. Tests first: payout and fee amounts, draw refund, double settle is a no-op, settle on a non-active match fails. Extend the 2.4 invariant test.
+- [x] **3.5 Challenge + match routes.** `/challenges` (create, respond, cancel), `/matches/:id` (get, start, action, forfeit). Settle inline when the second player finishes. Push on challenge received, opponent finished, match settled.
+- [x] **3.6 Sweep.** `/internal/sweep` (expire pending, auto-finish past `deadline_at`, forfeit past `play_by`, settle or void) scheduled by `pg_cron` + `pg_net` every minute with the sweep secret (ADR 0004).
+- [x] **3.7 App flows.** Home (incoming challenges, your turn, waiting on opponent, recent results); New Challenge (friend → game → stake); Challenge detail (accept/decline); Match host screen that loads the game renderer from `src/games/registry.ts` and handles countdown, clock sync (`serverNow` offset) and errors; Results screen (winner, scores, coin change, rating change). Realtime subscription on `matches` for status changes.
+- [x] **3.8 API integration tests** (Deno, local Supabase): happy path; decline; cancel; expire; one forfeit; both forfeit → void; draw; parallel settle calls → exactly one settlement; replayed `seq` rejected; action after deadline rejected; non-participant rejected; insufficient balance; stake not a multiple of 5.
   *Phase accept:* two phones play a 50-coin `dev_tap` match; the winner nets +40, the loser −50, the house +10; ratings update; `ledger_invariant()` = 0.
 
 ### Phase 4 · Darts + Darts Bot (W3)
@@ -959,7 +964,7 @@ Everyone does Phase 0 together. After task 3.1 lands the `GameModule` contract, 
 
 ### Phase 5 · Trivia + AI content pipeline + Live mode (W4)
 
-- [ ] **5.1 Content pipeline** (scripts can start in W1). Migration 0004 (`trivia_questions`, `word_race_boards`; no client access); `generate-trivia.ts` (records model + prompt version), `review-trivia.ts` (approve/edit/reject, records reviewer), seeding of approved questions. Document in `docs/ai/trivia-pipeline.md`.
+- [ ] **5.1 Content pipeline** (scripts can start in W1). Migration 0006 (`trivia_questions`, `word_race_boards`; no client access); `generate-trivia.ts` (records model + prompt version), `review-trivia.ts` (approve/edit/reject, records reviewer), seeding of approved questions. Document in `docs/ai/trivia-pipeline.md`.
   *Accept:* ≥ 300 approved questions across 6 categories, no duplicates.
 - [ ] **5.2 Question-selection CSP.** `games/trivia/select-csp.ts` per §10.4-C: ramp domains, node consistency for recently-seen, MRV, forward checking, seeded value order, node limit and relaxation order. Tests first (property tests from §10.4-C). Write-up `docs/ai/trivia-csp.md` with node counts for the three search variants.
 - [ ] **5.3 Trivia module.** `createConfig` calls the CSP, then shuffles choices by seed; reveal timing, timing rule, scoring, tiebreak (§9.3). Tests first, including timeout and the clamp rule.
@@ -980,7 +985,7 @@ Everyone does Phase 0 together. After task 3.1 lands the `GameModule` contract, 
 - [ ] **7.1 Rating display.** Per-game rating on the profile and in the friend list; rating history sparkline from `match_players.rating_after`.
 - [ ] **7.2 Fair-match UI.** Friend picker sorted by rating gap with Even/Tough/Long shot labels; guardrail warning screen with win probability; stake picker respects caps. Server enforcement already lives in `/challenges` (3.5) via `guardrail.ts`.
   *Accept:* API tests at each guardrail boundary.
-- [ ] **7.3 Friends quick-match (should).** Migration 0005 (`quickmatch_queue`), `/quickmatch/join|poll|leave`, matcher with the widening window, auto-created `active` match (live if supported).
+- [ ] **7.3 Friends quick-match (should).** Migration 0007 (`quickmatch_queue`), `/quickmatch/join|poll|leave`, matcher with the widening window, auto-created `active` match (live if supported).
   *Accept:* two queued friends are matched within 10 s; queue entries expire after 60 s; a non-friend is never matched.
 - [ ] **7.4 Expected-value display.** Win chance + expected coin result on the stake step and the accept screen, the "rating still settling" note, and the break-even and EV-guardrail explanation on the rules screen (§10.4-A). Write-up `docs/ai/expected-value.md`.
   *Accept:* the numbers on screen match `expectedValue()` for the two players' current ratings; no copy suggests a stake.
@@ -1174,7 +1179,7 @@ export function breakEvenWinProbability(stake: number) {
 
 ## Checklist
 - [ ] AI tools used? If yes, PROMPT_LOG.md entry added
-- [ ] Touches ledger, settlement or RLS → second reviewer requested, pgTAP updated
+- [ ] Touches ledger, settlement or RLS → pgTAP updated, teammate asked to look (optional since 2026-11-10)
 - [ ] No score or outcome accepted from the client
 - [ ] New table → RLS enabled and policies tested
 - [ ] No real-money, Stripe, purchase or cash-out code

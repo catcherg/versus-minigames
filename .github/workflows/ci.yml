@@ -1,0 +1,112 @@
+# CI for every PR and for pushes to main (ROADMAP task 0.5).
+# Branch protection on `main` requires the job names `js`, `functions` and `db`. Keep them stable.
+# Tool versions come from docs/decisions/0002-versions.md:
+#   Node from .nvmrc, pnpm from package.json `packageManager`, Supabase CLI from the root
+#   devDependency (run with `pnpm exec supabase`), and Deno pinned below.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  js:
+    name: js
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      # No `version` input: the action reads `packageManager` (pnpm@12.16.1) from package.json.
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Format check (Prettier)
+        run: pnpm format:check
+
+      - name: Lint (ESLint)
+        run: pnpm lint
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Unit tests (Vitest)
+        run: pnpm test
+
+  functions:
+    name: functions
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      # Installs the pinned Supabase CLI (root devDependency) for the integration tests.
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: 2.9.8
+
+      - name: deno lint, check and unit tests
+        working-directory: supabase/functions/api
+        run: deno task lint && deno task check && deno task test
+
+      # The same script developers run, so the service list lives in one place (package.json).
+      # It writes supabase/functions/api/.env.test.local, which the integration task loads.
+      - name: Start Supabase (db, kong, gotrue, postgrest, mailpit)
+        run: pnpm test:api:up
+
+      - name: deno integration tests
+        working-directory: supabase/functions/api
+        run: deno task test:integration
+
+  db:
+    name: db
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      # Installs the pinned Supabase CLI (root devDependency) and its linux-x64 binary package.
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Supabase CLI version
+        run: pnpm exec supabase --version
+
+      # Starts only the Postgres container (Docker is preinstalled on ubuntu-latest).
+      - name: Start local Postgres
+        run: pnpm exec supabase db start
+
+      - name: pgTAP tests
+        run: pnpm exec supabase test db
