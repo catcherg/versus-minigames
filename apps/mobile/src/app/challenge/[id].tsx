@@ -1,15 +1,7 @@
 import { stakeGuardrail } from '@versus/game-core';
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
-import {
-  ActivityIndicator,
-  Alert,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
+import { ActivityIndicator, Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { ApiError } from '@/api/api-error';
 import { cancelChallenge, respondChallenge } from '@/api/matches';
@@ -20,6 +12,10 @@ import { useRatings } from '@/hooks/use-ratings';
 import { formatDeadline } from '@/lib/format-time';
 import { challengeErrorMessage, matchRoute, statusLine } from '@/lib/match-view';
 import { formatCoins } from '@/lib/wallet';
+import { colors, layout, space, text, type } from '@/theme';
+import { BoutCard } from '@/ui/bout-card';
+import { Button as UiButton } from '@/ui/button';
+import { Card, Divider, FactRow } from '@/ui/card';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -47,7 +43,7 @@ export default function ChallengeDetail() {
 
   if (id === null || match.isError) {
     return (
-      <View style={styles.center}>
+      <View style={layout.center}>
         <Text style={styles.note} testID="challenge-missing">
           This challenge isn&apos;t there any more.
         </Text>
@@ -56,8 +52,8 @@ export default function ChallengeDetail() {
   }
   if (!view) {
     return (
-      <View style={styles.center}>
-        <ActivityIndicator accessibilityLabel="Loading" />
+      <View style={layout.center}>
+        <ActivityIndicator accessibilityLabel="Loading" color={colors.youText} />
       </View>
     );
   }
@@ -141,17 +137,30 @@ export default function ChallengeDetail() {
   }
 
   return (
-    <ScrollView contentContainerStyle={styles.container} contentInsetAdjustmentBehavior="automatic">
-      <Text style={styles.title} testID="challenge-title">
-        {pending && iAmOpponent ? `${otherName} challenges you` : `You vs ${otherName}`}
-      </Text>
-      <Text style={styles.sub}>@{otherUsername}</Text>
-
-      <View style={styles.card}>
-        <Row label="Game" value={gameName} />
-        <Row label="Stake" value={`${formatCoins(view.stake)} coins each`} />
-        <Row label="Answer by" value={formatDeadline(view.respondBy)} />
+    <ScrollView
+      style={styles.screen}
+      contentContainerStyle={styles.container}
+      contentInsetAdjustmentBehavior="automatic"
+    >
+      <BoutCard
+        me={{ name: 'You' }}
+        them={{ name: otherName }}
+        accessibilityLabel={`You against ${otherName}`}
+      />
+      <View>
+        <Text style={type.title} testID="challenge-title">
+          {pending && iAmOpponent ? `${otherName} challenges you` : `You challenged ${otherName}`}
+        </Text>
+        <Text style={type.bodySoft}>@{otherUsername}</Text>
       </View>
+
+      <Card>
+        <FactRow label="Game" value={gameName} />
+        <Divider />
+        <FactRow label="Stake" value={`${formatCoins(view.stake)} coins each`} />
+        <Divider />
+        <FactRow label="Answer by" value={formatDeadline(view.respondBy)} />
+      </Card>
 
       {/* An incoming challenge already says who is asking and by when, above. */}
       {pending && iAmOpponent ? null : (
@@ -200,15 +209,6 @@ export default function ChallengeDetail() {
   );
 }
 
-function Row({ label, value }: { label: string; value: string }) {
-  return (
-    <View style={styles.row} accessible accessibilityLabel={`${label}: ${value}`}>
-      <Text style={styles.rowLabel}>{label}</Text>
-      <Text style={styles.rowValue}>{value}</Text>
-    </View>
-  );
-}
-
 function Button(props: {
   label: string;
   onPress: () => void;
@@ -218,58 +218,20 @@ function Button(props: {
   danger?: boolean;
 }) {
   return (
-    <Pressable
-      style={({ pressed }) => [
-        styles.button,
-        props.primary && styles.primary,
-        (pressed || props.busy) && styles.pressed,
-      ]}
+    <UiButton
+      label={props.label}
       onPress={props.onPress}
+      variant={props.primary ? 'primary' : props.danger ? 'danger' : 'secondary'}
       disabled={props.busy}
-      accessibilityRole="button"
-      accessibilityState={{ disabled: props.busy }}
       testID={props.testID}
-    >
-      <Text
-        style={[
-          styles.buttonText,
-          props.primary && styles.primaryText,
-          props.danger && styles.dangerText,
-        ]}
-      >
-        {props.label}
-      </Text>
-    </Pressable>
+    />
   );
 }
 
 const styles = StyleSheet.create({
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
-  container: { padding: 24, gap: 12 },
-  title: { fontSize: 26, fontWeight: '700', textAlign: 'center' },
-  sub: { fontSize: 15, opacity: 0.6, textAlign: 'center' },
-  card: {
-    marginTop: 8,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: '#D1D1D6',
-    paddingHorizontal: 16,
-  },
-  row: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    minHeight: 44,
-    alignItems: 'center',
-  },
-  rowLabel: { fontSize: 16, opacity: 0.6 },
-  rowValue: { fontSize: 16, fontWeight: '600' },
-  status: { fontSize: 18, fontWeight: '600', textAlign: 'center', marginTop: 8 },
-  note: { fontSize: 15, opacity: 0.7, textAlign: 'center' },
-  error: { color: '#C62828', fontSize: 15, textAlign: 'center' },
-  button: { minHeight: 48, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
-  primary: { backgroundColor: '#208AEF' },
-  pressed: { opacity: 0.5 },
-  buttonText: { fontSize: 17, fontWeight: '600', color: '#208AEF' },
-  primaryText: { color: '#FFFFFF' },
-  dangerText: { color: '#C62828' },
+  screen: { backgroundColor: colors.paper },
+  container: { padding: space.xl, gap: space.lg },
+  status: text.heading,
+  note: text.bodySoft,
+  error: text.error,
 });

@@ -12,6 +12,7 @@ import {
 import { authStyles as styles } from '@/auth/auth-styles';
 import { isOtpCode, OTP_LENGTH } from '@/auth/email-otp';
 import { supabase } from '@/lib/supabase';
+import { colors } from '@/theme';
 
 /** Matches the hosted project's limit of one email per user per 60 s. */
 const RESEND_AFTER_S = 60;
@@ -74,7 +75,7 @@ export default function Verify() {
         value={code}
         onChangeText={onChangeCode}
         placeholder="000000"
-        placeholderTextColor="#C7C7CC"
+        placeholderTextColor={colors.line}
         accessibilityLabel="6-digit code"
         keyboardType="number-pad"
         textContentType="oneTimeCode"
@@ -84,7 +85,9 @@ export default function Verify() {
         editable={!checking}
         testID="code-input"
       />
-      {checking ? <ActivityIndicator accessibilityLabel="Checking the code" /> : null}
+      {checking ? (
+        <ActivityIndicator accessibilityLabel="Checking the code" color={colors.youText} />
+      ) : null}
       {error ? (
         <Text style={styles.error} accessibilityRole="alert">
           {error}

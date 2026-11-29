@@ -1,23 +1,11 @@
-import { Tabs } from 'expo-router/js-tabs';
-import { type ColorValue, Text } from 'react-native';
+import { NativeTabs } from 'expo-router/native-tabs';
 
 import { usePendingInviteResume } from '@/hooks/use-pending-invite-resume';
 import { usePushRegistration } from '@/hooks/use-push-registration';
+import { colors } from '@/theme';
 
-// Use glyphs iOS draws as text: one with an emoji form ignores the tint colour.
-// Text glyphs stand in for icons until
-// the asset pass (task 9.2), so this PR adds no native dependency.
-function glyph(symbol: string) {
-  function TabGlyph({ color, size }: { color: ColorValue; size: number }) {
-    return (
-      <Text style={{ color, fontSize: size - 2 }} accessible={false}>
-        {symbol}
-      </Text>
-    );
-  }
-  return TabGlyph;
-}
-
+// The system tab bar with SF Symbols: the bar, its selection behaviour and its icons are the
+// platform's own. Each tab draws its own title, as the bar brings no header.
 export default function TabsLayout() {
   // An invite opened before sign-in is picked up again here, once the person has a profile.
   usePendingInviteResume();
@@ -25,11 +13,27 @@ export default function TabsLayout() {
   usePushRegistration();
 
   return (
-    <Tabs screenOptions={{ tabBarActiveTintColor: '#208AEF' }}>
-      <Tabs.Screen name="index" options={{ title: 'Home', tabBarIcon: glyph('⌂') }} />
-      <Tabs.Screen name="friends" options={{ title: 'Friends', tabBarIcon: glyph('♢') }} />
-      <Tabs.Screen name="wallet" options={{ title: 'Wallet', tabBarIcon: glyph('¤') }} />
-      <Tabs.Screen name="profile" options={{ title: 'Profile', tabBarIcon: glyph('◯') }} />
-    </Tabs>
+    <NativeTabs tintColor={colors.youText}>
+      <NativeTabs.Trigger name="index">
+        <NativeTabs.Trigger.Icon sf={{ default: 'house', selected: 'house.fill' }} />
+        <NativeTabs.Trigger.Label>Home</NativeTabs.Trigger.Label>
+      </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="friends">
+        <NativeTabs.Trigger.Icon sf={{ default: 'person.2', selected: 'person.2.fill' }} />
+        <NativeTabs.Trigger.Label>Friends</NativeTabs.Trigger.Label>
+      </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="wallet">
+        <NativeTabs.Trigger.Icon
+          sf={{ default: 'circle.circle', selected: 'circle.circle.fill' }}
+        />
+        <NativeTabs.Trigger.Label>Wallet</NativeTabs.Trigger.Label>
+      </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="profile">
+        <NativeTabs.Trigger.Icon
+          sf={{ default: 'person.crop.circle', selected: 'person.crop.circle.fill' }}
+        />
+        <NativeTabs.Trigger.Label>Profile</NativeTabs.Trigger.Label>
+      </NativeTabs.Trigger>
+    </NativeTabs>
   );
 }

@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { ApiError } from '@/api/api-error';
 import { acceptInvite } from '@/api/invites';
@@ -12,6 +12,8 @@ import { FRIENDS_KEY } from '@/hooks/use-friends';
 import { useMyProfile } from '@/hooks/use-my-profile';
 import { normalizeInviteCode } from '@/lib/invite-code';
 import { pendingInvite } from '@/stores/pending-invite-store';
+import { colors, space, text } from '@/theme';
+import { Button } from '@/ui/button';
 
 /** True when asking again cannot help, so the stored invite should be forgotten. */
 function isFinal(error: unknown): boolean {
@@ -174,29 +176,18 @@ function Screen({ title, children }: { title: string; children: React.ReactNode 
 
 function Primary(props: { label: string; onPress: () => void; busy?: boolean; testID: string }) {
   return (
-    <Pressable
-      style={({ pressed }) => [
-        form.button,
-        props.busy && form.buttonDisabled,
-        pressed && form.buttonPressed,
-      ]}
-      onPress={props.onPress}
-      disabled={props.busy}
-      accessibilityRole="button"
-      accessibilityState={{ disabled: props.busy ?? false, busy: props.busy ?? false }}
-      testID={props.testID}
-    >
-      {props.busy ? (
-        <ActivityIndicator color="#FFFFFF" />
-      ) : (
-        <Text style={form.buttonText}>{props.label}</Text>
-      )}
-    </Pressable>
+    <Button label={props.label} onPress={props.onPress} busy={props.busy} testID={props.testID} />
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, justifyContent: 'center', padding: 24, gap: 12 },
-  title: { fontSize: 24, fontWeight: '700' },
-  body: { fontSize: 16, opacity: 0.7, marginBottom: 8 },
+  container: {
+    flex: 1,
+    justifyContent: 'center',
+    padding: space.xl,
+    gap: space.md,
+    backgroundColor: colors.paper,
+  },
+  title: text.title,
+  body: { ...text.bodySoft, marginBottom: space.sm },
 });

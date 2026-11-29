@@ -1,19 +1,15 @@
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
-import {
-  ActivityIndicator,
-  FlatList,
-  Pressable,
-  RefreshControl,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
+import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
 
 import { ApiError } from '@/api/api-error';
 import { BalanceHeader } from '@/components/balance-header';
 import { useLastRefillAt, useRefill, useWalletBalance, useWalletHistory } from '@/hooks/use-wallet';
 import { formatCoins, type HistoryRow, historyLabel, refillState } from '@/lib/wallet';
+import { colors, radius, space, text, type } from '@/theme';
+import { Button } from '@/ui/button';
+import { SectionTitle } from '@/ui/card';
+import { SkeletonRows } from '@/ui/skeleton';
 
 const NEED_FEWER = 'A refill is available when you have fewer than 50 coins.';
 
@@ -95,22 +91,18 @@ export default function Wallet() {
 
   const header = (
     <View style={styles.header}>
+      <Text style={type.title} accessibilityRole="header">
+        Wallet
+      </Text>
       <BalanceHeader />
       <View style={styles.refill}>
         {state?.canRefill ? (
-          <Pressable
-            style={[styles.button, refill.isPending && styles.buttonBusy]}
-            disabled={refill.isPending}
+          <Button
+            label="Get 500 coins"
             onPress={() => refill.mutate()}
-            accessibilityRole="button"
+            busy={refill.isPending}
             testID="wallet-refill"
-          >
-            {refill.isPending ? (
-              <ActivityIndicator color="#fff" />
-            ) : (
-              <Text style={styles.buttonText}>Get 500 coins</Text>
-            )}
-          </Pressable>
+          />
         ) : (
           <Text style={styles.refillNote} testID="wallet-refill-note">
             {state === null
@@ -122,7 +114,7 @@ export default function Wallet() {
         )}
         {refill.isError ? <Text style={styles.error}>{refillError(refill.error)}</Text> : null}
       </View>
-      <Text style={styles.sectionTitle}>History</Text>
+      <SectionTitle>History</SectionTitle>
     </View>
   );
 
@@ -133,51 +125,52 @@ export default function Wallet() {
       renderItem={({ item }) => <HistoryItem row={item} />}
       ListHeaderComponent={header}
       ListEmptyComponent={
-        <Text style={styles.empty}>
-          {history.isError
-            ? "Couldn't load your history. Pull down to try again."
-            : history.isPending
-              ? 'Loading…'
+        history.isPending ? (
+          <SkeletonRows count={4} />
+        ) : (
+          <Text style={styles.empty}>
+            {history.isError
+              ? "Couldn't load your history. Pull down to try again."
               : 'No coin activity yet.'}
-        </Text>
+          </Text>
+        )
       }
+      style={styles.screen}
       contentContainerStyle={styles.container}
       contentInsetAdjustmentBehavior="automatic"
-      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void onRefresh()} />}
+      refreshControl={
+        <RefreshControl
+          refreshing={refreshing}
+          onRefresh={() => void onRefresh()}
+          tintColor={colors.youText}
+        />
+      }
     />
   );
 }
 
 const styles = StyleSheet.create({
-  container: { padding: 24, gap: 4 },
-  header: { gap: 16, marginBottom: 8 },
-  refill: { alignItems: 'center', gap: 8, minHeight: 48, justifyContent: 'center' },
-  button: {
-    backgroundColor: '#208AEF',
-    borderRadius: 12,
-    paddingVertical: 14,
-    paddingHorizontal: 28,
-    minWidth: 200,
-    alignItems: 'center',
-  },
-  buttonBusy: { opacity: 0.6 },
-  buttonText: { color: '#fff', fontSize: 17, fontWeight: '600' },
-  refillNote: { fontSize: 15, opacity: 0.6, textAlign: 'center' },
-  error: { fontSize: 15, color: '#C62828', textAlign: 'center' },
-  sectionTitle: { fontSize: 14, fontWeight: '700', opacity: 0.6, textTransform: 'uppercase' },
+  screen: { backgroundColor: colors.paper },
+  container: { padding: space.xl, gap: space.sm },
+  header: { gap: space.lg },
+  refill: { gap: space.sm, justifyContent: 'center' },
+  refillNote: text.small,
+  error: text.error,
   rowPressed: { opacity: 0.5 },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 12,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: '#8884',
+    minHeight: 64,
+    paddingVertical: space.md,
+    paddingHorizontal: space.lg,
+    borderRadius: radius.md,
+    backgroundColor: colors.surface,
   },
   rowText: { flex: 1, gap: 2 },
-  rowLabel: { fontSize: 16, fontWeight: '600' },
-  rowDate: { fontSize: 13, opacity: 0.6 },
+  rowLabel: text.label,
+  rowDate: text.small,
   rowAmount: { fontSize: 17, fontWeight: '700', fontVariant: ['tabular-nums'] },
-  plus: { color: '#2E7D32' },
-  minus: { color: '#C62828' },
-  empty: { fontSize: 16, opacity: 0.6, textAlign: 'center', marginTop: 24 },
+  plus: { color: colors.gain },
+  minus: { color: colors.rivalText },
+  empty: { ...text.bodySoft, marginTop: space.sm },
 });

@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "main": "expo-router/entry",
   "dependencies": {
+    "@expo-google-fonts/kanit": "0.4.1",
     "@sentry/react-native": "~8.28.0",
     "@shopify/react-native-skia": "2.14.0",
     "@supabase/supabase-js": "^2.118.0",

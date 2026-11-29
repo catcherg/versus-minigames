@@ -1,6 +1,8 @@
 import { ECONOMY } from '@versus/game-core';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { colors, fonts } from '@/theme';
+
 /**
  * Picks a stake between `min` and `max` in steps of ECONOMY.STAKE_STEP. It only moves by the
  * amount the person presses: there is no preset, shortcut or suggested amount (ROADMAP §3.16).
@@ -76,19 +78,25 @@ function StepButton(props: {
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 20 },
+  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   value: { alignItems: 'center', minWidth: 120 },
-  amount: { fontSize: 44, fontWeight: '700', fontVariant: ['tabular-nums'] },
-  unit: { fontSize: 14, opacity: 0.6 },
+  amount: {
+    fontFamily: fonts.display,
+    fontSize: 64,
+    lineHeight: 68,
+    color: colors.ink,
+    fontVariant: ['tabular-nums'],
+    paddingRight: 6,
+  },
+  unit: { fontSize: 14, color: colors.inkSoft },
   step: {
-    width: 52,
-    height: 52,
-    borderRadius: 26,
-    borderWidth: 1,
-    borderColor: '#208AEF',
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    backgroundColor: colors.youTint,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  dimmed: { opacity: 0.3 },
-  stepText: { fontSize: 28, color: '#208AEF', fontWeight: '600', lineHeight: 32 },
+  dimmed: { opacity: 0.35 },
+  stepText: { fontSize: 30, color: colors.youText, fontWeight: '600', lineHeight: 34 },
 });

@@ -21,6 +21,8 @@ import { InviteButton } from '@/components/invite-button';
 import { FRIENDS_KEY, type FriendLists, useFriends } from '@/hooks/use-friends';
 import { MIN_SEARCH_LENGTH, useUsernameSearch } from '@/hooks/use-username-search';
 import { USERNAME_MAX_LENGTH } from '@/lib/username';
+import { colors, space, text, type } from '@/theme';
+import { Card, Rows, SectionTitle } from '@/ui/card';
 
 const EMPTY: FriendLists = { incoming: [], outgoing: [], friends: [] };
 
@@ -115,11 +117,17 @@ export default function Friends() {
 
   return (
     <ScrollView
+      style={styles.screen}
       contentContainerStyle={styles.container}
       contentInsetAdjustmentBehavior="automatic"
       keyboardShouldPersistTaps="handled"
-      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
+      refreshControl={
+        <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.youText} />
+      }
     >
+      <Text style={type.title} accessibilityRole="header">
+        Friends
+      </Text>
       <TextInput
         style={form.input}
         value={search}
@@ -128,7 +136,7 @@ export default function Friends() {
           setError(null);
         }}
         placeholder="Search by username"
-        placeholderTextColor="#8E8E93"
+        placeholderTextColor={colors.placeholder}
         accessibilityLabel="Search by username"
         autoCapitalize="none"
         autoCorrect={false}
@@ -147,117 +155,138 @@ export default function Friends() {
       {searching ? (
         <Section title="Search results">
           {results.isPending || results.query === '' ? (
-            <ActivityIndicator accessibilityLabel="Searching" />
+            <ActivityIndicator accessibilityLabel="Searching" color={colors.youText} />
           ) : results.isError ? (
             <Text style={styles.empty}>Couldn&apos;t search. Check your connection.</Text>
           ) : results.data.length === 0 ? (
             <Text style={styles.empty}>No one has a username starting with that.</Text>
           ) : (
-            results.data.map((person) => {
-              const state = relation(person.id);
-              return (
-                <FriendRow key={person.id} profile={person}>
-                  {state === 'friend' ? <RowStatus label="Friends" /> : null}
-                  {state === 'outgoing' ? <RowStatus label="Requested" /> : null}
-                  {state === 'incoming' ? (
-                    <RowButton
-                      label="Accept"
-                      kind="primary"
-                      disabled={busyId === person.id}
-                      onPress={() => void run(person, () => respondFriend(person.id, true))}
-                      accessibilityLabel={`Accept request from ${person.displayName}`}
-                    />
-                  ) : null}
-                  {state === 'none' ? (
-                    <RowButton
-                      label="Add"
-                      kind="primary"
-                      disabled={busyId === person.id}
-                      onPress={() => void run(person, () => requestFriend(person.username))}
-                      accessibilityLabel={`Send a friend request to ${person.displayName}`}
-                      testID={`add-${person.username}`}
-                    />
-                  ) : null}
-                </FriendRow>
-              );
-            })
+            <Card>
+              <Rows>
+                {results.data.map((person) => {
+                  const state = relation(person.id);
+                  return (
+                    <FriendRow key={person.id} profile={person}>
+                      {state === 'friend' ? <RowStatus label="Friends" /> : null}
+                      {state === 'outgoing' ? <RowStatus label="Requested" /> : null}
+                      {state === 'incoming' ? (
+                        <RowButton
+                          label="Accept"
+                          kind="primary"
+                          disabled={busyId === person.id}
+                          onPress={() => void run(person, () => respondFriend(person.id, true))}
+                          accessibilityLabel={`Accept request from ${person.displayName}`}
+                        />
+                      ) : null}
+                      {state === 'none' ? (
+                        <RowButton
+                          label="Add"
+                          kind="primary"
+                          disabled={busyId === person.id}
+                          onPress={() => void run(person, () => requestFriend(person.username))}
+                          accessibilityLabel={`Send a friend request to ${person.displayName}`}
+                          testID={`add-${person.username}`}
+                        />
+                      ) : null}
+                    </FriendRow>
+                  );
+                })}
+              </Rows>
+            </Card>
           )}
         </Section>
       ) : null}
 
-      {friends.isPending ? <ActivityIndicator accessibilityLabel="Loading friends" /> : null}
+      {friends.isPending ? (
+        <ActivityIndicator accessibilityLabel="Loading friends" color={colors.youText} />
+      ) : null}
       {friends.isError ? (
         <Text style={styles.empty}>Couldn&apos;t load your friends. Pull down to try again.</Text>
       ) : null}
 
       {lists.incoming.length > 0 ? (
         <Section title="Requests">
-          {lists.incoming.map((person) => (
-            <FriendRow key={person.id} profile={person}>
-              <RowButton
-                label="Decline"
-                disabled={busyId === person.id}
-                onPress={() => void run(person, () => respondFriend(person.id, false))}
-                accessibilityLabel={`Decline request from ${person.displayName}`}
-                testID={`decline-${person.username}`}
-              />
-              <RowButton
-                label="Accept"
-                kind="primary"
-                disabled={busyId === person.id}
-                onPress={() => void run(person, () => respondFriend(person.id, true))}
-                accessibilityLabel={`Accept request from ${person.displayName}`}
-                testID={`accept-${person.username}`}
-              />
-            </FriendRow>
-          ))}
+          <Card>
+            <Rows>
+              {lists.incoming.map((person) => (
+                <FriendRow key={person.id} profile={person}>
+                  <RowButton
+                    label="Decline"
+                    disabled={busyId === person.id}
+                    onPress={() => void run(person, () => respondFriend(person.id, false))}
+                    accessibilityLabel={`Decline request from ${person.displayName}`}
+                    testID={`decline-${person.username}`}
+                  />
+                  <RowButton
+                    label="Accept"
+                    kind="primary"
+                    disabled={busyId === person.id}
+                    onPress={() => void run(person, () => respondFriend(person.id, true))}
+                    accessibilityLabel={`Accept request from ${person.displayName}`}
+                    testID={`accept-${person.username}`}
+                  />
+                </FriendRow>
+              ))}
+            </Rows>
+          </Card>
         </Section>
       ) : null}
 
       {lists.outgoing.length > 0 ? (
         <Section title="Sent">
-          {lists.outgoing.map((person) => (
-            <FriendRow key={person.id} profile={person}>
-              <RowButton
-                label="Cancel"
-                disabled={busyId === person.id}
-                onPress={() => void run(person, () => removeFriend(person.id))}
-                accessibilityLabel={`Cancel request to ${person.displayName}`}
-                testID={`cancel-${person.username}`}
-              />
-            </FriendRow>
-          ))}
+          <Card>
+            <Rows>
+              {lists.outgoing.map((person) => (
+                <FriendRow key={person.id} profile={person}>
+                  <RowButton
+                    label="Cancel"
+                    disabled={busyId === person.id}
+                    onPress={() => void run(person, () => removeFriend(person.id))}
+                    accessibilityLabel={`Cancel request to ${person.displayName}`}
+                    testID={`cancel-${person.username}`}
+                  />
+                </FriendRow>
+              ))}
+            </Rows>
+          </Card>
         </Section>
       ) : null}
 
       {lists.friends.length > 0 ? (
         <Section title="Friends">
-          {lists.friends.map((person) => (
-            <FriendRow key={person.id} profile={person}>
-              <RowButton
-                label="Challenge"
-                kind="primary"
-                onPress={() =>
-                  router.push({ pathname: '/challenge/new', params: { friendId: person.id } })
-                }
-                accessibilityLabel={`Challenge ${person.displayName}`}
-                testID={`challenge-${person.username}`}
-              />
-              <RowButton
-                label="Remove"
-                kind="danger"
-                disabled={busyId === person.id}
-                onPress={() => confirmRemove(person)}
-                accessibilityLabel={`Remove ${person.displayName} from friends`}
-                testID={`remove-${person.username}`}
-              />
-            </FriendRow>
-          ))}
+          <Card>
+            <Rows>
+              {lists.friends.map((person) => (
+                <FriendRow key={person.id} profile={person}>
+                  <RowButton
+                    label="Challenge"
+                    kind="primary"
+                    onPress={() =>
+                      router.push({ pathname: '/challenge/new', params: { friendId: person.id } })
+                    }
+                    accessibilityLabel={`Challenge ${person.displayName}`}
+                    testID={`challenge-${person.username}`}
+                  />
+                  <RowButton
+                    label="Remove"
+                    kind="danger"
+                    disabled={busyId === person.id}
+                    onPress={() => confirmRemove(person)}
+                    accessibilityLabel={`Remove ${person.displayName} from friends`}
+                    testID={`remove-${person.username}`}
+                  />
+                </FriendRow>
+              ))}
+            </Rows>
+          </Card>
         </Section>
       ) : null}
 
       {nothingYet && !searching ? (
-        <Text style={styles.empty}>No friends yet. Search by username or send an invite link.</Text>
+        <Card style={styles.emptyCard}>
+          <Text style={type.heading}>No friends yet</Text>
+          <Text style={type.bodySoft}>Search by username, or send an invite link.</Text>
+        </Card>
       ) : null}
     </ScrollView>
   );
@@ -266,17 +295,16 @@ export default function Friends() {
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <View style={styles.section}>
-      <Text style={styles.sectionTitle} accessibilityRole="header">
-        {title}
-      </Text>
+      <SectionTitle>{title}</SectionTitle>
       {children}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { padding: 24, gap: 12 },
-  section: { marginTop: 8 },
-  sectionTitle: { fontSize: 14, fontWeight: '700', opacity: 0.6, textTransform: 'uppercase' },
-  empty: { fontSize: 16, opacity: 0.6, textAlign: 'center', marginTop: 24 },
+  screen: { backgroundColor: colors.paper },
+  container: { padding: space.xl, gap: space.md },
+  section: { marginTop: space.sm },
+  emptyCard: { paddingVertical: space.lg, gap: space.xs, marginTop: space.sm },
+  empty: { ...text.bodySoft, marginTop: space.sm },
 });

@@ -1,20 +1,16 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { Link } from 'expo-router';
 import { useState } from 'react';
-import {
-  ActivityIndicator,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
+import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { updateDisplayName } from '@/api/profile';
 import { authStyles as form } from '@/auth/auth-styles';
 import { MY_PROFILE_KEY, useMyProfile } from '@/hooks/use-my-profile';
 import { signOut } from '@/lib/sign-out';
+import { colors, space, text, type } from '@/theme';
+import { Avatar } from '@/ui/avatar';
+import { Button } from '@/ui/button';
+import { Card, Divider } from '@/ui/card';
 import { DISPLAY_NAME_MAX_LENGTH, isValidDisplayName, normalizeDisplayName } from '@/lib/username';
 
 export default function Profile() {
@@ -62,13 +58,22 @@ export default function Profile() {
 
   return (
     <ScrollView
+      style={styles.screen}
       contentContainerStyle={styles.container}
       contentInsetAdjustmentBehavior="automatic"
       keyboardShouldPersistTaps="handled"
     >
-      <Text style={styles.username} testID="profile-username">
-        @{profile.username}
-      </Text>
+      <View style={styles.who}>
+        <Avatar name={profile.displayName} size={72} tone="you" />
+        <View style={styles.whoText}>
+          <Text style={type.title} numberOfLines={1}>
+            {profile.displayName}
+          </Text>
+          <Text style={type.bodySoft} testID="profile-username">
+            @{profile.username}
+          </Text>
+        </View>
+      </View>
 
       <View style={styles.field}>
         <Text style={styles.label}>Display name</Text>
@@ -88,50 +93,45 @@ export default function Profile() {
           testID="profile-display-name"
         />
       </View>
-      <Pressable
-        style={({ pressed }) => [
-          form.button,
-          !canSave && form.buttonDisabled,
-          pressed && form.buttonPressed,
-        ]}
-        onPress={save}
-        disabled={!canSave}
-        accessibilityRole="button"
-        accessibilityState={{ disabled: !canSave, busy: saving }}
+      <Button
+        label="Save name"
+        onPress={() => void save()}
+        disabled={!canSave && !saving}
+        busy={saving}
         testID="profile-save"
-      >
-        {saving ? <ActivityIndicator color="#FFFFFF" /> : <Text style={form.buttonText}>Save</Text>}
-      </Pressable>
+      />
       {message ? (
         <Text
-          style={message.kind === 'ok' ? styles.ok : form.error}
+          style={message.kind === 'ok' ? type.ok : type.error}
           accessibilityRole={message.kind === 'ok' ? 'text' : 'alert'}
         >
           {message.text}
         </Text>
       ) : null}
 
-      <Link href="/rules" style={[form.linkText, styles.rules]}>
-        Rules
-      </Link>
-      <Pressable
-        style={form.linkButton}
-        onPress={onSignOut}
-        accessibilityRole="button"
-        testID="sign-out"
-      >
-        <Text style={styles.signOut}>Sign out</Text>
-      </Pressable>
+      <Card style={styles.menu}>
+        <Link href="/rules" style={styles.menuLink}>
+          Rules
+        </Link>
+        <Divider />
+        <Button
+          label="Sign out"
+          variant="danger"
+          onPress={() => void onSignOut()}
+          testID="sign-out"
+        />
+      </Card>
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { padding: 24, gap: 12 },
-  username: { fontSize: 24, fontWeight: '700' },
-  field: { gap: 6, marginTop: 8 },
-  label: { fontSize: 14, opacity: 0.7 },
-  ok: { fontSize: 15, color: '#2E7D32' },
-  rules: { marginTop: 24, textAlign: 'center' },
-  signOut: { fontSize: 17, color: '#C62828', fontWeight: '600' },
+  screen: { backgroundColor: colors.paper },
+  container: { padding: space.xl, gap: space.md },
+  who: { flexDirection: 'row', alignItems: 'center', gap: space.lg, marginBottom: space.sm },
+  whoText: { flex: 1 },
+  field: { gap: 6 },
+  label: text.small,
+  menu: { marginTop: space.xl },
+  menuLink: { ...text.label, paddingVertical: space.lg },
 });
