@@ -6,7 +6,10 @@ import { authStyles as styles } from '@/auth/auth-styles';
 import { isEmail, normalizeEmail } from '@/auth/email-otp';
 import { supabase } from '@/lib/supabase';
 import { colors, space, text, type } from '@/theme';
+import { HOW_A_MATCH_WORKS } from '@/lib/how-it-works';
 import { Button } from '@/ui/button';
+import { Card } from '@/ui/card';
+import { Steps } from '@/ui/stats';
 
 export default function SignIn() {
   const router = useRouter();
@@ -79,6 +82,10 @@ export default function SignIn() {
         busy={sending}
         testID="send-code"
       />
+      <Card style={local.how}>
+        <Steps steps={[...HOW_A_MATCH_WORKS]} />
+      </Card>
+      <Text style={local.fine}>Coins are virtual. They have no cash value.</Text>
     </KeyboardAvoidingView>
   );
 }
@@ -89,5 +96,7 @@ const local = StyleSheet.create({
   bar: { width: 34, height: 12, borderRadius: 3, transform: [{ skewX: '-14deg' }] },
   barYou: { backgroundColor: colors.you },
   barRival: { backgroundColor: colors.rival },
+  how: { marginTop: space.lg },
+  fine: { ...text.small, textAlign: 'center' },
   pitch: { ...text.body, fontSize: 19, lineHeight: 26, fontWeight: '600' },
 });

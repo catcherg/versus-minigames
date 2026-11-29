@@ -4,13 +4,15 @@ import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-nat
 
 import type { MatchView } from '@/api/types';
 import { clientGame } from '@/games/registry';
-import { useMatch, useProfiles } from '@/hooks/use-matches';
+import { useMatch, useMatches, useProfiles } from '@/hooks/use-matches';
+import { headToHeadLine, matchRecord } from '@/lib/match-stats';
 import { matchRoute, outcomeFor } from '@/lib/match-view';
 import { formatCoins } from '@/lib/wallet';
 import { colors, fonts, layout, space, text, type } from '@/theme';
 import { BoutCard } from '@/ui/bout-card';
 import { Button } from '@/ui/button';
-import { Card, FactRow, Rows } from '@/ui/card';
+import { Card, FactRow, Rows, SectionTitle } from '@/ui/card';
+import { StatStrip } from '@/ui/stats';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -79,6 +81,7 @@ export default function Results() {
   const match = useMatch(id);
   const view = match.data;
   const profiles = useProfiles(view ? [view.opponent.userId] : []);
+  const allMatches = useMatches();
 
   // Realtime brings the result in when the other player finishes; this covers a dropped socket.
   const { refetch } = match;
@@ -113,6 +116,8 @@ export default function Results() {
   const outcome = outcomeFor(view);
   const { title, detail } = headline(view, otherUsername);
   const played = view.status === 'settled' || view.status === 'void';
+  const versus = matchRecord(allMatches.data ?? [], view.opponent.userId);
+  const ratingChange = outcome?.ratingChange ?? null;
 
   return (
     <ScrollView
@@ -166,24 +171,42 @@ export default function Results() {
                 }
                 testID="results-coins"
               />,
+              <FactRow key="stake" label="Your stake" value={`${formatCoins(view.stake)} coins`} />,
               view.result ? (
-                <FactRow
-                  key="pot"
-                  label="Pot and fee"
-                  value={`${formatCoins(view.result.pot)} pot, ${formatCoins(view.result.fee)} fee`}
-                />
+                <FactRow key="pot" label="Pot" value={`${formatCoins(view.result.pot)} coins`} />
+              ) : null,
+              view.result && view.result.fee > 0 ? (
+                <FactRow key="fee" label="Fee" value={`${formatCoins(view.result.fee)} coins`} />
               ) : null,
               view.me.ratingBefore !== null && view.me.ratingAfter !== null ? (
                 <FactRow
                   key="rating"
                   label="Rating"
-                  value={`${view.me.ratingBefore} to ${view.me.ratingAfter}`}
+                  value={`${view.me.ratingBefore} to ${view.me.ratingAfter}${
+                    ratingChange === null || ratingChange === 0
+                      ? ''
+                      : ` (${ratingChange > 0 ? '+' : '−'}${Math.abs(ratingChange)})`
+                  }`}
                   testID="results-rating"
                 />
               ) : null,
             ]}
           </Rows>
         </Card>
+      ) : null}
+      {versus.played > 0 ? (
+        <View testID="results-head-to-head">
+          <SectionTitle>{headToHeadLine(versus, otherName)}</SectionTitle>
+          <Card>
+            <StatStrip
+              stats={[
+                { label: 'You won', value: String(versus.won) },
+                { label: `${otherName} won`, value: String(versus.lost) },
+                { label: 'Draws', value: String(versus.drawn) },
+              ]}
+            />
+          </Card>
+        </View>
       ) : null}
 
       {played ? (

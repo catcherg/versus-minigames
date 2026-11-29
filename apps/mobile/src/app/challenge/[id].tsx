@@ -1,4 +1,4 @@
-import { stakeGuardrail } from '@versus/game-core';
+import { settleAmounts, stakeGuardrail } from '@versus/game-core';
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -7,15 +7,17 @@ import { ApiError } from '@/api/api-error';
 import { cancelChallenge, respondChallenge } from '@/api/matches';
 import { clientGame } from '@/games/registry';
 import { useGames } from '@/hooks/use-games';
-import { useMatchView, useProfiles, useRefreshMatches } from '@/hooks/use-matches';
+import { useMatches, useMatchView, useProfiles, useRefreshMatches } from '@/hooks/use-matches';
 import { useRatings } from '@/hooks/use-ratings';
 import { formatDeadline } from '@/lib/format-time';
+import { headToHeadLine, matchRecord } from '@/lib/match-stats';
 import { challengeErrorMessage, matchRoute, statusLine } from '@/lib/match-view';
 import { formatCoins } from '@/lib/wallet';
 import { colors, layout, space, text, type } from '@/theme';
 import { BoutCard } from '@/ui/bout-card';
 import { Button as UiButton } from '@/ui/button';
-import { Card, Divider, FactRow } from '@/ui/card';
+import { Card, Divider, FactRow, SectionTitle } from '@/ui/card';
+import { Steps } from '@/ui/stats';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -30,6 +32,7 @@ export default function ChallengeDetail() {
   const profiles = useProfiles(view ? [view.opponent.userId] : []);
   const games = useGames();
   const refreshMatches = useRefreshMatches();
+  const allMatches = useMatches();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -65,6 +68,8 @@ export default function ChallengeDetail() {
   const otherName = other?.displayName ?? 'Player';
   const otherUsername = other?.username ?? 'them';
   const gameName = clientGame(view.gameId)?.name ?? view.gameId;
+  const amounts = settleAmounts(view.stake);
+  const versus = matchRecord(allMatches.data ?? [], view.opponent.userId);
   const gameRow = games.data?.find((g) => g.id === view.gameId);
   const guardrail =
     ratings.data && gameRow
@@ -151,13 +156,24 @@ export default function ChallengeDetail() {
         <Text style={type.title} testID="challenge-title">
           {pending && iAmOpponent ? `${otherName} challenges you` : `You challenged ${otherName}`}
         </Text>
-        <Text style={type.bodySoft}>@{otherUsername}</Text>
+        <Text style={type.bodySoft}>
+          @{otherUsername}
+          {versus.played > 0 ? `. ${headToHeadLine(versus, otherName)}.` : ''}
+        </Text>
       </View>
 
       <Card>
         <FactRow label="Game" value={gameName} />
         <Divider />
         <FactRow label="Stake" value={`${formatCoins(view.stake)} coins each`} />
+        <Divider />
+        <FactRow label="Pot" value={`${formatCoins(amounts.pot)} coins`} />
+        <Divider />
+        <FactRow
+          label="Winner receives"
+          value={`${formatCoins(amounts.winnerReceives)} coins`}
+          strong
+        />
         <Divider />
         <FactRow label="Answer by" value={formatDeadline(view.respondBy)} />
       </Card>
@@ -205,6 +221,27 @@ export default function ChallengeDetail() {
           />
         </>
       ) : null}
+
+      <View style={styles.next}>
+        <SectionTitle>What happens next</SectionTitle>
+        <Card>
+          <Steps
+            steps={
+              iAmOpponent
+                ? [
+                    `Accept, and ${formatCoins(view.stake)} of your coins are locked with ${otherName}'s.`,
+                    'You each play the same round, any time in the next 24 hours.',
+                    `The higher score receives ${formatCoins(amounts.winnerReceives)} coins. A draw returns both stakes.`,
+                  ]
+                : [
+                    `${otherName} has 24 hours to answer. If they decline or don't, your coins come back.`,
+                    'Once they accept, you each play the same round within 24 hours.',
+                    `The higher score receives ${formatCoins(amounts.winnerReceives)} coins. A draw returns both stakes.`,
+                  ]
+            }
+          />
+        </Card>
+      </View>
     </ScrollView>
   );
 }
@@ -232,6 +269,7 @@ const styles = StyleSheet.create({
   screen: { backgroundColor: colors.paper },
   container: { padding: space.xl, gap: space.lg },
   status: text.heading,
+  next: { marginTop: space.sm },
   note: text.bodySoft,
   error: text.error,
 });

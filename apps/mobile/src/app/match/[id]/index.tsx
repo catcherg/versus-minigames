@@ -7,9 +7,10 @@ import Animated, { Keyframe } from 'react-native-reanimated';
 import { ApiError } from '@/api/api-error';
 import { forfeitMatch } from '@/api/matches';
 import { clientGame } from '@/games/registry';
-import { useMatch, useProfiles, useRefreshMatches } from '@/hooks/use-matches';
+import { useMatch, useMatches, useProfiles, useRefreshMatches } from '@/hooks/use-matches';
 import { useMatchRound } from '@/hooks/use-match-round';
 import { formatDeadline } from '@/lib/format-time';
+import { headToHeadLine, matchRecord } from '@/lib/match-stats';
 import { challengeErrorMessage, matchRoute } from '@/lib/match-view';
 import { formatCoins } from '@/lib/wallet';
 import { colors, fonts, layout, space, text, type } from '@/theme';
@@ -50,6 +51,7 @@ function Match({ id }: { id: string }) {
   const view = match.data;
   const profiles = useProfiles(view ? [view.opponent.userId] : []);
   const refreshMatches = useRefreshMatches();
+  const allMatches = useMatches();
   const round = useMatchRound(id);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -135,6 +137,7 @@ function Match({ id }: { id: string }) {
   // ---- before the round: the brief. Nothing is timed until Start is pressed.
   if (!inRound) {
     const amounts = settleAmounts(view.stake);
+    const versus = matchRecord(allMatches.data ?? [], view.opponent.userId);
     return (
       <View style={styles.brief}>
         <BoutCard
@@ -146,6 +149,9 @@ function Match({ id }: { id: string }) {
           {game.name} vs {otherName}
         </Text>
         <Text style={type.body}>{game.howTo}</Text>
+        {versus.played > 0 ? (
+          <Text style={type.bodySoft}>{headToHeadLine(versus, otherName)} so far.</Text>
+        ) : null}
         <Card>
           <FactRow label="Stake" value={`${formatCoins(view.stake)} coins each`} />
           <Divider />

@@ -7,9 +7,21 @@ import { Avatar } from '@/ui/avatar';
 import { Button } from '@/ui/button';
 
 /** One person in a list: name on the left, actions or a status label on the right. */
-export function FriendRow({ profile, children }: { profile: PublicProfile; children?: ReactNode }) {
-  return (
-    <View style={styles.row} testID={`friend-row-${profile.username}`}>
+export function FriendRow({
+  profile,
+  note,
+  stacked,
+  children,
+}: {
+  profile: PublicProfile;
+  /** A third line under the username, e.g. where the two of you stand. */
+  note?: string;
+  /** Put the actions on their own line under the name, so a long note is never cut short. */
+  stacked?: boolean;
+  children?: ReactNode;
+}) {
+  const who = (
+    <>
       <Avatar name={profile.displayName} />
       <View style={styles.names}>
         <Text style={type.label} numberOfLines={1}>
@@ -18,7 +30,25 @@ export function FriendRow({ profile, children }: { profile: PublicProfile; child
         <Text style={type.small} numberOfLines={1}>
           @{profile.username}
         </Text>
+        {note ? (
+          <Text style={styles.note} numberOfLines={1}>
+            {note}
+          </Text>
+        ) : null}
       </View>
+    </>
+  );
+  if (stacked) {
+    return (
+      <View style={styles.stack} testID={`friend-row-${profile.username}`}>
+        <View style={styles.who}>{who}</View>
+        <View style={styles.stackActions}>{children}</View>
+      </View>
+    );
+  }
+  return (
+    <View style={styles.row} testID={`friend-row-${profile.username}`}>
+      {who}
       <View style={styles.actions}>{children}</View>
     </View>
   );
@@ -59,7 +89,11 @@ const styles = StyleSheet.create({
     minHeight: 68,
     paddingVertical: space.sm,
   },
+  stack: { paddingVertical: space.md, gap: space.md },
+  who: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  stackActions: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   names: { flex: 1 },
+  note: { fontSize: 14, lineHeight: 19, color: colors.ink, marginTop: 2 },
   actions: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
   status: { fontSize: 15, fontWeight: '600', color: colors.inkSoft },
 });

@@ -5,17 +5,24 @@ import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { updateDisplayName } from '@/api/profile';
 import { authStyles as form } from '@/auth/auth-styles';
+import { useMatches } from '@/hooks/use-matches';
 import { MY_PROFILE_KEY, useMyProfile } from '@/hooks/use-my-profile';
+import { useWalletBalance } from '@/hooks/use-wallet';
+import { matchRecord } from '@/lib/match-stats';
+import { formatCoins } from '@/lib/wallet';
 import { signOut } from '@/lib/sign-out';
 import { colors, space, text, type } from '@/theme';
 import { Avatar } from '@/ui/avatar';
 import { Button } from '@/ui/button';
-import { Card, Divider } from '@/ui/card';
+import { Card, Divider, FactRow, SectionTitle } from '@/ui/card';
+import { StatStrip } from '@/ui/stats';
 import { DISPLAY_NAME_MAX_LENGTH, isValidDisplayName, normalizeDisplayName } from '@/lib/username';
 
 export default function Profile() {
   const queryClient = useQueryClient();
   const profile = useMyProfile().data;
+  const matches = useMatches();
+  const balance = useWalletBalance();
   // Null until the user edits: the field then shows the saved name.
   const [draft, setDraft] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -23,6 +30,7 @@ export default function Profile() {
 
   if (!profile) return null; // The root layout only shows the tabs once the profile exists.
 
+  const record = matchRecord(matches.data ?? []);
   const value = draft ?? profile.displayName;
   const changed = normalizeDisplayName(value) !== profile.displayName;
   const canSave = changed && isValidDisplayName(value) && !saving;
@@ -73,6 +81,30 @@ export default function Profile() {
             @{profile.username}
           </Text>
         </View>
+      </View>
+
+      <View>
+        <SectionTitle>Your record</SectionTitle>
+        <Card testID="profile-record">
+          <StatStrip
+            stats={[
+              { label: 'Played', value: String(record.played) },
+              { label: 'Won', value: String(record.won) },
+              { label: 'Lost', value: String(record.lost) },
+              { label: 'Draws', value: String(record.drawn) },
+            ]}
+          />
+          <Divider />
+          <FactRow
+            label="Coins"
+            value={balance.data === undefined ? '—' : formatCoins(balance.data)}
+          />
+          <Divider />
+          <FactRow
+            label="Won or lost in matches"
+            value={`${formatCoins(record.coins, { signed: true })} coins`}
+          />
+        </Card>
       </View>
 
       <View style={styles.field}>

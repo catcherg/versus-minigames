@@ -82,7 +82,7 @@ A friends-only mobile app where two players stake the same amount of **virtual c
 - **Tell Arman:** Phase 4 adds two files under `scripts/` (`build-bot-heatmaps.ts`, `calibrate-darts-bot.ts`) next to his open PR #4, without touching its package files (plan D15, Q6).
 - The plan proposes ADR 0005: `0006_darts.sql` comes before content, so content becomes migration 0007 and quick-match 0008. Nothing is renumbered until PR 1 lands.
 
-- **Visual refresh** (`feat/app-visual-refresh`, 2026-11-29, not a roadmap task): a theme and shared components, and every screen restyled with them; a second pass added dark mode, the system tab bar, the Kanit display face and motion. Styling only. PR #39. Screenshots in `docs/evidence/ui-refresh/`.
+- **Visual refresh** (`feat/app-visual-refresh`, 2026-11-29, not a roadmap task): a theme and shared components, and every screen restyled with them; a second pass added dark mode, the system tab bar, the Kanit display face and motion. Styling only. PR #39. Screenshots in `docs/evidence/ui-refresh/`. Merged, with #37, #2 and #4, on 2026-11-29. A third pass (`feat/app-ui-detail`) fills the empty space: a record strip, head-to-head lines (`lib/match-stats.ts`), and "what happens next" steps.
 
 - **`demo/mvp` is reference only** (the 2026-11-11 presentation slice: wallet, `dev_tap` match, demo bot). Never merge it; Phases 2 and 3 redo that work with tests first and review.
 

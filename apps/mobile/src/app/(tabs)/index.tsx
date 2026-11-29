@@ -9,11 +9,15 @@ import { clientGame } from '@/games/registry';
 import { useMatches, useProfiles } from '@/hooks/use-matches';
 import { useMyProfile } from '@/hooks/use-my-profile';
 import { useWalletBalance } from '@/hooks/use-wallet';
+import { HOW_A_MATCH_WORKS } from '@/lib/how-it-works';
+import { matchRecord } from '@/lib/match-stats';
 import { homeSections, matchRoute } from '@/lib/match-view';
+import { formatCoins } from '@/lib/wallet';
 import { colors, space, text, type } from '@/theme';
 import { Button } from '@/ui/button';
 import { Card, Rows, SectionTitle } from '@/ui/card';
 import { SkeletonRows } from '@/ui/skeleton';
+import { StatStrip, Steps } from '@/ui/stats';
 
 const SECTIONS = [
   { key: 'incoming', title: 'Challenges for you', action: 'Answer' },
@@ -32,6 +36,7 @@ export default function Home() {
   const views = matches.data ?? [];
   const profiles = useProfiles(views.map((v) => v.opponent.userId));
   const sections = homeSections(views);
+  const record = matchRecord(views);
 
   const refetchMatches = matches.refetch;
   const refetchBalance = balance.refetch;
@@ -100,12 +105,40 @@ export default function Home() {
         </Text>
       ) : null}
       {matches.isSuccess && views.length === 0 ? (
-        <Card style={styles.emptyCard}>
-          <Text style={type.heading}>No matches yet</Text>
-          <Text style={type.bodySoft} testID="home-empty">
-            Challenge a friend to get your first one going.
-          </Text>
-        </Card>
+        <View style={styles.section}>
+          <SectionTitle>How a match works</SectionTitle>
+          <Card testID="home-empty">
+            <Steps steps={[...HOW_A_MATCH_WORKS]} />
+          </Card>
+        </View>
+      ) : null}
+
+      {record.played > 0 ? (
+        <View style={styles.section} testID="home-record">
+          <SectionTitle>Your record</SectionTitle>
+          <Card>
+            <StatStrip
+              stats={[
+                { label: 'Played', value: String(record.played) },
+                { label: 'Won', value: String(record.won) },
+                { label: 'Lost', value: String(record.lost) },
+                {
+                  label: 'Coins',
+                  value: formatCoins(record.coins, { signed: true }),
+                  tone:
+                    record.coins > 0
+                      ? colors.gain
+                      : record.coins < 0
+                        ? colors.rivalText
+                        : undefined,
+                },
+              ]}
+            />
+          </Card>
+          {record.streak >= 2 ? (
+            <Text style={styles.streak}>{record.streak} wins in a row.</Text>
+          ) : null}
+        </View>
       ) : null}
 
       {SECTIONS.map(({ key, title, action }) =>
@@ -132,7 +165,7 @@ const styles = StyleSheet.create({
   screen: { backgroundColor: colors.paper },
   container: { padding: space.xl, gap: space.lg },
   loading: { marginTop: space.sm },
-  emptyCard: { paddingVertical: space.lg, gap: space.xs },
+  streak: { ...text.small, marginTop: space.sm },
   error: { ...text.error, textAlign: 'center' },
   section: { marginTop: space.sm },
   link: { ...text.link, marginTop: space.lg, textAlign: 'center' },

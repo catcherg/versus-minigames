@@ -17,15 +17,18 @@ import { useSession } from '@/auth/session-provider';
 import { StakePicker } from '@/components/stake-picker';
 import { useFriends } from '@/hooks/use-friends';
 import { useGames } from '@/hooks/use-games';
-import { useRefreshMatches } from '@/hooks/use-matches';
+import { useMatches, useRefreshMatches } from '@/hooks/use-matches';
 import { useRatings } from '@/hooks/use-ratings';
 import { useWalletBalance } from '@/hooks/use-wallet';
+import { HOW_A_MATCH_WORKS } from '@/lib/how-it-works';
+import { headToHeadLine, matchRecord } from '@/lib/match-stats';
 import { challengeErrorMessage, stakeRange } from '@/lib/match-view';
 import { formatCoins } from '@/lib/wallet';
 import { colors, radius, space, text, type } from '@/theme';
 import { Avatar } from '@/ui/avatar';
 import { Button } from '@/ui/button';
 import { Card, Divider, FactRow, Rows, SectionTitle } from '@/ui/card';
+import { Steps } from '@/ui/stats';
 
 // Friend → game → stake on one screen. The stake step shows plain facts only: the range, the
 // pot, the fee and what the winner receives. It never suggests an amount (ROADMAP §3.16).
@@ -39,6 +42,7 @@ export default function NewChallenge() {
   const games = useGames();
   const balance = useWalletBalance();
   const refreshMatches = useRefreshMatches();
+  const allMatches = useMatches();
 
   const [pickedFriend, setPickedFriend] = useState<string | null>(params.friendId ?? null);
   const [pickedGame, setPickedGame] = useState<string | null>(null);
@@ -177,11 +181,26 @@ export default function NewChallenge() {
                     <View style={styles.personText}>
                       <Text style={type.label}>{f.displayName}</Text>
                       <Text style={type.small}>@{f.username}</Text>
+                      <Text style={styles.standing}>
+                        {headToHeadLine(matchRecord(allMatches.data ?? [], f.id), f.displayName)}
+                      </Text>
                     </View>
+                    <Text style={styles.chevron} accessible={false}>
+                      ›
+                    </Text>
                   </Pressable>
                 ))}
               </Rows>
             )}
+          </Card>
+        </View>
+      ) : null}
+
+      {!friend && !loading && friendList.length > 0 ? (
+        <View style={styles.block}>
+          <SectionTitle>How a match works</SectionTitle>
+          <Card>
+            <Steps steps={[...HOW_A_MATCH_WORKS]} />
           </Card>
         </View>
       ) : null}
@@ -295,8 +314,16 @@ const styles = StyleSheet.create({
   container: { padding: space.xl, gap: space.xl },
   loading: { marginTop: space.xl },
   block: { gap: space.md },
-  person: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 68 },
+  person: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.md,
+    minHeight: 68,
+    paddingVertical: space.sm,
+  },
   personText: { flex: 1 },
+  chevron: { fontSize: 26, color: colors.line },
+  standing: { fontSize: 14, lineHeight: 19, color: colors.ink, marginTop: 2 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   chip: {
     minHeight: 44,
