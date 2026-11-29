@@ -1,5 +1,8 @@
 import { StyleSheet, Text, View } from 'react-native';
 
+import { type } from '@/theme';
+import { Coin } from '@/ui/coin';
+
 /** The short version of the rules, shown in onboarding. The full page is `/rules`. */
 export const RULES_SUMMARY = [
   "Coins are virtual. They have no cash value and can't be bought, sold or cashed out.",
@@ -12,8 +15,10 @@ export function RulesSummary() {
     <View style={styles.list}>
       {RULES_SUMMARY.map((rule) => (
         <View key={rule} style={styles.row}>
-          <Text style={styles.bullet}>•</Text>
-          <Text style={styles.text}>{rule}</Text>
+          <View style={styles.bullet}>
+            <Coin size={12} />
+          </View>
+          <Text style={[type.body, styles.text]}>{rule}</Text>
         </View>
       ))}
     </View>
@@ -21,8 +26,8 @@ export function RulesSummary() {
 }
 
 const styles = StyleSheet.create({
-  list: { gap: 10 },
-  row: { flexDirection: 'row', gap: 8 },
-  bullet: { fontSize: 16, lineHeight: 22 },
-  text: { flex: 1, fontSize: 16, lineHeight: 22 },
+  list: { gap: 12 },
+  row: { flexDirection: 'row', gap: 10 },
+  bullet: { height: 23, justifyContent: 'center' },
+  text: { flex: 1 },
 });

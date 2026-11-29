@@ -547,6 +547,80 @@ One entry per AI-assisted PR, using the template in `ROADMAP.md` Appendix B. Eac
 - **Tests added:** none (layout and copy changes; the 118 app tests still pass). Manual iOS run: `docs/evidence/phase-3/3.7-ios-14-results-forfeit.png`, `3.7-ios-15-connection-lost.png`.
 - **Share:** mostly AI
 
+## 2026-11-11 · Phase 4 plan: Darts + Darts Bot
+- **Author:** Catcher
+- **Tool / model:** Claude Code (Claude Fable 5.2), a session started from the main session.
+- **Prompt:** "Write the implementation plan for Phase 4 (Darts + Darts Bot) as `docs/plans/phase-4-darts-and-bot.md`. Plan only: write no feature code." It also asked for five points to be called out (one action per throw, ADR 0004's countdown and forfeit rule, what a 90 s round exercises that `dev_tap` did not, the iOS-only scope against the Android accept line, and `scripts/`).
+- **What the AI produced:** `docs/plans/phase-4-darts-and-bot.md` in the Phase 3 plan's structure: 18 decisions, a PR map (5 PRs), shared interfaces, per-PR steps with the tests listed first, human steps H0–H6, risks, 9 open questions and the deviations from ROADMAP. `CLAUDE.md` → Current status names the plan and now says #35 is merged.
+- **What we changed and why:**
+  - Nothing was run: this is a plan, and none of its code or SQL exists yet. The test cases for the board (ring edges, sector order, the four boundary angles) were checked by hand against §9.2 while writing.
+  - Found while reading the code, and written into the plan: the renderer never receives an action's `outcome`, so the server's per-throw result travels in `publicState`; `service_role` cannot write `integrity_flags`, so a new SQL function is needed; `settleNow()` is the one place every closing match passes through, so the integrity rules run there; four existing tests assume darts is off or unknown.
+  - Found in the repo, not in the task: Arman's open PR #4 adds its own `scripts/package.json`, and the lint and format config mark `scripts/` as teammate-owned. The plan keeps the two bot scripts clear of those files and asks the team (Q6).
+  - The plan proposes ADR 0005 (migration numbers move again; where `releaseMs` starts; tiebreak details). It is a proposal: no ADR file and no ROADMAP edit is in this change.
+  - Left for the team: the Android wording of task 4.2's accept line (Q1). The plan does not tick 4.2 until that is answered.
+  - Library calls for Skia 2.14, Reanimated 4.7, Worklets 0.13 and Gesture Handler 3.3 are deliberately not written out: PR 3 Step 1 reads the pinned docs first.
+- **Tests added:** none (documentation only). `pnpm format:check` passes.
+- **Share:** mostly AI
+
+## 2026-11-12 · Landing site redesign ("Arcade")
+- **Author:** Catcher
+- **Tool / model:** Claude Code (Claude Opus 5.5), a session started from the main session.
+- **Prompt:** change how the `web/` landing site looks, iterating with Catcher in the browser pane. Catcher picked the "Arcade" direction from three proposals and asked for every frontend design skill on the machine to be used first.
+- **What the AI produced:** `web/site.css` (shared by both pages), rewritten `web/index.html` and `web/i/index.html`, and self-hosted Barlow fonts in `web/fonts/` with their OFL licence. Home: a blue "You" vs coral "A friend" split hero with a tilted VS slab, a faint dartboard behind the blue side and a Word Race letter grid behind the coral side, then the headline, a four-game list (Pool marked "Coming later") and the coin and beta notes. Invite page: "A friend" vs "You" with a stack of coins in the middle, an "Open in Versus" button, and a grey friend's side when the link is broken.
+- **What we changed and why:**
+  - Fonts are self-hosted instead of loaded from Google Fonts, because the site promises no tracking (Catcher's choice).
+  - Pool was added to the game list at Catcher's request, marked as coming later.
+  - The accessibility checker flagged the outlined "Pool" name (1.77:1 contrast); it is now plain dimmed text. All three page states then passed.
+  - Applied from the web interface guidelines: numerals for counts, no line break inside "90 seconds", `translate="no"` on the wordmark, tap behaviour on the button. Kept sentence case instead of the guidelines' Title Case, to match the app.
+  - The letter grid was too loud next to the VS at first and was halved in strength; the invite hero was made shorter so the button shows without scrolling on a phone.
+  - The invite page's script, its `versus://i/<code>` link and its broken-link state are unchanged; `_headers`, `_redirects` and the association file are untouched.
+- **Tests added:** none (static pages). Checked in the browser pane at desktop and 375 px width in all three states, accessibility checker with no findings, Prettier clean.
+
+## 2026-11-29 · App visual refresh (theme, shared components, every screen restyled)
+- **Author:** Catcher
+- **Tool / model:** Claude Code (Claude Fable 5.2), with the `frontend-design` skill.
+- **Prompt:** "the UI is extremely simple, use the frontend design skills I have downloaded to make the UI better"
+- **What the AI produced:**
+  - `apps/mobile/src/theme/` (colour, type, spacing and corner tokens) and `apps/mobile/src/ui/` (`Button`, `Avatar`, `Coin`, `Card` / `FactRow` / `SectionTitle`, `BoutCard`, tab icons).
+  - Every screen and shared component restyled with them: sign-in, verify, onboarding, Home, Friends, Wallet, Profile, New Challenge, Challenge detail, match, Results, invite, rules, the `dev_tap` renderer. The direction is a fight card: my corner ultramarine, the opponent's red, marigold coins, a heavy condensed italic (an iOS system face) for titles and scores.
+  - No behaviour, route, API call, `testID` or dependency changed. The splash colour in `app.config.ts` changed, which needs a rebuild to show.
+- **What we changed and why:**
+  - Tab icons were first drawn with a Skia canvas. On the simulator each icon vanished after its tab was visited (the tab bar cross-fades two copies). They are now built from plain views.
+  - The tab header titles came out in a lighter weight than the stack titles until `fontWeight: '900'` was set; the native stack header rejects `fontStyle`, so it is only set where it is accepted.
+  - Copy touched only where the layout needed it: the stake facts are three rows (was one line joined with dots), "Save" is "Save name", "Retry" is "Try again", two empty states got a heading. The stake screen still shows facts only and suggests nothing (§3.16).
+  - Not looked at on the simulator: onboarding, the invite screen, the match brief, the countdown and the tap round. They use the same components as the screens that were checked.
+  - The first simulator run sent one sign-in code request for `a@b.co` to the hosted `dev` project, because `.env.local` points there and a shell override did not take. Later runs used a temporary `.env.development.local` for the local stack (deleted afterwards).
+- **Tests added:** none (styling only). `pnpm --filter @versus/mobile typecheck`, ESLint on `apps/mobile` and the 118 app tests pass. Screenshots in `docs/evidence/ui-refresh/`.
+- **Share:** mostly AI
+
+## 2026-11-29 · PR #39 · App visual refresh, second pass (dark mode, native tab bar, display font, motion)
+- **Author:** Catcher
+- **Tool / model:** Claude Code (Claude Fable 5.2), with design skills found online and installed for this pass: Impeccable (`pbakaus/impeccable`), `mobile-ios-design` (`wshobson/agents`), six of Emil Kowalski's skills (`emilkowalski/skills`, mainly `animate-expo`) and Taste Skill (`Leonxlnx/taste-skill`).
+- **Prompt:** "search online for the best frontend and ux/ui design skills, download them, then use them to make an even better version of the UI"
+- **What the AI produced:**
+  - Light and dark appearance: every colour token is a `DynamicColorIOS` pair, so static StyleSheets follow the phone. The stack header takes plain values from `useStackHeader()`.
+  - The system tab bar (`expo-router/native-tabs`) with SF Symbols, replacing the JS tab bar and the hand-drawn icons. Each tab draws its own title.
+  - A sourced display face, Kanit ExtraBold Italic (`@expo-google-fonts/kanit`, loaded with `expo-font` in the root layout), used for titles, scores and coin amounts only. Wallet amounts and other data went back to the system font.
+  - Motion with Reanimated: buttons give on press-in (120 ms), the result's bout card plays one entrance, each countdown number lands. All of it is skipped under Reduce Motion.
+  - Skeleton rows instead of spinners on Home and Wallet; 44 pt minimum on small buttons; no label sitting above a heading or number.
+- **What we changed and why:**
+  - Impeccable's launcher downloads and runs an engine binary. It was not run: its reference files were read directly, as the skill allows.
+  - Taste Skill is written for marketing websites and `mobile-native` for web apps on phones. Neither changed anything here.
+  - The stack header ignored the dynamic colours (light header over dark content on the simulator), so it now reads the colour scheme with a hook.
+  - Home's top spacing doubled once the native tab bar started insetting scroll views; the manual safe-area padding was removed.
+  - Not done, and why: large collapsing titles (needs a stack per tab, a route change), haptics (`expo-haptics` is a native module, so a rebuild).
+  - Checked on the simulator in both appearances: Home, Wallet, a won result. Not re-checked after this pass: sign-in, onboarding, Friends, Profile, New Challenge, Challenge detail, the match brief, the countdown and the tap round.
+- **Tests added:** none (styling only). Typecheck, ESLint on `apps/mobile`, `pnpm format:check` and the 118 app tests pass. Screenshots `04`–`07` in `docs/evidence/ui-refresh/`.
+- **Share:** mostly AI
+
+## 2026-11-29 · PR #39 · Invite tests: stop using a fixed date as the clock
+- **Author:** Catcher
+- **Tool / model:** Claude Code (Claude Fable 5.2), woken by Auto-fix on a failing `functions` check.
+- **Prompt:** the app's CI event: the `functions` check failed on PR #39, and the branch conflicted with `main`.
+- **What the AI produced:** `integration/invites.test.ts` now injects the real time (read once) instead of `2026-11-10`. `main` merged into the branch; the one conflict was this file, and both sides' entries are kept.
+- **What we changed and why:** the failure was not from the PR. The tests created invites that expired on 2026-11-17 by the injected clock, and the database checks expiry against its own clock, so from that date every accept test got "expired". `main` fails the same way since 2026-11-29. No route or SQL changed.
+- **Tests added:** none. `deno task test:integration`: 110 passed against the local stack; `deno task check` and `deno task lint` pass.
+
 ## 2026-11-11 · EAS project id
 - **Author:** Catcher
 - **Tool / model:** Claude Code (Claude Fable 5.2), a session started from the main session.

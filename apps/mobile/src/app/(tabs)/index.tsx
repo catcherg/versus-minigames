@@ -1,14 +1,6 @@
 import { Link, useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
-import {
-  ActivityIndicator,
-  Pressable,
-  RefreshControl,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
+import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import type { MatchView } from '@/api/types';
 import { BalanceHeader } from '@/components/balance-header';
@@ -18,12 +10,16 @@ import { useMatches, useProfiles } from '@/hooks/use-matches';
 import { useMyProfile } from '@/hooks/use-my-profile';
 import { useWalletBalance } from '@/hooks/use-wallet';
 import { homeSections, matchRoute } from '@/lib/match-view';
+import { colors, space, text, type } from '@/theme';
+import { Button } from '@/ui/button';
+import { Card, Rows, SectionTitle } from '@/ui/card';
+import { SkeletonRows } from '@/ui/skeleton';
 
 const SECTIONS = [
-  { key: 'incoming', title: 'Challenges for you' },
-  { key: 'yourTurn', title: 'Your turn' },
-  { key: 'waiting', title: 'Waiting on your opponent' },
-  { key: 'recent', title: 'Recent' },
+  { key: 'incoming', title: 'Challenges for you', action: 'Answer' },
+  { key: 'yourTurn', title: 'Your turn', action: 'Play' },
+  { key: 'waiting', title: 'Waiting on your opponent', action: undefined },
+  { key: 'recent', title: 'Recent', action: undefined },
 ] as const;
 
 export default function Home() {
@@ -59,7 +55,7 @@ export default function Home() {
     }
   }
 
-  function row(view: MatchView) {
+  function row(view: MatchView, action: string | undefined) {
     const opponent = profiles.data?.get(view.opponent.userId);
     return (
       <MatchRow
@@ -68,6 +64,7 @@ export default function Home() {
         opponentName={opponent?.displayName ?? 'Player'}
         opponentUsername={opponent?.username ?? 'them'}
         gameName={clientGame(view.gameId)?.name ?? view.gameId}
+        action={action}
         onPress={() => router.push(matchRoute(view))}
       />
     );
@@ -75,42 +72,49 @@ export default function Home() {
 
   return (
     <ScrollView
+      style={styles.screen}
       contentContainerStyle={styles.container}
       contentInsetAdjustmentBehavior="automatic"
-      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
+      refreshControl={
+        <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.youText} />
+      }
     >
-      <Text style={styles.title} testID="home-greeting">
+      <Text style={type.title} numberOfLines={1} testID="home-greeting">
         Hi, {profile.data?.displayName ?? 'there'}
       </Text>
       <BalanceHeader />
-      <Pressable
-        style={({ pressed }) => [styles.button, pressed && styles.pressed]}
+      <Button
+        label="New challenge"
         onPress={() => router.push('/challenge/new')}
-        accessibilityRole="button"
         testID="new-challenge"
-      >
-        <Text style={styles.buttonText}>New challenge</Text>
-      </Pressable>
+      />
 
-      {matches.isPending ? <ActivityIndicator style={styles.loading} /> : null}
+      {matches.isPending ? (
+        <Card style={styles.loading}>
+          <SkeletonRows />
+        </Card>
+      ) : null}
       {matches.isError ? (
         <Text style={styles.error} accessibilityRole="alert">
           Couldn&apos;t load your matches. Pull down to try again.
         </Text>
       ) : null}
       {matches.isSuccess && views.length === 0 ? (
-        <Text style={styles.empty} testID="home-empty">
-          No matches yet. Challenge a friend.
-        </Text>
+        <Card style={styles.emptyCard}>
+          <Text style={type.heading}>No matches yet</Text>
+          <Text style={type.bodySoft} testID="home-empty">
+            Challenge a friend to get your first one going.
+          </Text>
+        </Card>
       ) : null}
 
-      {SECTIONS.map(({ key, title }) =>
+      {SECTIONS.map(({ key, title, action }) =>
         sections[key].length > 0 ? (
           <View key={key} style={styles.section} testID={`home-section-${key}`}>
-            <Text style={styles.sectionTitle} accessibilityRole="header">
-              {title}
-            </Text>
-            {sections[key].map(row)}
+            <SectionTitle>{title}</SectionTitle>
+            <Card>
+              <Rows>{sections[key].map((view) => row(view, action))}</Rows>
+            </Card>
           </View>
         ) : null,
       )}
@@ -125,22 +129,11 @@ export default function Home() {
 }
 
 const styles = StyleSheet.create({
-  container: { padding: 24, gap: 8 },
-  title: { fontSize: 28, fontWeight: '700', textAlign: 'center' },
-  button: {
-    minHeight: 48,
-    borderRadius: 10,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: '#208AEF',
-    marginTop: 8,
-  },
-  pressed: { opacity: 0.8 },
-  buttonText: { color: '#FFFFFF', fontSize: 17, fontWeight: '600' },
-  loading: { marginTop: 24 },
-  empty: { fontSize: 16, opacity: 0.6, textAlign: 'center', marginTop: 24 },
-  error: { color: '#C62828', fontSize: 15, textAlign: 'center', marginTop: 16 },
-  section: { marginTop: 20 },
-  sectionTitle: { fontSize: 13, fontWeight: '700', opacity: 0.6, textTransform: 'uppercase' },
-  link: { marginTop: 24, fontSize: 16, color: '#208AEF', textAlign: 'center' },
+  screen: { backgroundColor: colors.paper },
+  container: { padding: space.xl, gap: space.lg },
+  loading: { marginTop: space.sm },
+  emptyCard: { paddingVertical: space.lg, gap: space.xs },
+  error: { ...text.error, textAlign: 'center' },
+  section: { marginTop: space.sm },
+  link: { ...text.link, marginTop: space.lg, textAlign: 'center' },
 });

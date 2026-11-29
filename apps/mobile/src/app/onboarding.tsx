@@ -2,7 +2,6 @@ import { useQueryClient } from '@tanstack/react-query';
 import { Link } from 'expo-router';
 import { useEffect, useState } from 'react';
 import {
-  ActivityIndicator,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -10,6 +9,7 @@ import {
   StyleSheet,
   Text,
   TextInput,
+  View,
 } from 'react-native';
 
 import { RULES_VERSION } from '@versus/game-core';
@@ -20,6 +20,9 @@ import { authStyles as form } from '@/auth/auth-styles';
 import { RulesSummary } from '@/components/rules-summary';
 import { MY_PROFILE_KEY } from '@/hooks/use-my-profile';
 import { signOut } from '@/lib/sign-out';
+import { colors, radius, space, text } from '@/theme';
+import { Button } from '@/ui/button';
+import { Card } from '@/ui/card';
 import {
   DISPLAY_NAME_MAX_LENGTH,
   isValidDisplayName,
@@ -114,6 +117,7 @@ export default function Onboarding() {
 
   const canContinueUsername = usernameOk && availability !== 'taken';
   const displayNameOk = isValidDisplayName(displayName);
+  const stepNumber = step === 'username' ? 1 : step === 'displayName' ? 2 : 3;
 
   return (
     <KeyboardAvoidingView
@@ -121,9 +125,11 @@ export default function Onboarding() {
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
       <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
-        <Text style={styles.progress}>
-          Step {step === 'username' ? 1 : step === 'displayName' ? 2 : 3} of 3
-        </Text>
+        <View style={styles.progress} accessible accessibilityLabel={`Step ${stepNumber} of 3`}>
+          {[1, 2, 3].map((n) => (
+            <View key={n} style={[styles.segment, n <= stepNumber && styles.segmentOn]} />
+          ))}
+        </View>
 
         {step === 'username' ? (
           <>
@@ -139,7 +145,7 @@ export default function Onboarding() {
               value={username}
               onChangeText={onChangeUsername}
               placeholder="username"
-              placeholderTextColor="#8E8E93"
+              placeholderTextColor={colors.placeholder}
               accessibilityLabel="Username"
               autoCapitalize="none"
               autoCorrect={false}
@@ -190,7 +196,7 @@ export default function Onboarding() {
                 setError(null);
               }}
               placeholder="Display name"
-              placeholderTextColor="#8E8E93"
+              placeholderTextColor={colors.placeholder}
               accessibilityLabel="Display name"
               autoComplete="name"
               maxLength={DISPLAY_NAME_MAX_LENGTH}
@@ -219,7 +225,9 @@ export default function Onboarding() {
             <Text style={form.title} accessibilityRole="header">
               Before you play
             </Text>
-            <RulesSummary />
+            <Card style={styles.rules}>
+              <RulesSummary />
+            </Card>
             <Link href="/rules" style={form.linkText}>
               Read the full rules
             </Link>
@@ -278,24 +286,13 @@ function PrimaryButton(props: {
   testID: string;
 }) {
   return (
-    <Pressable
-      style={({ pressed }) => [
-        form.button,
-        props.disabled && form.buttonDisabled,
-        pressed && form.buttonPressed,
-      ]}
+    <Button
+      label={props.label}
       onPress={props.onPress}
-      disabled={props.disabled}
-      accessibilityRole="button"
-      accessibilityState={{ disabled: props.disabled, busy: props.busy ?? false }}
+      disabled={props.disabled && !props.busy}
+      busy={props.busy}
       testID={props.testID}
-    >
-      {props.busy ? (
-        <ActivityIndicator color="#FFFFFF" />
-      ) : (
-        <Text style={form.buttonText}>{props.label}</Text>
-      )}
-    </Pressable>
+    />
   );
 }
 
@@ -308,9 +305,12 @@ function BackButton({ onPress }: { onPress: () => void }) {
 }
 
 const styles = StyleSheet.create({
-  flex: { flex: 1 },
-  container: { flexGrow: 1, justifyContent: 'center', padding: 24, gap: 12 },
-  progress: { fontSize: 14, opacity: 0.6 },
-  hint: { fontSize: 15, opacity: 0.7 },
-  ok: { fontSize: 15, color: '#2E7D32' },
+  flex: { flex: 1, backgroundColor: colors.paper },
+  container: { flexGrow: 1, justifyContent: 'center', padding: space.xl, gap: space.md },
+  progress: { flexDirection: 'row', gap: 6, marginBottom: space.sm },
+  segment: { flex: 1, height: 6, borderRadius: radius.pill, backgroundColor: colors.line },
+  segmentOn: { backgroundColor: colors.you },
+  rules: { paddingVertical: space.lg },
+  hint: text.small,
+  ok: text.ok,
 });

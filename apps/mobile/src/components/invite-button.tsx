@@ -1,8 +1,10 @@
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, Share, StyleSheet, Text, View } from 'react-native';
+import { Share, StyleSheet, Text, View } from 'react-native';
 
 import { ApiError } from '@/api/api-error';
 import { createInvite } from '@/api/invites';
+import { type } from '@/theme';
+import { Button } from '@/ui/button';
 
 /**
  * Creates an invite link and opens the system share sheet, so it can go to any contact through
@@ -35,23 +37,15 @@ export function InviteButton() {
 
   return (
     <View style={styles.wrap}>
-      <Pressable
-        style={({ pressed }) => [styles.button, (pressed || busy) && styles.dimmed]}
-        onPress={invite}
-        disabled={busy}
-        accessibilityRole="button"
-        accessibilityLabel="Invite a friend with a link"
-        accessibilityState={{ disabled: busy, busy }}
+      <Button
+        label="Invite a friend with a link"
+        variant="secondary"
+        onPress={() => void invite()}
+        busy={busy}
         testID="invite-button"
-      >
-        {busy ? (
-          <ActivityIndicator />
-        ) : (
-          <Text style={styles.text}>Invite a friend with a link</Text>
-        )}
-      </Pressable>
+      />
       {error ? (
-        <Text style={styles.error} accessibilityRole="alert">
+        <Text style={type.error} accessibilityRole="alert">
           {error}
         </Text>
       ) : null}
@@ -59,17 +53,4 @@ export function InviteButton() {
   );
 }
 
-const styles = StyleSheet.create({
-  wrap: { gap: 6 },
-  button: {
-    minHeight: 48,
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: '#208AEF',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  dimmed: { opacity: 0.5 },
-  text: { fontSize: 17, fontWeight: '600', color: '#208AEF' },
-  error: { color: '#C62828', fontSize: 15 },
-});
+const styles = StyleSheet.create({ wrap: { gap: 6 } });

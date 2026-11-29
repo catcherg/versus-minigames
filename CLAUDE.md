@@ -22,7 +22,7 @@ A friends-only mobile app where two players stake the same amount of **virtual c
 | **Week** | W1 (Nov 4 to Nov 10): Phase 0, then start Phase 1 |
 | **Current phase** | Phase 3 in progress: All seven PRs are on `main` (#28–#34) and every Phase 3 task (3.1–3.8) is ticked. The phase stays ◐ until the two-phone accept (H5). Phase 2 is complete on `main` (#23–#26). Phase 1 code is on `main`; its two-phone tests for 1.4 and 1.5 are still open |
 | **Repo contents** | pnpm monorepo: `apps/mobile` (Expo SDK 58, routes in `src/app/`, dev-only debug screen, Sentry), `packages/game-core` (Vitest; from Phase 3 PR 1: the `GameModule` contract, rng, economy, elo, guardrail, settlement, `dev_tap`, registry), `supabase/` (config, pgTAP smoke test, `api` Edge Function with `/health`), CI, devcontainer, EAS profiles. ADRs 0001 (shared code), 0002 (versions), 0003 (API auth), 0004 (match engine rules). |
-| **Next step** | The two-phone phase accept (H5) and the Phase 4 plan (Darts + Darts Bot); the human steps below for Phase 0 and the 1.4 / 1.5 phone tests. |
+| **Next step** | A teammate's approval of the Phase 4 plan (`docs/plans/phase-4-darts-and-bot.md`), or Catcher's go-ahead, then its PR 1 (the darts module in `game-core`); the two-phone Phase 3 accept (H5); the human steps below for Phase 0 and the 1.4 / 1.5 phone tests. |
 | **Workstream owners** | Not yet assigned (§11.2: A Backend & economy · B App shell & social · C Games · D AI & content) |
 
 **Phase 0 progress** (everything is merged into `chore/scaffold`, which is PR #5 into `main`)
@@ -74,6 +74,15 @@ A friends-only mobile app where two players stake the same amount of **virtual c
 - **PR 7** (`feat/app-match`, second half of task 3.7): the match screen (brief, Start, 3-2-1 countdown on the server clock, the round, "Checking your score…", Connection lost / Try again), the `dev_tap` renderer, Results, and wallet history rows that open their match. `matchRoute()` in `lib/match-view.ts` decides which screen a match opens. App tests 118. Verified on the iOS simulator: a 50-coin match won (+40, house +10, `ledger_invariant()` 0) (`docs/evidence/phase-3/3.7-ios-07..13`). Merged as #34.
 - **Phase accept on one simulator is done; on two phones it is still open (H5).** Forfeit, Rematch, a relaunch after killing the app mid-round, and "Connection lost" / Try again were tried on the simulator afterwards (`3.7-ios-14`, `-15`).
 - **Fix after PR 7** (`fix/match-sync-cold-start`, merged as #35): the Realtime sync for matches and the wallet moved from the tabs layout to the root layout. Before, a result opened by a deep link on a cold start never updated when the other player finished.
+
+**Phase 4 (Darts + Darts Bot):** the plan is `docs/plans/phase-4-darts-and-bot.md` (5 PRs, decisions D1–D18, open questions Q1–Q9, human steps H0–H6), on the branch `docs/phase-4-plan`. Not yet approved by a teammate, and no code is written.
+
+- PR 1 `feat/game-core-darts` (4.1: board, sway, module, integrity rules, ADR 0005) · PR 2 `feat/api-darts` (4.3: migration `0006_darts.sql`, registry entry, `record_integrity_flags`) · PR 3 `feat/app-darts` (4.2: the Skia renderer) · PR 4 `feat/darts-bot` (4.4: bot, heatmaps, calibration, `docs/ai/darts-bot-calibration.md`) · PR 5 `feat/app-darts-practice` (4.5). The server wiring is built before the renderer.
+- **Needs a team answer before it can be ticked:** task 4.2's accept line names a mid-range Android phone, and the project is iOS only (plan Q1). The plan contains no Android work.
+- **Tell Arman:** Phase 4 adds two files under `scripts/` (`build-bot-heatmaps.ts`, `calibrate-darts-bot.ts`) next to his open PR #4, without touching its package files (plan D15, Q6).
+- The plan proposes ADR 0005: `0006_darts.sql` comes before content, so content becomes migration 0007 and quick-match 0008. Nothing is renumbered until PR 1 lands.
+
+- **Visual refresh** (`feat/app-visual-refresh`, 2026-11-29, not a roadmap task): a theme and shared components, and every screen restyled with them; a second pass added dark mode, the system tab bar, the Kanit display face and motion. Styling only. PR #39. Screenshots in `docs/evidence/ui-refresh/`.
 
 - **`demo/mvp` is reference only** (the 2026-11-11 presentation slice: wallet, `dev_tap` match, demo bot). Never merge it; Phases 2 and 3 redo that work with tests first and review.
 
@@ -217,7 +226,12 @@ pnpm dlx eas-cli@27.4.1 <cmd>               # (in apps/mobile) EAS CLI. Not a de
 - Simulator typing through the tool drops characters when sent as one string: send one character per call. Taps sent in parallel also collide: send them one at a time.
 - Realtime sync hooks (`useMatchesSync`, `useWalletSync`) live in the root layout, not the tabs layout: a deep link or a push on a cold start can open a screen with the tabs never mounted. Put anything that must run on every signed-in screen there.
 - To test a lost connection on the simulator, `docker pause supabase_kong_versus-minigames` (requests then time out after 10 s) and `docker unpause` it again. To open a screen directly: `xcrun simctl openurl booted "versus://match/<id>"`.
-- Tab icons are text glyphs until task 9.2. Pick glyphs with no emoji form (an emoji ignores the tint colour).
+- Colours, fonts, spacing and corner sizes come from `apps/mobile/src/theme` and the shared pieces (`Button`, `Card`, `FactRow`, `Avatar`, `BoutCard`, `SkeletonRows`) from `apps/mobile/src/ui`. A screen never carries its own hex value or button style.
+- The app follows the phone's light or dark appearance. Colour tokens are `DynamicColorIOS` pairs, so they work in a static StyleSheet. The native stack header does not follow a dynamic colour: give it `useStackHeader()` (plain values from the colour scheme). Check a screen in both appearances: `xcrun simctl ui booted appearance dark`.
+- The tab bar is the system one (`expo-router/native-tabs`) with SF Symbols. It brings no header, so each tab draws its own title, and it insets scroll views itself: use `contentInsetAdjustmentBehavior="automatic"`, never manual safe-area padding, in a tab.
+- The display face is Kanit ExtraBold Italic, loaded in the root layout (`fonts.display`). It is for titles, scores and coin amounts only; labels, buttons and data stay on the system font.
+- Motion uses Reanimated (CSS transitions for press feedback, `entering` for the two authored moments). Do not add an entrance to ordinary screens or lists.
+- A shell `EXPO_PUBLIC_*` override does not beat `apps/mobile/.env.local`. To point a simulator run at the local stack without editing that file, write the three values to a git-ignored `apps/mobile/.env.development.local`, restart Metro with `--clear`, and delete the file afterwards.
 - The app's API types come from `supabase/functions/api/contract.ts` through `apps/mobile/src/api/types.ts` (type-only re-export). Add a route's path to `ApiPath` in `src/api/client.ts`.
 - To check a two-person flow on one simulator, create the second user with `createTestUser` from `supabase/functions/api/integration/stack.ts` and drive it with `curl` against the served `api` function.
 - Navigation right after a root guard flips gets overridden by the guard's redirect. Navigate from a screen or layout that only mounts in the new state (the invite resume lives in `(tabs)/_layout.tsx` for this reason).

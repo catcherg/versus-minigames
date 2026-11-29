@@ -1,17 +1,21 @@
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 import type { PublicProfile } from '@/api/types';
+import { colors, space, type } from '@/theme';
+import { Avatar } from '@/ui/avatar';
+import { Button } from '@/ui/button';
 
 /** One person in a list: name on the left, actions or a status label on the right. */
 export function FriendRow({ profile, children }: { profile: PublicProfile; children?: ReactNode }) {
   return (
     <View style={styles.row} testID={`friend-row-${profile.username}`}>
+      <Avatar name={profile.displayName} />
       <View style={styles.names}>
-        <Text style={styles.displayName} numberOfLines={1}>
+        <Text style={type.label} numberOfLines={1}>
           {profile.displayName}
         </Text>
-        <Text style={styles.username} numberOfLines={1}>
+        <Text style={type.small} numberOfLines={1}>
           @{profile.username}
         </Text>
       </View>
@@ -31,30 +35,15 @@ export function RowButton(props: {
 }) {
   const kind = props.kind ?? 'plain';
   return (
-    <Pressable
-      style={({ pressed }) => [
-        styles.button,
-        kind === 'primary' && styles.primary,
-        (pressed || props.disabled) && styles.dimmed,
-      ]}
+    <Button
+      label={props.label}
       onPress={props.onPress}
+      size="sm"
+      variant={kind === 'primary' ? 'primary' : kind === 'danger' ? 'danger' : 'ghost'}
       disabled={props.disabled}
-      accessibilityRole="button"
       accessibilityLabel={props.accessibilityLabel}
-      accessibilityState={{ disabled: props.disabled ?? false }}
-      hitSlop={6}
       testID={props.testID}
-    >
-      <Text
-        style={[
-          styles.buttonText,
-          kind === 'primary' && styles.primaryText,
-          kind === 'danger' && styles.dangerText,
-        ]}
-      >
-        {props.label}
-      </Text>
-    </Pressable>
+    />
   );
 }
 
@@ -63,22 +52,14 @@ export function RowStatus({ label }: { label: string }) {
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, paddingVertical: 6 },
-  names: { flex: 1 },
-  displayName: { fontSize: 17, fontWeight: '600' },
-  username: { fontSize: 14, opacity: 0.6 },
-  actions: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  button: {
-    minHeight: 36,
-    paddingHorizontal: 12,
-    borderRadius: 8,
+  row: {
+    flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
+    gap: space.md,
+    minHeight: 68,
+    paddingVertical: space.sm,
   },
-  primary: { backgroundColor: '#208AEF' },
-  dimmed: { opacity: 0.5 },
-  buttonText: { fontSize: 15, fontWeight: '600', color: '#208AEF' },
-  primaryText: { color: '#FFFFFF' },
-  dangerText: { color: '#C62828' },
-  status: { fontSize: 15, opacity: 0.6 },
+  names: { flex: 1 },
+  actions: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
+  status: { fontSize: 15, fontWeight: '600', color: colors.inkSoft },
 });

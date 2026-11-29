@@ -4,7 +4,9 @@ A static site for invite links (`https://<invite host>/i/<code>`). It has no bui
 
 | File | What it does |
 |---|---|
-| `index.html` | One-paragraph landing page. |
+| `index.html` | Landing page: the versus hero, the games and the coin and beta notes. |
+| `site.css` | Styles shared by both pages. |
+| `fonts/` | Self-hosted Barlow fonts (OFL, licence in `fonts/OFL.txt`), so the site makes no third-party requests. |
 | `i/index.html` | Shown for any `/i/<code>` when the app does not open by itself. It has an "Open in Versus" button that uses the `versus://` scheme. |
 | `.well-known/apple-app-site-association` | Tells iOS that `/i/*` on this host opens the app (universal links). |
 | `_headers`, `_redirects` | Content type for the association file, and the `/i/*` rewrite. |

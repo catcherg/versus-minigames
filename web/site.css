@@ -1,0 +1,398 @@
+/* Versus landing site: shared styles for / and /i/<code>. No build step, no third-party requests. */
+
+@font-face {
+  font-family: 'Barlow';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/barlow-400.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Barlow';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('/fonts/barlow-600.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Barlow Condensed';
+  font-style: italic;
+  font-weight: 800;
+  font-display: swap;
+  src: url('/fonts/barlow-condensed-800-italic.woff2') format('woff2');
+}
+
+:root {
+  color-scheme: dark;
+  --ink: #101833;
+  --ink-raised: #1a2448;
+  --line: #2b3762;
+  --you: #208aef;
+  --them: #ff5b4d;
+  --coin: #ffd23f;
+  --chalk: #eef1ff;
+  --chalk-dim: #b4bcdc;
+  --idle: #3a4260;
+
+  --display: 'Barlow Condensed', 'Arial Narrow', system-ui, sans-serif;
+  --body: 'Barlow', system-ui, -apple-system, sans-serif;
+
+  /* Major third scale on a 17px body. */
+  --step-0: 1.0625rem;
+  --step-1: 1.33rem;
+  --step-2: 1.66rem;
+  --step-3: 2.07rem;
+  --step-4: clamp(2.3rem, 6vw, 3.25rem);
+
+  --gutter: clamp(16px, 5vw, 48px);
+
+  /* Hero textures: a dartboard behind the blue side, a Word Race grid behind the coral side. */
+  --board-at: 8% 112%;
+  --letter-grid: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='288' height='288'%3E%3Cg fill='none' stroke='%23101833' stroke-opacity='.08' stroke-width='3'%3E%3Crect x='4' y='4' width='64' height='64' rx='10'/%3E%3Crect x='76' y='4' width='64' height='64' rx='10'/%3E%3Crect x='148' y='4' width='64' height='64' rx='10'/%3E%3Crect x='220' y='4' width='64' height='64' rx='10'/%3E%3Crect x='4' y='76' width='64' height='64' rx='10'/%3E%3Crect x='76' y='76' width='64' height='64' rx='10'/%3E%3Crect x='148' y='76' width='64' height='64' rx='10'/%3E%3Crect x='220' y='76' width='64' height='64' rx='10'/%3E%3Crect x='4' y='148' width='64' height='64' rx='10'/%3E%3Crect x='76' y='148' width='64' height='64' rx='10'/%3E%3Crect x='148' y='148' width='64' height='64' rx='10'/%3E%3Crect x='220' y='148' width='64' height='64' rx='10'/%3E%3Crect x='4' y='220' width='64' height='64' rx='10'/%3E%3Crect x='76' y='220' width='64' height='64' rx='10'/%3E%3Crect x='148' y='220' width='64' height='64' rx='10'/%3E%3Crect x='220' y='220' width='64' height='64' rx='10'/%3E%3C/g%3E%3Cg fill='%23101833' fill-opacity='.08' font-family='Arial Black,Arial,sans-serif' font-weight='900' font-size='34' text-anchor='middle'%3E%3Ctext x='36' y='48'%3EB%3C/text%3E%3Ctext x='108' y='48'%3EE%3C/text%3E%3Ctext x='180' y='48'%3EA%3C/text%3E%3Ctext x='252' y='48'%3ET%3C/text%3E%3Ctext x='36' y='120'%3EY%3C/text%3E%3Ctext x='108' y='120'%3EO%3C/text%3E%3Ctext x='180' y='120'%3EU%3C/text%3E%3Ctext x='252' y='120'%3ER%3C/text%3E%3Ctext x='36' y='192'%3EB%3C/text%3E%3Ctext x='108' y='192'%3EE%3C/text%3E%3Ctext x='180' y='192'%3ES%3C/text%3E%3Ctext x='252' y='192'%3ET%3C/text%3E%3Ctext x='36' y='264'%3EP%3C/text%3E%3Ctext x='108' y='264'%3EA%3C/text%3E%3Ctext x='180' y='264'%3EL%3C/text%3E%3Ctext x='252' y='264'%3ES%3C/text%3E%3C/g%3E%3C/svg%3E");
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--ink);
+}
+
+body {
+  margin: 0;
+  background: var(--ink);
+  color: var(--chalk);
+  font: 400 var(--step-0) / 1.55 var(--body);
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--coin);
+  outline-offset: 3px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* ---------- The versus hero ---------- */
+
+.arena {
+  position: relative;
+  height: clamp(340px, 62vh, 560px);
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.arena--short {
+  height: clamp(300px, 48vh, 440px);
+}
+
+.side {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  padding: var(--gutter);
+}
+
+.side--you {
+  background-color: var(--you);
+  background-image:
+    repeating-radial-gradient(
+      circle at var(--board-at),
+      transparent 0 44px,
+      rgb(16 24 51 / 0.1) 44px 88px
+    ),
+    repeating-conic-gradient(
+      from -9deg at var(--board-at),
+      rgb(16 24 51 / 0.08) 0 18deg,
+      transparent 18deg 36deg
+    );
+  clip-path: polygon(0 0, 57% 0, 43% 100%, 0 100%);
+  align-items: flex-end;
+}
+
+.side--them {
+  background-color: var(--them);
+  background-image: var(--letter-grid);
+  background-position: right -36px top -20px;
+  clip-path: polygon(57% 0, 100% 0, 100% 100%, 43% 100%);
+  justify-content: flex-end;
+  align-items: flex-start;
+  color: var(--ink);
+  transition: background-color 300ms ease-out;
+}
+
+.player {
+  font: 800 italic var(--step-3) / 1 var(--display);
+  letter-spacing: 0.01em;
+  margin: 0;
+}
+
+.side--you .player {
+  color: var(--chalk);
+}
+
+.wordmark {
+  position: absolute;
+  top: var(--gutter);
+  left: var(--gutter);
+  z-index: 2;
+  margin: 0;
+  font: 800 italic var(--step-1) / 1 var(--display);
+  color: var(--chalk);
+  text-decoration: none;
+}
+
+a.wordmark:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 4px;
+}
+
+.slab,
+.pot {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 1;
+  translate: -50% -50%;
+  rotate: -8deg;
+}
+
+/* The invite page's centre piece: the pot both players pay into. */
+.pot {
+  width: clamp(130px, 22vw, 210px);
+  height: auto;
+  overflow: visible;
+}
+
+.slab {
+  padding: 0.02em 0.28em 0.08em 0.18em;
+  background: var(--ink);
+  color: var(--chalk);
+  font: 800 italic clamp(5.5rem, 19vw, 11rem) / 0.9 var(--display);
+  letter-spacing: -0.02em;
+  text-shadow:
+    -0.045em 0 0 var(--you),
+    0.045em 0 0 var(--them);
+  user-select: none;
+}
+
+/* One load moment: the two sides slide in, then the VS stamps down. */
+@media (prefers-reduced-motion: no-preference) {
+  .side--you {
+    animation: enter-left 520ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  .side--them {
+    animation: enter-right 520ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  .slab,
+  .pot {
+    animation: stamp 260ms 460ms cubic-bezier(0.3, 1.4, 0.5, 1) both;
+  }
+}
+
+@keyframes enter-left {
+  from {
+    translate: -60% 0;
+  }
+}
+@keyframes enter-right {
+  from {
+    translate: 60% 0;
+  }
+}
+@keyframes stamp {
+  from {
+    opacity: 0;
+    scale: 1.7;
+  }
+}
+
+/* Phones: the split runs top to bottom. */
+@media (max-width: 640px) {
+  .arena {
+    height: clamp(340px, 60vh, 480px);
+  }
+  .arena--short {
+    height: clamp(300px, 46vh, 400px);
+  }
+  :root {
+    --board-at: 6% -14%;
+  }
+  .side--you {
+    clip-path: polygon(0 0, 100% 0, 100% 42%, 0 58%);
+    align-items: flex-start;
+    padding-top: calc(var(--gutter) + 2.75rem);
+  }
+  .side--them {
+    clip-path: polygon(0 58%, 100% 42%, 100% 100%, 0 100%);
+    align-items: flex-end;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .side--you {
+      animation-name: enter-top;
+    }
+    .side--them {
+      animation-name: enter-bottom;
+    }
+  }
+}
+
+@keyframes enter-top {
+  from {
+    translate: 0 -60%;
+  }
+}
+@keyframes enter-bottom {
+  from {
+    translate: 0 60%;
+  }
+}
+
+/* ---------- Content below the hero ---------- */
+
+.content {
+  max-width: 40rem;
+  padding: clamp(32px, 6vw, 64px) var(--gutter) 56px;
+}
+
+h1 {
+  margin: 0 0 0.75rem;
+  font: 800 italic var(--step-4) / 1 var(--display);
+  letter-spacing: -0.005em;
+  text-wrap: balance;
+}
+
+.lede {
+  margin: 0 0 2.5rem;
+  max-width: 34em;
+  color: var(--chalk-dim);
+  font-size: var(--step-1);
+  line-height: 1.45;
+}
+
+.lede strong {
+  color: var(--chalk);
+  font-weight: 600;
+}
+
+/* The games, as a scoreboard. */
+.games {
+  list-style: none;
+  margin: 0 0 2.5rem;
+  padding: 0;
+  border-top: 2px solid var(--line);
+}
+
+.games li {
+  display: grid;
+  grid-template-columns: 9.5rem 1fr;
+  gap: 0.25rem 1.25rem;
+  align-items: baseline;
+  padding: 0.85rem 0;
+  border-bottom: 2px solid var(--line);
+}
+
+.game-name {
+  font: 800 italic var(--step-2) / 1.1 var(--display);
+}
+
+.game-rule {
+  color: var(--chalk-dim);
+}
+
+.games .later {
+  color: var(--chalk-dim);
+}
+
+.games .later .game-name {
+  color: var(--chalk-dim);
+}
+
+@media (max-width: 480px) {
+  .games li {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* The fine print: coins and beta status. */
+.small-print {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  color: var(--chalk-dim);
+  font-size: 0.95rem;
+}
+
+.small-print p {
+  margin: 0;
+}
+
+.coin-note {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.75rem;
+  align-items: start;
+}
+
+.coin {
+  width: 1.15rem;
+  height: 1.15rem;
+  margin-top: 0.15rem;
+  border-radius: 50%;
+  background: var(--coin);
+  box-shadow: inset 0 0 0 3px #e0ad00;
+}
+
+/* ---------- Invite page ---------- */
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 56px;
+  padding: 0 1.75rem;
+  border-radius: 6px;
+  background: var(--them);
+  color: var(--ink);
+  font: 800 italic var(--step-2) / 1 var(--display);
+  letter-spacing: 0.01em;
+  text-decoration: none;
+  box-shadow: 5px 5px 0 var(--you);
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    translate 120ms ease-out,
+    box-shadow 120ms ease-out;
+}
+
+.button:hover {
+  translate: -2px -2px;
+  box-shadow: 7px 7px 0 var(--you);
+}
+
+.button:active {
+  translate: 3px 3px;
+  box-shadow: 2px 2px 0 var(--you);
+}
+
+.actions {
+  margin: 0 0 2.5rem;
+}
+
+/* Broken invite: the inviting friend's side goes grey. */
+.is-broken .side[data-role='friend'] {
+  background-color: var(--idle);
+}
+
+.is-broken .side[data-role='friend'] .player {
+  color: var(--chalk-dim);
+}

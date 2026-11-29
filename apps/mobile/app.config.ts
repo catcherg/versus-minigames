@@ -78,7 +78,7 @@ const config: ExpoConfig = {
     ],
     [
       'expo-splash-screen',
-      { backgroundColor: '#208AEF', image: './assets/images/splash-icon.png', imageWidth: 76 },
+      { backgroundColor: '#4330E8', image: './assets/images/splash-icon.png', imageWidth: 76 },
     ],
     [
       '@sentry/react-native/expo',

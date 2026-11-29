@@ -2,12 +2,17 @@ import { RULES_VERSION } from '@versus/game-core';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { RULES_SECTIONS } from '@/lib/rules-content';
+import { colors, space, text } from '@/theme';
 
 /** The full rules (task 2.6). Onboarding records the version shown at the bottom. */
 export default function Rules() {
   return (
     // "automatic" keeps the content clear of the translucent iOS header.
-    <ScrollView contentContainerStyle={styles.container} contentInsetAdjustmentBehavior="automatic">
+    <ScrollView
+      style={styles.screen}
+      contentContainerStyle={styles.container}
+      contentInsetAdjustmentBehavior="automatic"
+    >
       {RULES_SECTIONS.map((section) => (
         <View key={section.title} style={styles.section}>
           <Text style={styles.title} accessibilityRole="header">
@@ -28,9 +33,10 @@ export default function Rules() {
 }
 
 const styles = StyleSheet.create({
-  container: { padding: 24, gap: 24 },
-  section: { gap: 8 },
-  title: { fontSize: 20, fontWeight: '700' },
-  line: { fontSize: 16, lineHeight: 23 },
-  version: { fontSize: 14, opacity: 0.6, textAlign: 'center', marginTop: 8 },
+  screen: { backgroundColor: colors.paper },
+  container: { padding: space.xl, gap: space.xl },
+  section: { gap: space.sm },
+  title: { ...text.title, fontSize: 26, lineHeight: 30 },
+  line: text.body,
+  version: { ...text.small, marginTop: space.sm },
 });
