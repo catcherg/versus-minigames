@@ -93,7 +93,7 @@ A friends-only mobile app where two players stake the same amount of **virtual c
 - [ ] The review rule was changed by Catcher alone on 2026-11-10. Tell Zach, Jackson and Arman, and confirm the team agrees (ROADMAP §0.11).
 - [ ] Sign-out fails for a session whose user no longer exists (seen on the simulator after a database reset). Find out which step throws in `src/lib/sign-out.ts` and make sign-out always clear the local session.
 - [ ] Who owns the paid Apple Developer account? Task 0.7 needs it for iOS device builds and TestFlight (§14 #6).
-- [ ] The pitch deck and the CIS 370 cheat sheet are not in the repo yet. Save them as `docs/spec/versus-minigames-deck.pdf` and `docs/spec/cis370-exam2-cheatsheet.pdf`.
+- [ ] The pitch deck is not in the repo yet. Save it as `docs/spec/versus-minigames-deck.pdf`. (The CIS 370 cheat sheet is in `docs/spec/cis370-exam2-cheatsheet.pdf`.)
 - [ ] Confirm the real demo date and adjust §11.1 to match.
 
 **Spec gaps found in review (resolve them in the Phase 5 plan and record the fix in an ADR)**
@@ -238,7 +238,7 @@ pnpm dlx eas-cli@27.4.1 <cmd>               # (in apps/mobile) EAS CLI. Not a de
 - Test a deep link on the simulator with `xcrun simctl openurl booted "versus://i/<code>"`.
 - `INVITE_HOST` (app build) and `INVITE_BASE_URL` (API secret) turn on https invite links. Unset, links use `versus://`.
 - `pod install` fails with "Unicode Normalization not appropriate for ASCII-8BIT" when the shell has no UTF-8 locale. Run it with `LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8`.
-- Push is off until `eas init` has set the EAS project id: the app logs a dev warning and skips registration, without showing the permission prompt.
+- The EAS project is `@catcher-dev/versus-minigames`; its id is committed in `app.config.ts` (`EAS_PROJECT_ID_COMMITTED`), so push registration is on. A dev build made before that change still has no project id: rebuild it.
 - `EXPO_ACCESS_TOKEN` (optional API secret) is only needed if the team turns on Expo's enhanced push security.
 - Format function code with Prettier (`pnpm format`), never `deno fmt`: it rewrites every file to double quotes.
 - A plain `raise exception '…'` in plpgsql also has SQLSTATE `P0001`. An API error code is told apart from an internal refusal by its message, never by the SQLSTATE.
