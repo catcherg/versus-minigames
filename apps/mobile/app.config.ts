@@ -18,7 +18,8 @@ const IS_DEVELOPMENT = APP_VARIANT === 'development';
 
 // EAS project id (not a secret). `eas init` cannot edit a dynamic config, so it prints the id
 // instead: paste it here and commit it, or set EAS_PROJECT_ID to use a different Expo project.
-const EAS_PROJECT_ID_COMMITTED: string | undefined = undefined;
+// The EAS project @catcher-dev/versus-minigames, created on 2026-11-11.
+const EAS_PROJECT_ID_COMMITTED: string | undefined = 'bc85bd74-5c2d-4796-8680-96b7741f68ee';
 const EAS_PROJECT_ID = process.env.EAS_PROJECT_ID || EAS_PROJECT_ID_COMMITTED;
 
 // Invite link host, e.g. "versus-minigames.me" (build time only, not secret). Unset, which is the

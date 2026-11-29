@@ -620,6 +620,17 @@ One entry per AI-assisted PR, using the template in `ROADMAP.md` Appendix B. Eac
 - **What the AI produced:** `integration/invites.test.ts` now injects the real time (read once) instead of `2026-11-10`. `main` merged into the branch; the one conflict was this file, and both sides' entries are kept.
 - **What we changed and why:** the failure was not from the PR. The tests created invites that expired on 2026-11-17 by the injected clock, and the database checks expiry against its own clock, so from that date every accept test got "expired". `main` fails the same way since 2026-11-29. No route or SQL changed.
 - **Tests added:** none. `deno task test:integration`: 110 passed against the local stack; `deno task check` and `deno task lint` pass.
+
+## 2026-11-11 · EAS project id
+- **Author:** Catcher
+- **Tool / model:** Claude Code (Claude Fable 5.2), a session started from the main session.
+- **Prompt:** Catcher ran `eas device:create`, which created the EAS project and then failed because it cannot write to a dynamic config; he pasted the output.
+- **What the AI produced:** the project id in `EAS_PROJECT_ID_COMMITTED` (`apps/mobile/app.config.ts`) and the matching `CLAUDE.md` notes.
+- **What we changed and why:**
+  - Catcher created the Expo account and the EAS project himself (task 0.7, a human step). The id is not a secret.
+  - `expo config --json` shows the id under `extra.eas.projectId`. Push registration reads the same value, so it is on from the next dev build.
+  - Not done here: the iOS device build, the APNs key and the Sentry project (still open in task 0.7).
+- **Tests added:** none (config only; the existing 118 app tests pass).
 - **Share:** mostly AI
 
 ## 2026-11-04 · PR #2 · Add PR template, ADR template and cheat sheet
