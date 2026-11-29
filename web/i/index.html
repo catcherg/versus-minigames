@@ -6,67 +6,80 @@
     <title>Your Versus invite</title>
     <meta name="robots" content="noindex" />
     <meta name="referrer" content="no-referrer" />
-    <style>
-      :root {
-        color-scheme: light dark;
-      }
-      body {
-        font:
-          17px/1.5 system-ui,
-          -apple-system,
-          sans-serif;
-        margin: 0;
-        padding: 48px 24px;
-      }
-      main {
-        max-width: 34rem;
-        margin: 0 auto;
-      }
-      h1 {
-        font-size: 1.75rem;
-        margin: 0 0 0.5rem;
-      }
-      .button {
-        display: inline-block;
-        min-height: 48px;
-        line-height: 48px;
-        padding: 0 24px;
-        border-radius: 10px;
-        background: #1a73d6;
-        color: #fff;
-        font-weight: 600;
-        text-decoration: none;
-      }
-      .button:focus-visible {
-        outline: 3px solid currentColor;
-        outline-offset: 3px;
-      }
-      [hidden] {
-        display: none;
-      }
-    </style>
+    <meta name="theme-color" content="#101833" />
+    <link
+      rel="preload"
+      href="/fonts/barlow-condensed-800-italic.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="/site.css" />
   </head>
   <body>
     <!--
       Served for every /i/<code> path (see ../_redirects). With the app installed, the phone opens
       the app directly and this page is never shown. No tracking, no auto-redirect.
     -->
-    <main>
+    <header class="arena arena--short">
+      <a class="wordmark" href="/" translate="no">Versus Minigames</a>
+      <div class="side side--you" data-role="friend"><p class="player">A friend</p></div>
+      <div class="side side--them"><p class="player">You</p></div>
+      <!-- The pot: a stack of three coins with a hard ink shadow. -->
+      <svg class="pot" viewBox="0 30 200 168" aria-hidden="true" focusable="false">
+        <defs>
+          <g id="coin">
+            <path d="M20 0v20a80 30 0 0 0 160 0V0z" fill="#e0ad00" />
+            <ellipse cx="100" cy="0" rx="80" ry="30" fill="#ffd23f" />
+            <ellipse
+              cx="100"
+              cy="0"
+              rx="56"
+              ry="19"
+              fill="none"
+              stroke="#e0ad00"
+              stroke-width="5"
+            />
+          </g>
+          <g id="coin-line" fill="none" stroke="#101833" stroke-width="6" stroke-linejoin="round">
+            <path d="M20 0v20a80 30 0 0 0 160 0V0" />
+            <ellipse cx="100" cy="0" rx="80" ry="30" />
+          </g>
+        </defs>
+        <g transform="translate(9 9)" fill="#101833" stroke="#101833" stroke-width="6">
+          <path d="M20 140v20a80 30 0 0 0 160 0V80a80 30 0 0 0-160 0z" />
+        </g>
+        <use href="#coin" y="140" />
+        <use href="#coin-line" y="140" />
+        <use href="#coin" y="110" />
+        <use href="#coin-line" y="110" />
+        <use href="#coin" y="80" />
+        <use href="#coin-line" y="80" />
+      </svg>
+    </header>
+
+    <main class="content">
       <div id="valid" hidden>
-        <h1>You've been invited to Versus</h1>
-        <p><a id="open" class="button" href="#">Open in Versus</a></p>
-        <p>
-          Versus is a private class beta. If the button does nothing, ask the person who invited you
-          for an install link, install the app, then tap your invite link again.
-        </p>
+        <h1>A friend invited you to Versus</h1>
+        <p class="actions"><a id="open" class="button" href="#">Open in Versus</a></p>
+        <div class="small-print">
+          <p>
+            Versus is a private class beta. If the button does nothing, ask the person who invited
+            you for an install link, install the app, then tap your invite link again.
+          </p>
+          <div class="coin-note">
+            <span class="coin" aria-hidden="true"></span>
+            <p>Coins are virtual. They have no cash value and can't be bought or cashed out.</p>
+          </div>
+        </div>
       </div>
       <div id="broken" hidden>
         <h1>This invite link looks broken</h1>
-        <p>Ask the person who sent it for a new one.</p>
+        <p class="lede">Ask the person who sent it for a new one.</p>
       </div>
       <noscript>
-        <h1>You've been invited to Versus</h1>
-        <p>Open this link on a phone with the Versus app installed.</p>
+        <h1>A friend invited you to Versus</h1>
+        <p class="lede">Open this link on a phone with the Versus app installed.</p>
       </noscript>
     </main>
     <script>
@@ -76,6 +89,7 @@
         document.getElementById('open').href = 'versus://i/' + match[1];
         document.getElementById('valid').hidden = false;
       } else {
+        document.body.classList.add('is-broken');
         document.getElementById('broken').hidden = false;
       }
     </script>
