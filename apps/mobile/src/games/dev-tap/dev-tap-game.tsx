@@ -1,5 +1,7 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { colors, fonts, space, text } from '@/theme';
+
 import type { GameRendererProps } from '../registry';
 
 // dev_tap (ROADMAP §9.1): tap as many times as possible before the time runs out. The count
@@ -34,18 +36,41 @@ export function DevTapGame({ score, endsAtMs, nowMs, act }: GameRendererProps) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 24, padding: 24 },
-  time: { fontSize: 34, fontWeight: '700', fontVariant: ['tabular-nums'] },
+  container: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: space.xl,
+    padding: space.xl,
+  },
+  time: {
+    fontFamily: fonts.display,
+    fontStyle: 'italic',
+    fontSize: 48,
+    color: colors.ink,
+    fontVariant: ['tabular-nums'],
+    paddingRight: 6,
+  },
   button: {
-    width: 260,
-    height: 260,
-    borderRadius: 130,
-    backgroundColor: '#208AEF',
+    width: 264,
+    height: 264,
+    borderRadius: 132,
+    backgroundColor: colors.you,
+    borderWidth: 10,
+    borderColor: colors.youTint,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  pressed: { opacity: 0.7, transform: [{ scale: 0.97 }] },
-  count: { fontSize: 88, fontWeight: '700', color: '#FFFFFF', fontVariant: ['tabular-nums'] },
-  hint: { fontSize: 16, color: '#FFFFFF', opacity: 0.9 },
-  note: { fontSize: 15, opacity: 0.6 },
+  pressed: { backgroundColor: colors.ink, transform: [{ scale: 0.96 }] },
+  count: {
+    fontFamily: fonts.display,
+    fontStyle: 'italic',
+    fontSize: 104,
+    lineHeight: 108,
+    color: colors.onDark,
+    fontVariant: ['tabular-nums'],
+    paddingRight: 8,
+  },
+  hint: { fontSize: 16, fontWeight: '600', color: colors.onDarkSoft },
+  note: text.bodySoft,
 });

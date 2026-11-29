@@ -1,17 +1,12 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import {
-  ActivityIndicator,
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-  Text,
-  TextInput,
-} from 'react-native';
+import { KeyboardAvoidingView, Platform, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { authStyles as styles } from '@/auth/auth-styles';
 import { isEmail, normalizeEmail } from '@/auth/email-otp';
 import { supabase } from '@/lib/supabase';
+import { colors, placeholderColor, space, text, type } from '@/theme';
+import { Button } from '@/ui/button';
 
 export default function SignIn() {
   const router = useRouter();
@@ -44,9 +39,14 @@ export default function SignIn() {
       style={styles.container}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
-      <Text style={styles.title} accessibilityRole="header">
-        Versus Minigames
+      <View style={local.mark} accessible={false}>
+        <View style={[local.bar, local.barYou]} />
+        <View style={[local.bar, local.barRival]} />
+      </View>
+      <Text style={type.hero} accessibilityRole="header">
+        Versus
       </Text>
+      <Text style={local.pitch}>Two-minute games against your friends. Winner takes the pot.</Text>
       <Text style={styles.subtitle}>
         Sign in with your email. We&apos;ll send you a 6-digit code.
       </Text>
@@ -55,7 +55,7 @@ export default function SignIn() {
         value={input}
         onChangeText={setInput}
         placeholder="you@example.com"
-        placeholderTextColor="#8E8E93"
+        placeholderTextColor={placeholderColor}
         accessibilityLabel="Email address"
         keyboardType="email-address"
         autoCapitalize="none"
@@ -72,24 +72,22 @@ export default function SignIn() {
           {error}
         </Text>
       ) : null}
-      <Pressable
-        style={({ pressed }) => [
-          styles.button,
-          !canSend && styles.buttonDisabled,
-          pressed && styles.buttonPressed,
-        ]}
-        onPress={sendCode}
-        disabled={!canSend}
-        accessibilityRole="button"
-        accessibilityState={{ disabled: !canSend, busy: sending }}
+      <Button
+        label="Send code"
+        onPress={() => void sendCode()}
+        disabled={!isEmail(email)}
+        busy={sending}
         testID="send-code"
-      >
-        {sending ? (
-          <ActivityIndicator color="#FFFFFF" />
-        ) : (
-          <Text style={styles.buttonText}>Send code</Text>
-        )}
-      </Pressable>
+      />
     </KeyboardAvoidingView>
   );
 }
+
+const local = StyleSheet.create({
+  // The two corners as a mark: an ultramarine and a red bar, leaning the same way as the type.
+  mark: { flexDirection: 'row', gap: 6, marginBottom: space.sm },
+  bar: { width: 34, height: 12, borderRadius: 3, transform: [{ skewX: '-14deg' }] },
+  barYou: { backgroundColor: colors.you },
+  barRival: { backgroundColor: colors.rival },
+  pitch: { ...text.body, fontSize: 19, lineHeight: 26, fontWeight: '600' },
+});

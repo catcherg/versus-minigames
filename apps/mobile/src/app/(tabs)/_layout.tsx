@@ -1,22 +1,9 @@
 import { Tabs } from 'expo-router/js-tabs';
-import { type ColorValue, Text } from 'react-native';
 
 import { usePendingInviteResume } from '@/hooks/use-pending-invite-resume';
 import { usePushRegistration } from '@/hooks/use-push-registration';
-
-// Use glyphs iOS draws as text: one with an emoji form ignores the tint colour.
-// Text glyphs stand in for icons until
-// the asset pass (task 9.2), so this PR adds no native dependency.
-function glyph(symbol: string) {
-  function TabGlyph({ color, size }: { color: ColorValue; size: number }) {
-    return (
-      <Text style={{ color, fontSize: size - 2 }} accessible={false}>
-        {symbol}
-      </Text>
-    );
-  }
-  return TabGlyph;
-}
+import { colors, fonts } from '@/theme';
+import { tabIcon } from '@/ui/tab-icon';
 
 export default function TabsLayout() {
   // An invite opened before sign-in is picked up again here, once the person has a profile.
@@ -25,11 +12,34 @@ export default function TabsLayout() {
   usePushRegistration();
 
   return (
-    <Tabs screenOptions={{ tabBarActiveTintColor: '#208AEF' }}>
-      <Tabs.Screen name="index" options={{ title: 'Home', tabBarIcon: glyph('⌂') }} />
-      <Tabs.Screen name="friends" options={{ title: 'Friends', tabBarIcon: glyph('♢') }} />
-      <Tabs.Screen name="wallet" options={{ title: 'Wallet', tabBarIcon: glyph('¤') }} />
-      <Tabs.Screen name="profile" options={{ title: 'Profile', tabBarIcon: glyph('◯') }} />
+    <Tabs
+      screenOptions={{
+        tabBarActiveTintColor: colors.you,
+        tabBarInactiveTintColor: colors.inkSoft,
+        tabBarStyle: { backgroundColor: colors.surface, borderTopColor: colors.line },
+        tabBarLabelStyle: { fontSize: 11, fontWeight: '600' },
+        headerStyle: { backgroundColor: colors.paper },
+        headerShadowVisible: false,
+        headerTitleAlign: 'left',
+        headerTitleStyle: {
+          fontFamily: fonts.display,
+          fontStyle: 'italic',
+          fontWeight: '900',
+          fontSize: 30,
+          color: colors.ink,
+        },
+        headerTitleContainerStyle: { paddingLeft: 8 },
+        sceneStyle: { backgroundColor: colors.paper },
+      }}
+    >
+      {/* Home draws its own greeting where the title would be. */}
+      <Tabs.Screen
+        name="index"
+        options={{ title: 'Home', headerShown: false, tabBarIcon: tabIcon('home') }}
+      />
+      <Tabs.Screen name="friends" options={{ title: 'Friends', tabBarIcon: tabIcon('friends') }} />
+      <Tabs.Screen name="wallet" options={{ title: 'Wallet', tabBarIcon: tabIcon('wallet') }} />
+      <Tabs.Screen name="profile" options={{ title: 'Profile', tabBarIcon: tabIcon('profile') }} />
     </Tabs>
   );
 }

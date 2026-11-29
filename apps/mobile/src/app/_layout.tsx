@@ -3,8 +3,9 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import * as Notifications from 'expo-notifications';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
+import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 
 import { SessionProvider, useSession } from '@/auth/session-provider';
 import { useMatchesSync } from '@/hooks/use-matches';
@@ -12,6 +13,8 @@ import { useMyProfile } from '@/hooks/use-my-profile';
 import { useWalletSync } from '@/hooks/use-wallet';
 import { queryClient } from '@/lib/query-client';
 import { initSentry, isSentryEnabled } from '@/lib/sentry';
+import { colors, fonts, layout, type } from '@/theme';
+import { Button } from '@/ui/button';
 
 // Before the first render, so errors during startup are captured too.
 initSentry();
@@ -31,6 +34,8 @@ Notifications.setNotificationHandler({
 function RootLayout() {
   return (
     <QueryClientProvider client={queryClient}>
+      {/* The app has one light theme, so the status bar is always dark. */}
+      <StatusBar style="dark" />
       <SessionProvider>
         <RootNavigator />
       </SessionProvider>
@@ -60,24 +65,23 @@ function RootNavigator() {
   // can name a redirect target that is open.
   if (!ready) {
     return (
-      <View style={styles.center}>
-        <ActivityIndicator accessibilityLabel="Loading" />
+      <View style={layout.center}>
+        <ActivityIndicator accessibilityLabel="Loading" color={colors.you} />
       </View>
     );
   }
   if (signedIn && profile.isError) {
     return (
-      <View style={styles.center}>
-        <Text style={styles.title}>Can&apos;t reach Versus</Text>
-        <Text style={styles.subtitle}>Check your connection and try again.</Text>
-        <Pressable
-          style={styles.retry}
+      <View style={layout.center}>
+        <Text style={type.title}>Can&apos;t reach Versus</Text>
+        <Text style={[type.bodySoft, styles.centered]}>Check your connection and try again.</Text>
+        <Button
+          label="Try again"
+          variant="secondary"
+          wide={false}
           onPress={() => void profile.refetch()}
-          accessibilityRole="button"
           testID="retry-profile"
-        >
-          <Text style={styles.retryText}>Retry</Text>
-        </Pressable>
+        />
       </View>
     );
   }
@@ -87,7 +91,20 @@ function RootNavigator() {
   // guarded itself in two of the three states, and that ends in "Unmatched Route".
   const home = !signedIn ? '/sign-in' : hasProfile ? '/' : '/onboarding';
   return (
-    <Stack screenOptions={{ headerTitle: 'Versus' }}>
+    <Stack
+      screenOptions={{
+        headerTitle: 'Versus',
+        headerStyle: { backgroundColor: colors.paper },
+        headerShadowVisible: false,
+        headerTintColor: colors.you,
+        headerTitleStyle: {
+          fontFamily: fonts.display,
+          fontSize: 22,
+          color: colors.ink,
+        },
+        contentStyle: { backgroundColor: colors.paper },
+      }}
+    >
       <Stack.Protected guard={!signedIn} redirectTo={home}>
         <Stack.Screen name="(auth)" options={{ headerShown: false }} />
       </Stack.Protected>
@@ -123,13 +140,7 @@ function RootNavigator() {
   );
 }
 
-const styles = StyleSheet.create({
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 8 },
-  title: { fontSize: 22, fontWeight: '700' },
-  subtitle: { fontSize: 16, opacity: 0.7, textAlign: 'center' },
-  retry: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 16 },
-  retryText: { fontSize: 17, color: '#208AEF', fontWeight: '600' },
-});
+const styles = StyleSheet.create({ centered: { textAlign: 'center' } });
 
 // Wrap only when Sentry was initialised. Without a DSN, `Sentry.wrap` warns that it ran before init.
 export default isSentryEnabled() ? Sentry.wrap(RootLayout) : RootLayout;

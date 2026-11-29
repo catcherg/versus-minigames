@@ -561,3 +561,20 @@ One entry per AI-assisted PR, using the template in `ROADMAP.md` Appendix B. Eac
   - Library calls for Skia 2.14, Reanimated 4.7, Worklets 0.13 and Gesture Handler 3.3 are deliberately not written out: PR 3 Step 1 reads the pinned docs first.
 - **Tests added:** none (documentation only). `pnpm format:check` passes.
 - **Share:** mostly AI
+
+## 2026-11-29 · App visual refresh (theme, shared components, every screen restyled)
+- **Author:** Catcher
+- **Tool / model:** Claude Code (Claude Fable 5.2), with the `frontend-design` skill.
+- **Prompt:** "the UI is extremely simple, use the frontend design skills I have downloaded to make the UI better"
+- **What the AI produced:**
+  - `apps/mobile/src/theme/` (colour, type, spacing and corner tokens) and `apps/mobile/src/ui/` (`Button`, `Avatar`, `Coin`, `Card` / `FactRow` / `SectionTitle`, `BoutCard`, tab icons).
+  - Every screen and shared component restyled with them: sign-in, verify, onboarding, Home, Friends, Wallet, Profile, New Challenge, Challenge detail, match, Results, invite, rules, the `dev_tap` renderer. The direction is a fight card: my corner ultramarine, the opponent's red, marigold coins, a heavy condensed italic (an iOS system face) for titles and scores.
+  - No behaviour, route, API call, `testID` or dependency changed. The splash colour in `app.config.ts` changed, which needs a rebuild to show.
+- **What we changed and why:**
+  - Tab icons were first drawn with a Skia canvas. On the simulator each icon vanished after its tab was visited (the tab bar cross-fades two copies). They are now built from plain views.
+  - The tab header titles came out in a lighter weight than the stack titles until `fontWeight: '900'` was set; the native stack header rejects `fontStyle`, so it is only set where it is accepted.
+  - Copy touched only where the layout needed it: the stake facts are three rows (was one line joined with dots), "Save" is "Save name", "Retry" is "Try again", two empty states got a heading. The stake screen still shows facts only and suggests nothing (§3.16).
+  - Not looked at on the simulator: onboarding, the invite screen, the match brief, the countdown and the tap round. They use the same components as the screens that were checked.
+  - The first simulator run sent one sign-in code request for `a@b.co` to the hosted `dev` project, because `.env.local` points there and a shell override did not take. Later runs used a temporary `.env.development.local` for the local stack (deleted afterwards).
+- **Tests added:** none (styling only). `pnpm --filter @versus/mobile typecheck`, ESLint on `apps/mobile` and the 118 app tests pass. Screenshots in `docs/evidence/ui-refresh/`.
+- **Share:** mostly AI

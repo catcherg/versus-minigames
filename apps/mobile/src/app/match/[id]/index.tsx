@@ -1,7 +1,7 @@
 import { settleAmounts } from '@versus/game-core';
 import { Redirect, Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, StyleSheet, Text, View } from 'react-native';
 
 import { ApiError } from '@/api/api-error';
 import { forfeitMatch } from '@/api/matches';
@@ -11,6 +11,10 @@ import { useMatchRound } from '@/hooks/use-match-round';
 import { formatDeadline } from '@/lib/format-time';
 import { challengeErrorMessage, matchRoute } from '@/lib/match-view';
 import { formatCoins } from '@/lib/wallet';
+import { colors, fonts, layout, space, text, type } from '@/theme';
+import { BoutCard } from '@/ui/bout-card';
+import { Button } from '@/ui/button';
+import { Card, Divider, FactRow } from '@/ui/card';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -25,8 +29,8 @@ export default function MatchScreen() {
 
 function Missing() {
   return (
-    <View style={styles.center}>
-      <Text style={styles.note} testID="match-missing">
+    <View style={layout.center}>
+      <Text style={styles.centerNote} testID="match-missing">
         This match isn&apos;t there any more.
       </Text>
     </View>
@@ -61,8 +65,8 @@ function Match({ id }: { id: string }) {
   if (match.isError && !inRound) return <Missing />;
   if (!view) {
     return (
-      <View style={styles.center}>
-        <ActivityIndicator accessibilityLabel="Loading" />
+      <View style={layout.center}>
+        <ActivityIndicator accessibilityLabel="Loading" color={colors.you} />
       </View>
     );
   }
@@ -77,8 +81,8 @@ function Match({ id }: { id: string }) {
 
   if (!game) {
     return (
-      <View style={styles.center}>
-        <Text style={styles.note} testID="match-unknown-game">
+      <View style={layout.center}>
+        <Text style={styles.centerNote} testID="match-unknown-game">
           Update the app to play this game.
         </Text>
       </View>
@@ -126,16 +130,28 @@ function Match({ id }: { id: string }) {
     const amounts = settleAmounts(view.stake);
     return (
       <View style={styles.brief}>
-        <Text style={styles.title} testID="match-title">
+        <BoutCard
+          me={{ name: 'You' }}
+          them={{ name: otherName }}
+          accessibilityLabel={`You against ${otherName}`}
+        />
+        <Text style={type.title} testID="match-title">
           {game.name} vs {otherName}
         </Text>
-        <View style={styles.card}>
-          <Row label="Stake" value={`${formatCoins(view.stake)} coins each`} />
-          <Row label="Pot" value={`${formatCoins(amounts.pot)} coins`} />
-          <Row label="Winner receives" value={`${formatCoins(amounts.winnerReceives)} coins`} />
-          {view.playBy ? <Row label="Play by" value={formatDeadline(view.playBy)} /> : null}
-        </View>
-        <Text style={styles.howTo}>{game.howTo}</Text>
+        <Text style={type.body}>{game.howTo}</Text>
+        <Card>
+          <FactRow label="Stake" value={`${formatCoins(view.stake)} coins each`} />
+          <Divider />
+          <FactRow label="Pot" value={`${formatCoins(amounts.pot)} coins`} />
+          <Divider />
+          <FactRow
+            label="Winner receives"
+            value={`${formatCoins(amounts.winnerReceives)} coins`}
+            strong
+          />
+          {view.playBy ? <Divider /> : null}
+          {view.playBy ? <FactRow label="Play by" value={formatDeadline(view.playBy)} /> : null}
+        </Card>
         <Text style={styles.note}>
           Your clock starts 3 seconds after you press Start. You get one round.
           {view.opponent.status === 'finished' ? ` ${otherName} has already played.` : ''}
@@ -145,24 +161,16 @@ function Match({ id }: { id: string }) {
             {error}
           </Text>
         ) : null}
-        <Pressable
-          style={({ pressed }) => [styles.button, (pressed || busy) && styles.pressed]}
-          onPress={() => void begin()}
-          disabled={busy}
-          accessibilityRole="button"
-          testID="match-start"
-        >
-          <Text style={styles.buttonText}>Start</Text>
-        </Pressable>
-        <Pressable
-          style={styles.link}
-          onPress={confirmForfeit}
-          disabled={busy}
-          accessibilityRole="button"
-          testID="match-forfeit"
-        >
-          <Text style={styles.dangerText}>Forfeit</Text>
-        </Pressable>
+        <View style={styles.actions}>
+          <Button label="Start" onPress={() => void begin()} disabled={busy} testID="match-start" />
+          <Button
+            label="Forfeit"
+            variant="danger"
+            onPress={confirmForfeit}
+            disabled={busy}
+            testID="match-forfeit"
+          />
+        </View>
       </View>
     );
   }
@@ -173,14 +181,18 @@ function Match({ id }: { id: string }) {
   return (
     <View style={styles.round}>
       <Stack.Screen options={{ headerBackVisible: !timed, gestureEnabled: !timed }} />
-      {phase === 'loading' ? <ActivityIndicator accessibilityLabel="Starting" /> : null}
+      {phase === 'loading' ? (
+        <View style={layout.center}>
+          <ActivityIndicator accessibilityLabel="Starting" color={colors.you} />
+        </View>
+      ) : null}
 
       {phase === 'countdown' && r ? (
         <View style={styles.center}>
           <Text style={styles.countdown} testID="match-countdown" accessibilityLiveRegion="polite">
             {Math.max(1, Math.ceil((r.startsAtMs - round.now) / 1000))}
           </Text>
-          <Text style={styles.note}>Get ready</Text>
+          <Text style={type.heading}>Get ready</Text>
         </View>
       ) : null}
 
@@ -198,8 +210,8 @@ function Match({ id }: { id: string }) {
 
       {phase === 'syncing' || phase === 'done' ? (
         <View style={styles.center}>
-          <ActivityIndicator />
-          <Text style={styles.note} testID="match-syncing">
+          <ActivityIndicator color={colors.you} />
+          <Text style={styles.centerNote} testID="match-syncing">
             Checking your score…
           </Text>
         </View>
@@ -207,75 +219,43 @@ function Match({ id }: { id: string }) {
 
       {phase === 'error' ? (
         <View style={styles.center}>
-          <Text style={styles.title}>Connection lost</Text>
-          <Text style={styles.note}>
+          <Text style={type.title}>Connection lost</Text>
+          <Text style={styles.centerNote}>
             If your round has started, it keeps running on the server. Trying again never restarts
             the clock.
           </Text>
-          <Pressable
-            style={({ pressed }) => [styles.button, styles.wide, pressed && styles.pressed]}
-            onPress={() => void begin()}
-            accessibilityRole="button"
-            testID="match-retry"
-          >
-            <Text style={styles.buttonText}>Try again</Text>
-          </Pressable>
+          <Button label="Try again" onPress={() => void begin()} testID="match-retry" />
         </View>
       ) : null}
 
       {timed ? (
-        <Pressable
-          style={styles.link}
-          onPress={confirmLeave}
-          accessibilityRole="button"
-          testID="match-leave"
-        >
-          <Text style={styles.linkText}>Leave</Text>
-        </Pressable>
+        <Button label="Leave" variant="ghost" onPress={confirmLeave} testID="match-leave" />
       ) : null}
-    </View>
-  );
-}
-
-function Row({ label, value }: { label: string; value: string }) {
-  return (
-    <View style={styles.row} accessible accessibilityLabel={`${label}: ${value}`}>
-      <Text style={styles.rowLabel}>{label}</Text>
-      <Text style={styles.rowValue}>{value}</Text>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 12 },
-  brief: { flex: 1, padding: 24, gap: 12, justifyContent: 'center' },
-  round: { flex: 1, paddingBottom: 24 },
-  title: { fontSize: 26, fontWeight: '700', textAlign: 'center' },
-  card: { borderRadius: 12, borderWidth: 1, borderColor: '#D1D1D6', paddingHorizontal: 16 },
-  row: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    minHeight: 44,
-    alignItems: 'center',
-  },
-  rowLabel: { fontSize: 16, opacity: 0.6 },
-  rowValue: { fontSize: 16, fontWeight: '600' },
-  howTo: { fontSize: 17, textAlign: 'center', marginTop: 4 },
-  note: { fontSize: 15, opacity: 0.7, textAlign: 'center' },
-  error: { color: '#C62828', fontSize: 15, textAlign: 'center' },
-  countdown: { fontSize: 120, fontWeight: '700', fontVariant: ['tabular-nums'] },
-  button: {
-    minHeight: 52,
-    borderRadius: 10,
+  center: {
+    flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#208AEF',
-    marginTop: 8,
+    padding: space.xl,
+    gap: space.md,
   },
-  wide: { alignSelf: 'stretch' },
-  pressed: { opacity: 0.6 },
-  buttonText: { color: '#FFFFFF', fontSize: 18, fontWeight: '600' },
-  link: { minHeight: 44, alignItems: 'center', justifyContent: 'center' },
-  linkText: { fontSize: 16, color: '#208AEF' },
-  dangerText: { fontSize: 16, color: '#C62828', fontWeight: '600' },
+  brief: { flex: 1, padding: space.xl, gap: space.lg, backgroundColor: colors.paper },
+  actions: { marginTop: 'auto', gap: space.xs },
+  round: { flex: 1, paddingBottom: space.xl, backgroundColor: colors.paper },
+  note: text.small,
+  centerNote: { ...text.bodySoft, textAlign: 'center' },
+  error: text.error,
+  countdown: {
+    fontFamily: fonts.display,
+    fontStyle: 'italic',
+    fontSize: 200,
+    lineHeight: 210,
+    color: colors.you,
+    fontVariant: ['tabular-nums'],
+    paddingRight: 16,
+  },
 });
