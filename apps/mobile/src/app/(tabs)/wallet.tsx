@@ -6,9 +6,10 @@ import { ApiError } from '@/api/api-error';
 import { BalanceHeader } from '@/components/balance-header';
 import { useLastRefillAt, useRefill, useWalletBalance, useWalletHistory } from '@/hooks/use-wallet';
 import { formatCoins, type HistoryRow, historyLabel, refillState } from '@/lib/wallet';
-import { colors, fonts, radius, space, text } from '@/theme';
+import { colors, radius, space, text, type } from '@/theme';
 import { Button } from '@/ui/button';
 import { SectionTitle } from '@/ui/card';
+import { SkeletonRows } from '@/ui/skeleton';
 
 const NEED_FEWER = 'A refill is available when you have fewer than 50 coins.';
 
@@ -90,6 +91,9 @@ export default function Wallet() {
 
   const header = (
     <View style={styles.header}>
+      <Text style={type.title} accessibilityRole="header">
+        Wallet
+      </Text>
       <BalanceHeader />
       <View style={styles.refill}>
         {state?.canRefill ? (
@@ -121,13 +125,15 @@ export default function Wallet() {
       renderItem={({ item }) => <HistoryItem row={item} />}
       ListHeaderComponent={header}
       ListEmptyComponent={
-        <Text style={styles.empty}>
-          {history.isError
-            ? "Couldn't load your history. Pull down to try again."
-            : history.isPending
-              ? 'Loading…'
+        history.isPending ? (
+          <SkeletonRows count={4} />
+        ) : (
+          <Text style={styles.empty}>
+            {history.isError
+              ? "Couldn't load your history. Pull down to try again."
               : 'No coin activity yet.'}
-        </Text>
+          </Text>
+        )
       }
       style={styles.screen}
       contentContainerStyle={styles.container}
@@ -136,7 +142,7 @@ export default function Wallet() {
         <RefreshControl
           refreshing={refreshing}
           onRefresh={() => void onRefresh()}
-          tintColor={colors.you}
+          tintColor={colors.youText}
         />
       }
     />
@@ -163,13 +169,7 @@ const styles = StyleSheet.create({
   rowText: { flex: 1, gap: 2 },
   rowLabel: text.label,
   rowDate: text.small,
-  rowAmount: {
-    fontFamily: fonts.display,
-    fontStyle: 'italic',
-    fontSize: 24,
-    fontVariant: ['tabular-nums'],
-    paddingRight: 3,
-  },
+  rowAmount: { fontSize: 17, fontWeight: '700', fontVariant: ['tabular-nums'] },
   plus: { color: colors.gain },
   minus: { color: colors.rivalText },
   empty: { ...text.bodySoft, marginTop: space.sm },

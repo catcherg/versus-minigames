@@ -20,7 +20,7 @@ import { authStyles as form } from '@/auth/auth-styles';
 import { RulesSummary } from '@/components/rules-summary';
 import { MY_PROFILE_KEY } from '@/hooks/use-my-profile';
 import { signOut } from '@/lib/sign-out';
-import { colors, placeholderColor, radius, space, text } from '@/theme';
+import { colors, radius, space, text } from '@/theme';
 import { Button } from '@/ui/button';
 import { Card } from '@/ui/card';
 import {
@@ -145,7 +145,7 @@ export default function Onboarding() {
               value={username}
               onChangeText={onChangeUsername}
               placeholder="username"
-              placeholderTextColor={placeholderColor}
+              placeholderTextColor={colors.placeholder}
               accessibilityLabel="Username"
               autoCapitalize="none"
               autoCorrect={false}
@@ -196,7 +196,7 @@ export default function Onboarding() {
                 setError(null);
               }}
               placeholder="Display name"
-              placeholderTextColor={placeholderColor}
+              placeholderTextColor={colors.placeholder}
               accessibilityLabel="Display name"
               autoComplete="name"
               maxLength={DISPLAY_NAME_MAX_LENGTH}

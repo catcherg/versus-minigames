@@ -86,7 +86,7 @@ export default function Verify() {
         testID="code-input"
       />
       {checking ? (
-        <ActivityIndicator accessibilityLabel="Checking the code" color={colors.you} />
+        <ActivityIndicator accessibilityLabel="Checking the code" color={colors.youText} />
       ) : null}
       {error ? (
         <Text style={styles.error} accessibilityRole="alert">

@@ -1,13 +1,16 @@
 import { ActivityIndicator, Pressable, StyleSheet, Text } from 'react-native';
+import Animated from 'react-native-reanimated';
 
 import { colors, radius, space } from '@/theme';
+
+import { PRESS_MS } from './motion';
 
 type Variant = 'primary' | 'secondary' | 'ghost' | 'danger';
 
 /**
  * The one button. `primary` is the screen's main action (one per screen), `secondary` an
  * outlined alternative, `ghost` a text action and `danger` a text action that destroys or
- * gives something up.
+ * gives something up. It gives a little under the finger: the response starts on press-in.
  */
 export function Button(props: {
   label: string;
@@ -28,36 +31,48 @@ export function Button(props: {
   const filled = variant === 'primary';
   return (
     <Pressable
-      style={({ pressed }) => [
-        styles.base,
-        size === 'lg' ? styles.lg : styles.sm,
-        (props.wide ?? size === 'lg') && styles.wide,
-        variant === 'primary' && styles.primary,
-        variant === 'secondary' && styles.secondary,
-        off && styles.off,
-        pressed && styles.pressed,
-      ]}
+      style={(props.wide ?? size === 'lg') && styles.wide}
       onPress={props.onPress}
       disabled={off}
       accessibilityRole="button"
       accessibilityLabel={props.accessibilityLabel}
       accessibilityState={{ disabled: off, busy }}
-      hitSlop={size === 'sm' ? 6 : undefined}
+      hitSlop={size === 'sm' ? 4 : undefined}
+      pressRetentionOffset={12}
       testID={props.testID}
     >
-      {busy ? (
-        <ActivityIndicator color={filled ? colors.onDark : colors.you} />
-      ) : (
-        <Text
+      {({ pressed }) => (
+        <Animated.View
           style={[
-            size === 'lg' ? styles.textLg : styles.textSm,
-            filled && styles.textOnFill,
-            variant === 'secondary' && styles.textSecondary,
-            variant === 'danger' && styles.textDanger,
+            styles.base,
+            size === 'lg' ? styles.lg : styles.sm,
+            variant === 'primary' && styles.primary,
+            variant === 'secondary' && styles.secondary,
+            off && styles.off,
+            {
+              transform: [{ scale: pressed ? 0.97 : 1 }],
+              opacity: off ? 0.4 : pressed ? 0.85 : 1,
+              transitionProperty: ['transform', 'opacity'],
+              transitionDuration: PRESS_MS,
+              transitionTimingFunction: 'ease-out',
+            },
           ]}
         >
-          {props.label}
-        </Text>
+          {busy ? (
+            <ActivityIndicator color={filled ? colors.onDark : colors.youText} />
+          ) : (
+            <Text
+              style={[
+                size === 'lg' ? styles.textLg : styles.textSm,
+                filled && styles.textOnFill,
+                variant === 'secondary' && styles.textSecondary,
+                variant === 'danger' && styles.textDanger,
+              ]}
+            >
+              {props.label}
+            </Text>
+          )}
+        </Animated.View>
       )}
     </Pressable>
   );
@@ -66,14 +81,14 @@ export function Button(props: {
 const styles = StyleSheet.create({
   base: { alignItems: 'center', justifyContent: 'center' },
   lg: { minHeight: 54, borderRadius: radius.lg, paddingHorizontal: space.xl },
-  sm: { minHeight: 38, borderRadius: radius.md, paddingHorizontal: space.md },
+  // 44 pt is the smallest comfortable touch target on iOS.
+  sm: { minHeight: 44, borderRadius: radius.md, paddingHorizontal: space.md },
   wide: { alignSelf: 'stretch' },
   primary: { backgroundColor: colors.you },
   secondary: { backgroundColor: colors.surface, borderWidth: 1.5, borderColor: colors.line },
-  off: { opacity: 0.4 },
-  pressed: { opacity: 0.8, transform: [{ scale: 0.98 }] },
-  textLg: { fontSize: 17, fontWeight: '700', color: colors.you },
-  textSm: { fontSize: 15, fontWeight: '700', color: colors.you },
+  off: {},
+  textLg: { fontSize: 17, fontWeight: '700', color: colors.youText },
+  textSm: { fontSize: 15, fontWeight: '700', color: colors.youText },
   textOnFill: { color: colors.onDark },
   textSecondary: { color: colors.ink },
   textDanger: { color: colors.rivalText },

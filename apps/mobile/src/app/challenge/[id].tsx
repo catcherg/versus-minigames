@@ -53,7 +53,7 @@ export default function ChallengeDetail() {
   if (!view) {
     return (
       <View style={layout.center}>
-        <ActivityIndicator accessibilityLabel="Loading" color={colors.you} />
+        <ActivityIndicator accessibilityLabel="Loading" color={colors.youText} />
       </View>
     );
   }

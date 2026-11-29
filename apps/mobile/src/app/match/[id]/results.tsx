@@ -100,7 +100,7 @@ export default function Results() {
   if (!view) {
     return (
       <View style={layout.center}>
-        <ActivityIndicator accessibilityLabel="Loading" color={colors.you} />
+        <ActivityIndicator accessibilityLabel="Loading" color={colors.youText} />
       </View>
     );
   }
@@ -121,9 +121,6 @@ export default function Results() {
       contentInsetAdjustmentBehavior="automatic"
     >
       <View>
-        <Text style={type.bodySoft}>
-          {clientGame(view.gameId)?.name ?? view.gameId} vs {otherName}
-        </Text>
         <Text
           style={[
             styles.title,
@@ -133,6 +130,9 @@ export default function Results() {
           testID="results-title"
         >
           {title}
+        </Text>
+        <Text style={type.bodySoft}>
+          {clientGame(view.gameId)?.name ?? view.gameId} against {otherName}
         </Text>
         {detail ? <Text style={styles.note}>{detail}</Text> : null}
       </View>
@@ -145,6 +145,7 @@ export default function Results() {
             name: otherName,
             value: view.opponent.score === null ? '—' : String(view.opponent.score),
           }}
+          reveal
           dim={outcome?.kind === 'won' ? 'them' : outcome?.kind === 'lost' ? 'me' : null}
           accessibilityLabel={`You ${view.me.score ?? 'no score'}, ${otherName} ${view.opponent.score ?? 'no score'}`}
         />
@@ -213,14 +214,12 @@ const styles = StyleSheet.create({
   container: { padding: space.xl, gap: space.lg },
   title: {
     fontFamily: fonts.display,
-    fontStyle: 'italic',
-    fontSize: 64,
-    lineHeight: 76,
-    marginTop: 4,
+    fontSize: 56,
+    lineHeight: 64,
     color: colors.ink,
     paddingRight: 8,
   },
-  won: { color: colors.you },
+  won: { color: colors.youText },
   lost: { color: colors.rivalText },
   note: text.bodySoft,
 });

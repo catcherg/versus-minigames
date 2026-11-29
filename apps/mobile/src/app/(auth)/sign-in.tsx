@@ -5,7 +5,7 @@ import { KeyboardAvoidingView, Platform, StyleSheet, Text, TextInput, View } fro
 import { authStyles as styles } from '@/auth/auth-styles';
 import { isEmail, normalizeEmail } from '@/auth/email-otp';
 import { supabase } from '@/lib/supabase';
-import { colors, placeholderColor, space, text, type } from '@/theme';
+import { colors, space, text, type } from '@/theme';
 import { Button } from '@/ui/button';
 
 export default function SignIn() {
@@ -55,7 +55,7 @@ export default function SignIn() {
         value={input}
         onChangeText={setInput}
         placeholder="you@example.com"
-        placeholderTextColor={placeholderColor}
+        placeholderTextColor={colors.placeholder}
         accessibilityLabel="Email address"
         keyboardType="email-address"
         autoCapitalize="none"

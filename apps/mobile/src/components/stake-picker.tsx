@@ -82,7 +82,6 @@ const styles = StyleSheet.create({
   value: { alignItems: 'center', minWidth: 120 },
   amount: {
     fontFamily: fonts.display,
-    fontStyle: 'italic',
     fontSize: 64,
     lineHeight: 68,
     color: colors.ink,
@@ -99,5 +98,5 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   dimmed: { opacity: 0.35 },
-  stepText: { fontSize: 30, color: colors.you, fontWeight: '600', lineHeight: 34 },
+  stepText: { fontSize: 30, color: colors.youText, fontWeight: '600', lineHeight: 34 },
 });

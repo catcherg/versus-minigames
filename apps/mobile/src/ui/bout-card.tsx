@@ -1,6 +1,9 @@
 import { StyleSheet, Text, View } from 'react-native';
+import Animated, { FadeIn, SlideInLeft } from 'react-native-reanimated';
 
 import { colors, fonts, radius, space } from '@/theme';
+
+import { EASE_OUT } from './motion';
 
 type Corner = {
   /** Who stands here: "You", or the opponent's name. */
@@ -19,6 +22,11 @@ export function BoutCard(props: {
   them: Corner;
   /** The corner to fade back, e.g. the loser's once a match is settled. */
   dim?: 'me' | 'them' | null;
+  /**
+   * Play the card's entrance: my corner slides in and the badge lands after it. For the moment
+   * a result is shown, nowhere else. Skipped when the phone has Reduce Motion on.
+   */
+  reveal?: boolean;
   accessibilityLabel: string;
 }) {
   const { me, them, dim } = props;
@@ -29,16 +37,24 @@ export function BoutCard(props: {
       accessible
       accessibilityLabel={props.accessibilityLabel}
     >
-      <View style={styles.mine} />
+      <Animated.View
+        style={StyleSheet.absoluteFill}
+        entering={props.reveal ? SlideInLeft.duration(420).easing(EASE_OUT) : undefined}
+      >
+        <View style={styles.mine} />
+      </Animated.View>
       <View style={[styles.corner, dim === 'me' && styles.dim]}>
         {tall ? <Text style={styles.value}>{me.value ?? '—'}</Text> : null}
         <Text style={styles.name} numberOfLines={1}>
           {me.name}
         </Text>
       </View>
-      <View style={styles.vs}>
+      <Animated.View
+        style={styles.vs}
+        entering={props.reveal ? FadeIn.delay(260).duration(200) : undefined}
+      >
         <Text style={styles.vsText}>vs</Text>
-      </View>
+      </Animated.View>
       <View style={[styles.corner, styles.right, dim === 'them' && styles.dim]}>
         {tall ? <Text style={[styles.value, styles.rightText]}>{them.value ?? '—'}</Text> : null}
         <Text style={[styles.name, styles.rightText]} numberOfLines={1}>
@@ -79,7 +95,6 @@ const styles = StyleSheet.create({
   name: { fontSize: 18, fontWeight: '700', color: colors.onDark },
   value: {
     fontFamily: fonts.display,
-    fontStyle: 'italic',
     fontSize: 64,
     lineHeight: 66,
     color: colors.onDark,
@@ -91,15 +106,15 @@ const styles = StyleSheet.create({
     width: 48,
     height: 48,
     borderRadius: 14,
-    backgroundColor: colors.surface,
+    backgroundColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
     transform: [{ skewX: SLANT }],
   },
   vsText: {
-    fontFamily: fonts.displayUpright,
+    fontFamily: fonts.display,
     fontSize: 22,
-    color: colors.ink,
+    color: '#15112E',
     transform: [{ skewX: '14deg' }],
   },
 });

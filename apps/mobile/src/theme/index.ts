@@ -1,8 +1,28 @@
-import { StyleSheet, type TextStyle } from 'react-native';
+import { StyleSheet, type TextStyle, useColorScheme } from 'react-native';
 
-import { colors, fonts, radius, space } from './tokens';
+import { colors, fonts, palette, radius, space } from './tokens';
 
 export { colors, fonts, radius, space };
+
+/**
+ * The plain colour values for the phone's current appearance. Only for native navigation
+ * options: the stack header does not follow a dynamic colour.
+ */
+export function usePalette() {
+  return palette[useColorScheme() === 'dark' ? 'dark' : 'light'];
+}
+
+/** Header options shared by every native stack. */
+export function useStackHeader() {
+  const p = usePalette();
+  return {
+    headerStyle: { backgroundColor: p.paper },
+    headerShadowVisible: false,
+    headerTintColor: p.youText,
+    headerTitleStyle: { fontFamily: fonts.display, fontSize: 20, color: p.ink },
+    contentStyle: { backgroundColor: p.paper },
+  } as const;
+}
 
 /**
  * Text styles as plain objects, for spreading into a screen's own StyleSheet. Display styles pad
@@ -11,15 +31,13 @@ export { colors, fonts, radius, space };
 export const text = {
   hero: {
     fontFamily: fonts.display,
-    fontStyle: 'italic',
-    fontSize: 56,
+    fontSize: 52,
     lineHeight: 58,
     color: colors.ink,
     paddingRight: 6,
   },
   title: {
     fontFamily: fonts.display,
-    fontStyle: 'italic',
     fontSize: 34,
     lineHeight: 38,
     color: colors.ink,
@@ -32,7 +50,7 @@ export const text = {
   small: { fontSize: 14, lineHeight: 19, color: colors.inkSoft },
   error: { fontSize: 15, lineHeight: 20, color: colors.rivalText },
   ok: { fontSize: 15, lineHeight: 20, color: colors.gain },
-  link: { fontSize: 16, fontWeight: '600', color: colors.you },
+  link: { fontSize: 16, fontWeight: '600', color: colors.youText },
 } as const satisfies Record<string, TextStyle>;
 
 /** The same text styles, ready for a `style` prop. */
@@ -68,6 +86,3 @@ export const layout = StyleSheet.create({
   },
   field,
 });
-
-/** Placeholder colour for every text field. */
-export const placeholderColor = '#9A96B0';

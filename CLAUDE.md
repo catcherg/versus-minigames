@@ -82,7 +82,7 @@ A friends-only mobile app where two players stake the same amount of **virtual c
 - **Tell Arman:** Phase 4 adds two files under `scripts/` (`build-bot-heatmaps.ts`, `calibrate-darts-bot.ts`) next to his open PR #4, without touching its package files (plan D15, Q6).
 - The plan proposes ADR 0005: `0006_darts.sql` comes before content, so content becomes migration 0007 and quick-match 0008. Nothing is renumbered until PR 1 lands.
 
-- **Visual refresh** (`feat/app-visual-refresh`, 2026-11-29, not a roadmap task): a theme and shared components, and every screen restyled with them. Styling only. Committed locally, not pushed. Screenshots in `docs/evidence/ui-refresh/`.
+- **Visual refresh** (`feat/app-visual-refresh`, 2026-11-29, not a roadmap task): a theme and shared components, and every screen restyled with them; a second pass added dark mode, the system tab bar, the Kanit display face and motion. Styling only. PR #39. Screenshots in `docs/evidence/ui-refresh/`.
 
 - **`demo/mvp` is reference only** (the 2026-11-11 presentation slice: wallet, `dev_tap` match, demo bot). Never merge it; Phases 2 and 3 redo that work with tests first and review.
 
@@ -226,9 +226,11 @@ pnpm dlx eas-cli@27.4.1 <cmd>               # (in apps/mobile) EAS CLI. Not a de
 - Simulator typing through the tool drops characters when sent as one string: send one character per call. Taps sent in parallel also collide: send them one at a time.
 - Realtime sync hooks (`useMatchesSync`, `useWalletSync`) live in the root layout, not the tabs layout: a deep link or a push on a cold start can open a screen with the tabs never mounted. Put anything that must run on every signed-in screen there.
 - To test a lost connection on the simulator, `docker pause supabase_kong_versus-minigames` (requests then time out after 10 s) and `docker unpause` it again. To open a screen directly: `xcrun simctl openurl booted "versus://match/<id>"`.
-- Colours, fonts, spacing and corner sizes come from `apps/mobile/src/theme` and the shared pieces (`Button`, `Card`, `FactRow`, `Avatar`, `BoutCard`) from `apps/mobile/src/ui`. A screen never carries its own hex value or button style. The app has one light theme.
-- Tab icons are drawn from plain views in `src/ui/tab-icon.tsx` until task 9.2. Do not draw them with a Skia canvas: the tab bar cross-fades two copies of each icon and the hidden one never redraws.
-- The display face is an iOS system font named by its PostScript name. Set `fontStyle: 'italic'` with it (and `fontWeight: '900'` in a JS header), or iOS falls back to an upright or lighter cut. The native stack header does not accept `fontStyle`.
+- Colours, fonts, spacing and corner sizes come from `apps/mobile/src/theme` and the shared pieces (`Button`, `Card`, `FactRow`, `Avatar`, `BoutCard`, `SkeletonRows`) from `apps/mobile/src/ui`. A screen never carries its own hex value or button style.
+- The app follows the phone's light or dark appearance. Colour tokens are `DynamicColorIOS` pairs, so they work in a static StyleSheet. The native stack header does not follow a dynamic colour: give it `useStackHeader()` (plain values from the colour scheme). Check a screen in both appearances: `xcrun simctl ui booted appearance dark`.
+- The tab bar is the system one (`expo-router/native-tabs`) with SF Symbols. It brings no header, so each tab draws its own title, and it insets scroll views itself: use `contentInsetAdjustmentBehavior="automatic"`, never manual safe-area padding, in a tab.
+- The display face is Kanit ExtraBold Italic, loaded in the root layout (`fonts.display`). It is for titles, scores and coin amounts only; labels, buttons and data stay on the system font.
+- Motion uses Reanimated (CSS transitions for press feedback, `entering` for the two authored moments). Do not add an entrance to ordinary screens or lists.
 - A shell `EXPO_PUBLIC_*` override does not beat `apps/mobile/.env.local`. To point a simulator run at the local stack without editing that file, write the three values to a git-ignored `apps/mobile/.env.development.local`, restart Metro with `--clear`, and delete the file afterwards.
 - The app's API types come from `supabase/functions/api/contract.ts` through `apps/mobile/src/api/types.ts` (type-only re-export). Add a route's path to `ApiPath` in `src/api/client.ts`.
 - To check a two-person flow on one simulator, create the second user with `createTestUser` from `supabase/functions/api/integration/stack.ts` and drive it with `curl` against the served `api` function.

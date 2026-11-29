@@ -10,7 +10,6 @@ export function BalanceHeader() {
   const balance = useWalletBalance();
   return (
     <View style={styles.panel} accessible accessibilityLabel={`${balance.data ?? 0} coins`}>
-      <Text style={styles.caption}>Your coins</Text>
       <View style={styles.line}>
         <Coin size={34} />
         <Text style={styles.amount} testID="wallet-balance">
@@ -24,17 +23,15 @@ export function BalanceHeader() {
 
 const styles = StyleSheet.create({
   panel: {
-    backgroundColor: colors.ink,
+    backgroundColor: colors.panel,
     borderRadius: radius.lg,
     paddingHorizontal: space.xl,
     paddingVertical: space.lg + 2,
     gap: 2,
   },
-  caption: { fontSize: 15, fontWeight: '600', color: colors.onDarkSoft },
   line: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   amount: {
     fontFamily: fonts.display,
-    fontStyle: 'italic',
     fontSize: 60,
     lineHeight: 64,
     color: colors.onDark,

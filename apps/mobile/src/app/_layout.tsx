@@ -1,5 +1,7 @@
 import * as Sentry from '@sentry/react-native';
 import { QueryClientProvider } from '@tanstack/react-query';
+import { Kanit_800ExtraBold_Italic } from '@expo-google-fonts/kanit/800ExtraBold_Italic';
+import { useFonts } from 'expo-font';
 import * as Notifications from 'expo-notifications';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
@@ -13,7 +15,7 @@ import { useMyProfile } from '@/hooks/use-my-profile';
 import { useWalletSync } from '@/hooks/use-wallet';
 import { queryClient } from '@/lib/query-client';
 import { initSentry, isSentryEnabled } from '@/lib/sentry';
-import { colors, fonts, layout, type } from '@/theme';
+import { colors, layout, type, useStackHeader } from '@/theme';
 import { Button } from '@/ui/button';
 
 // Before the first render, so errors during startup are captured too.
@@ -34,8 +36,7 @@ Notifications.setNotificationHandler({
 function RootLayout() {
   return (
     <QueryClientProvider client={queryClient}>
-      {/* The app has one light theme, so the status bar is always dark. */}
-      <StatusBar style="dark" />
+      <StatusBar style="auto" />
       <SessionProvider>
         <RootNavigator />
       </SessionProvider>
@@ -46,10 +47,15 @@ function RootLayout() {
 function RootNavigator() {
   const auth = useSession();
   const profile = useMyProfile();
+  const header = useStackHeader();
   const signedIn = auth.status === 'signedIn';
   const hasProfile = signedIn && profile.isSuccess && profile.data !== null;
   // Auth is known and, when signed in, the profile query has settled (found, missing or failed).
-  const ready = auth.status === 'signedOut' || (signedIn && !profile.isPending);
+  // The display face. If it fails to load the app still opens, on the system font.
+  const [fontsLoaded, fontError] = useFonts({ Kanit_800ExtraBold_Italic });
+  const ready =
+    (fontsLoaded || fontError !== null) &&
+    (auth.status === 'signedOut' || (signedIn && !profile.isPending));
 
   // Follow my balance and my matches over Realtime for as long as I am signed in. They live
   // here and not in the tabs layout, because a deep link or a cold start can open a match or a
@@ -66,7 +72,7 @@ function RootNavigator() {
   if (!ready) {
     return (
       <View style={layout.center}>
-        <ActivityIndicator accessibilityLabel="Loading" color={colors.you} />
+        <ActivityIndicator accessibilityLabel="Loading" color={colors.youText} />
       </View>
     );
   }
@@ -91,20 +97,7 @@ function RootNavigator() {
   // guarded itself in two of the three states, and that ends in "Unmatched Route".
   const home = !signedIn ? '/sign-in' : hasProfile ? '/' : '/onboarding';
   return (
-    <Stack
-      screenOptions={{
-        headerTitle: 'Versus',
-        headerStyle: { backgroundColor: colors.paper },
-        headerShadowVisible: false,
-        headerTintColor: colors.you,
-        headerTitleStyle: {
-          fontFamily: fonts.display,
-          fontSize: 22,
-          color: colors.ink,
-        },
-        contentStyle: { backgroundColor: colors.paper },
-      }}
-    >
+    <Stack screenOptions={{ headerTitle: 'Versus', ...header }}>
       <Stack.Protected guard={!signedIn} redirectTo={home}>
         <Stack.Screen name="(auth)" options={{ headerShown: false }} />
       </Stack.Protected>

@@ -45,7 +45,6 @@ const styles = StyleSheet.create({
   },
   time: {
     fontFamily: fonts.display,
-    fontStyle: 'italic',
     fontSize: 48,
     color: colors.ink,
     fontVariant: ['tabular-nums'],
@@ -61,10 +60,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  pressed: { backgroundColor: colors.ink, transform: [{ scale: 0.96 }] },
+  pressed: { backgroundColor: colors.youDeep, transform: [{ scale: 0.96 }] },
   count: {
     fontFamily: fonts.display,
-    fontStyle: 'italic',
     fontSize: 104,
     lineHeight: 108,
     color: colors.onDark,

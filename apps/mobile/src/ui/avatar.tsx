@@ -39,6 +39,6 @@ const styles = StyleSheet.create({
   disc: { alignItems: 'center', justifyContent: 'center', backgroundColor: colors.youTint },
   you: { backgroundColor: colors.you },
   rival: { backgroundColor: colors.rival },
-  initial: { fontFamily: fonts.displayUpright, color: colors.you },
+  initial: { fontFamily: fonts.display, color: colors.youText },
   onFill: { color: colors.onDark },
 });

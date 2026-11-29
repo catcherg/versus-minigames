@@ -21,7 +21,7 @@ import { InviteButton } from '@/components/invite-button';
 import { FRIENDS_KEY, type FriendLists, useFriends } from '@/hooks/use-friends';
 import { MIN_SEARCH_LENGTH, useUsernameSearch } from '@/hooks/use-username-search';
 import { USERNAME_MAX_LENGTH } from '@/lib/username';
-import { colors, placeholderColor, space, text, type } from '@/theme';
+import { colors, space, text, type } from '@/theme';
 import { Card, Rows, SectionTitle } from '@/ui/card';
 
 const EMPTY: FriendLists = { incoming: [], outgoing: [], friends: [] };
@@ -122,9 +122,12 @@ export default function Friends() {
       contentInsetAdjustmentBehavior="automatic"
       keyboardShouldPersistTaps="handled"
       refreshControl={
-        <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.you} />
+        <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.youText} />
       }
     >
+      <Text style={type.title} accessibilityRole="header">
+        Friends
+      </Text>
       <TextInput
         style={form.input}
         value={search}
@@ -133,7 +136,7 @@ export default function Friends() {
           setError(null);
         }}
         placeholder="Search by username"
-        placeholderTextColor={placeholderColor}
+        placeholderTextColor={colors.placeholder}
         accessibilityLabel="Search by username"
         autoCapitalize="none"
         autoCorrect={false}
@@ -152,7 +155,7 @@ export default function Friends() {
       {searching ? (
         <Section title="Search results">
           {results.isPending || results.query === '' ? (
-            <ActivityIndicator accessibilityLabel="Searching" color={colors.you} />
+            <ActivityIndicator accessibilityLabel="Searching" color={colors.youText} />
           ) : results.isError ? (
             <Text style={styles.empty}>Couldn&apos;t search. Check your connection.</Text>
           ) : results.data.length === 0 ? (
@@ -195,7 +198,7 @@ export default function Friends() {
       ) : null}
 
       {friends.isPending ? (
-        <ActivityIndicator accessibilityLabel="Loading friends" color={colors.you} />
+        <ActivityIndicator accessibilityLabel="Loading friends" color={colors.youText} />
       ) : null}
       {friends.isError ? (
         <Text style={styles.empty}>Couldn&apos;t load your friends. Pull down to try again.</Text>

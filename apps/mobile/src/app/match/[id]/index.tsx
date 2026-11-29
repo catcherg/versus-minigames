@@ -2,6 +2,7 @@ import { settleAmounts } from '@versus/game-core';
 import { Redirect, Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, StyleSheet, Text, View } from 'react-native';
+import Animated, { Keyframe } from 'react-native-reanimated';
 
 import { ApiError } from '@/api/api-error';
 import { forfeitMatch } from '@/api/matches';
@@ -15,6 +16,12 @@ import { colors, fonts, layout, space, text, type } from '@/theme';
 import { BoutCard } from '@/ui/bout-card';
 import { Button } from '@/ui/button';
 import { Card, Divider, FactRow } from '@/ui/card';
+
+// Each countdown number lands: a short settle from slightly small, never from nothing.
+const COUNT_IN = new Keyframe({
+  0: { opacity: 0, transform: [{ scale: 0.9 }] },
+  100: { opacity: 1, transform: [{ scale: 1 }] },
+}).duration(180);
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -66,7 +73,7 @@ function Match({ id }: { id: string }) {
   if (!view) {
     return (
       <View style={layout.center}>
-        <ActivityIndicator accessibilityLabel="Loading" color={colors.you} />
+        <ActivityIndicator accessibilityLabel="Loading" color={colors.youText} />
       </View>
     );
   }
@@ -183,15 +190,22 @@ function Match({ id }: { id: string }) {
       <Stack.Screen options={{ headerBackVisible: !timed, gestureEnabled: !timed }} />
       {phase === 'loading' ? (
         <View style={layout.center}>
-          <ActivityIndicator accessibilityLabel="Starting" color={colors.you} />
+          <ActivityIndicator accessibilityLabel="Starting" color={colors.youText} />
         </View>
       ) : null}
 
       {phase === 'countdown' && r ? (
         <View style={styles.center}>
-          <Text style={styles.countdown} testID="match-countdown" accessibilityLiveRegion="polite">
+          <Animated.Text
+            // A new key per number, so each one plays the entrance.
+            key={Math.max(1, Math.ceil((r.startsAtMs - round.now) / 1000))}
+            entering={COUNT_IN}
+            style={styles.countdown}
+            testID="match-countdown"
+            accessibilityLiveRegion="polite"
+          >
             {Math.max(1, Math.ceil((r.startsAtMs - round.now) / 1000))}
-          </Text>
+          </Animated.Text>
           <Text style={type.heading}>Get ready</Text>
         </View>
       ) : null}
@@ -210,7 +224,7 @@ function Match({ id }: { id: string }) {
 
       {phase === 'syncing' || phase === 'done' ? (
         <View style={styles.center}>
-          <ActivityIndicator color={colors.you} />
+          <ActivityIndicator color={colors.youText} />
           <Text style={styles.centerNote} testID="match-syncing">
             Checking your score…
           </Text>
@@ -251,10 +265,9 @@ const styles = StyleSheet.create({
   error: text.error,
   countdown: {
     fontFamily: fonts.display,
-    fontStyle: 'italic',
-    fontSize: 200,
-    lineHeight: 210,
-    color: colors.you,
+    fontSize: 180,
+    lineHeight: 200,
+    color: colors.youText,
     fontVariant: ['tabular-nums'],
     paddingRight: 16,
   },

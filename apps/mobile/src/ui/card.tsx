@@ -68,6 +68,6 @@ const styles = StyleSheet.create({
     minHeight: 48,
   },
   factValue: { fontSize: 16, fontWeight: '600', color: colors.ink, fontVariant: ['tabular-nums'] },
-  factStrong: { fontWeight: '800', color: colors.you },
+  factStrong: { fontWeight: '800', color: colors.youText },
   sectionTitle: { ...text.heading, marginBottom: space.sm },
 });

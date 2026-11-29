@@ -578,3 +578,23 @@ One entry per AI-assisted PR, using the template in `ROADMAP.md` Appendix B. Eac
   - The first simulator run sent one sign-in code request for `a@b.co` to the hosted `dev` project, because `.env.local` points there and a shell override did not take. Later runs used a temporary `.env.development.local` for the local stack (deleted afterwards).
 - **Tests added:** none (styling only). `pnpm --filter @versus/mobile typecheck`, ESLint on `apps/mobile` and the 118 app tests pass. Screenshots in `docs/evidence/ui-refresh/`.
 - **Share:** mostly AI
+
+## 2026-11-29 · PR #39 · App visual refresh, second pass (dark mode, native tab bar, display font, motion)
+- **Author:** Catcher
+- **Tool / model:** Claude Code (Claude Fable 5.2), with design skills found online and installed for this pass: Impeccable (`pbakaus/impeccable`), `mobile-ios-design` (`wshobson/agents`), six of Emil Kowalski's skills (`emilkowalski/skills`, mainly `animate-expo`) and Taste Skill (`Leonxlnx/taste-skill`).
+- **Prompt:** "search online for the best frontend and ux/ui design skills, download them, then use them to make an even better version of the UI"
+- **What the AI produced:**
+  - Light and dark appearance: every colour token is a `DynamicColorIOS` pair, so static StyleSheets follow the phone. The stack header takes plain values from `useStackHeader()`.
+  - The system tab bar (`expo-router/native-tabs`) with SF Symbols, replacing the JS tab bar and the hand-drawn icons. Each tab draws its own title.
+  - A sourced display face, Kanit ExtraBold Italic (`@expo-google-fonts/kanit`, loaded with `expo-font` in the root layout), used for titles, scores and coin amounts only. Wallet amounts and other data went back to the system font.
+  - Motion with Reanimated: buttons give on press-in (120 ms), the result's bout card plays one entrance, each countdown number lands. All of it is skipped under Reduce Motion.
+  - Skeleton rows instead of spinners on Home and Wallet; 44 pt minimum on small buttons; no label sitting above a heading or number.
+- **What we changed and why:**
+  - Impeccable's launcher downloads and runs an engine binary. It was not run: its reference files were read directly, as the skill allows.
+  - Taste Skill is written for marketing websites and `mobile-native` for web apps on phones. Neither changed anything here.
+  - The stack header ignored the dynamic colours (light header over dark content on the simulator), so it now reads the colour scheme with a hook.
+  - Home's top spacing doubled once the native tab bar started insetting scroll views; the manual safe-area padding was removed.
+  - Not done, and why: large collapsing titles (needs a stack per tab, a route change), haptics (`expo-haptics` is a native module, so a rebuild).
+  - Checked on the simulator in both appearances: Home, Wallet, a won result. Not re-checked after this pass: sign-in, onboarding, Friends, Profile, New Challenge, Challenge detail, the match brief, the countdown and the tap round.
+- **Tests added:** none (styling only). Typecheck, ESLint on `apps/mobile`, `pnpm format:check` and the 118 app tests pass. Screenshots `04`–`07` in `docs/evidence/ui-refresh/`.
+- **Share:** mostly AI

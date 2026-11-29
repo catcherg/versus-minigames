@@ -125,7 +125,7 @@ export default function NewChallenge() {
       contentContainerStyle={styles.container}
       contentInsetAdjustmentBehavior="automatic"
     >
-      {loading ? <ActivityIndicator style={styles.loading} color={colors.you} /> : null}
+      {loading ? <ActivityIndicator style={styles.loading} color={colors.youText} /> : null}
 
       {!loading && friendList.length === 0 ? (
         <View style={styles.block}>
@@ -227,7 +227,7 @@ export default function NewChallenge() {
         <View style={styles.block}>
           <SectionTitle>Stake</SectionTitle>
           {ratings.isPending || balance.data === undefined ? (
-            <ActivityIndicator color={colors.you} />
+            <ActivityIndicator color={colors.youText} />
           ) : ratings.isError ? (
             <Text style={styles.error}>Couldn&apos;t load ratings. Go back and try again.</Text>
           ) : range === null || stake === null || amounts === null ? (
@@ -305,7 +305,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     justifyContent: 'center',
   },
-  chipOn: { backgroundColor: colors.ink },
+  chipOn: { backgroundColor: colors.you },
   chipText: { fontSize: 16, color: colors.ink, fontWeight: '700' },
   chipTextOn: { color: colors.onDark },
   stakeCard: { paddingVertical: space.lg },

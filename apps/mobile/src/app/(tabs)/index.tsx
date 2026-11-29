@@ -1,14 +1,6 @@
 import { Link, useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
-import {
-  ActivityIndicator,
-  RefreshControl,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import type { MatchView } from '@/api/types';
 import { BalanceHeader } from '@/components/balance-header';
@@ -21,6 +13,7 @@ import { homeSections, matchRoute } from '@/lib/match-view';
 import { colors, space, text, type } from '@/theme';
 import { Button } from '@/ui/button';
 import { Card, Rows, SectionTitle } from '@/ui/card';
+import { SkeletonRows } from '@/ui/skeleton';
 
 const SECTIONS = [
   { key: 'incoming', title: 'Challenges for you', action: 'Answer' },
@@ -31,7 +24,6 @@ const SECTIONS = [
 
 export default function Home() {
   const router = useRouter();
-  const insets = useSafeAreaInsets();
   const profile = useMyProfile();
   const matches = useMatches();
   const balance = useWalletBalance();
@@ -81,9 +73,10 @@ export default function Home() {
   return (
     <ScrollView
       style={styles.screen}
-      contentContainerStyle={[styles.container, { paddingTop: insets.top + space.lg }]}
+      contentContainerStyle={styles.container}
+      contentInsetAdjustmentBehavior="automatic"
       refreshControl={
-        <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.you} />
+        <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.youText} />
       }
     >
       <Text style={type.title} numberOfLines={1} testID="home-greeting">
@@ -96,7 +89,11 @@ export default function Home() {
         testID="new-challenge"
       />
 
-      {matches.isPending ? <ActivityIndicator style={styles.loading} color={colors.you} /> : null}
+      {matches.isPending ? (
+        <Card style={styles.loading}>
+          <SkeletonRows />
+        </Card>
+      ) : null}
       {matches.isError ? (
         <Text style={styles.error} accessibilityRole="alert">
           Couldn&apos;t load your matches. Pull down to try again.
@@ -134,7 +131,7 @@ export default function Home() {
 const styles = StyleSheet.create({
   screen: { backgroundColor: colors.paper },
   container: { padding: space.xl, gap: space.lg },
-  loading: { marginTop: space.xl },
+  loading: { marginTop: space.sm },
   emptyCard: { paddingVertical: space.lg, gap: space.xs },
   error: { ...text.error, textAlign: 'center' },
   section: { marginTop: space.sm },
