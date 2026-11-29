@@ -93,7 +93,7 @@ A friends-only mobile app where two players stake the same amount of **virtual c
 - [ ] The review rule was changed by Catcher alone on 2026-11-10. Tell Zach, Jackson and Arman, and confirm the team agrees (ROADMAP §0.11).
 - [ ] Sign-out fails for a session whose user no longer exists (seen on the simulator after a database reset). Find out which step throws in `src/lib/sign-out.ts` and make sign-out always clear the local session.
 - [ ] Who owns the paid Apple Developer account? Task 0.7 needs it for iOS device builds and TestFlight (§14 #6).
-- [ ] The pitch deck and the CIS 370 cheat sheet are not in the repo yet. Save them as `docs/spec/versus-minigames-deck.pdf` and `docs/spec/cis370-exam2-cheatsheet.pdf`.
+- [ ] The pitch deck is not in the repo yet. Save it as `docs/spec/versus-minigames-deck.pdf`. (The CIS 370 cheat sheet is in `docs/spec/cis370-exam2-cheatsheet.pdf`.)
 - [ ] Confirm the real demo date and adjust §11.1 to match.
 
 **Spec gaps found in review (resolve them in the Phase 5 plan and record the fix in an ADR)**
