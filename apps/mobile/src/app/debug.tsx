@@ -6,6 +6,7 @@ import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from
 
 import { fetchHealth, type Health } from '@/api/health';
 import { isSentryEnabled, sentryEnvironment } from '@/lib/sentry';
+import { colors } from '@/theme';
 
 type HealthState =
   { kind: 'loading' } | { kind: 'error'; message: string } | { kind: 'ok'; health: Health };
@@ -137,18 +138,18 @@ function Row({ label, value }: { label: string; value: string }) {
 const styles = StyleSheet.create({
   container: { padding: 24, gap: 16 },
   row: { flexDirection: 'row', justifyContent: 'space-between', gap: 12 },
-  label: { fontSize: 16 },
-  value: { fontSize: 16, fontWeight: '600', fontVariant: ['tabular-nums'] },
+  label: { fontSize: 16, color: colors.ink },
+  value: { fontSize: 16, fontWeight: '600', fontVariant: ['tabular-nums'], color: colors.ink },
   status: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  verdict: { fontSize: 18, fontWeight: '700' },
-  error: { fontSize: 14, color: '#B00020' },
-  muted: { fontSize: 13, opacity: 0.6 },
+  verdict: { fontSize: 18, fontWeight: '700', color: colors.ink },
+  error: { fontSize: 14, color: colors.rivalText },
+  muted: { fontSize: 13, color: colors.inkSoft },
   button: {
     alignSelf: 'flex-start',
     paddingHorizontal: 16,
     paddingVertical: 10,
     borderRadius: 8,
-    backgroundColor: '#4330E8',
+    backgroundColor: colors.you,
   },
   buttonPressed: { opacity: 0.7 },
   buttonText: { color: '#FFFFFF', fontSize: 16, fontWeight: '600' },

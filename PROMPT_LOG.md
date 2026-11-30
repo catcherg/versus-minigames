@@ -660,3 +660,23 @@ One entry per AI-assisted PR, using the template in `ROADMAP.md` Appendix B. Eac
   - Moved `difficultyMix` into the shared lib so it can be tested without running the script.
 - **Tests added:** `scripts/lib/trivia.test.ts` (validation, normalization, difficulty mix, targets, counts), plus a manual end-to-end review run on a throwaway fixture.
 - **Share:** mostly AI
+
+## 2026-11-29 · App screens: use the empty space (record, head-to-head, what happens next)
+- **Author:** Catcher
+- **Tool / model:** Claude Code (Claude Fable 5.2).
+- **Prompt:** "look at how much screen real estate is unused, make the UI even more detailed and better"
+- **What the AI produced:**
+  - `lib/match-stats.ts` (`matchRecord`, `headToHeadLine`), written tests first. It only counts outcomes and coin changes the server already recorded.
+  - Home: a "Your record" strip (played, won, lost, coins), and the match sequence in place of the one-line empty state.
+  - Friends and the friend picker: where the two of you stand ("Bob leads 6–2"). A friend's actions moved under the name so the line is never cut.
+  - Profile: record, balance and coins won or lost in matches.
+  - Result: stake, pot and fee as separate rows, the rating change in brackets, and a head-to-head strip.
+  - Challenge detail: pot and what the winner receives, and "What happens next" in three steps. New Challenge and sign-in show the match sequence where they were blank.
+  - `ui/stats.tsx` (`StatStrip`, `Steps`), `lib/how-it-works.ts`. The debug screen's text now shows in dark mode.
+- **What we changed and why:**
+  - The first friend row cut the head-to-head line to "Bob lead…" beside two buttons; the actions now sit on their own line.
+  - A `.toLowerCase()` on the head-to-head line turned "Bob" into "bob"; removed.
+  - Nothing here is a rating display, a ranking or a suggestion: the record is a count, and the stake screens still show facts only (§3.16). Per-game ratings on the profile stay with task 7.1.
+  - Not looked at on the simulator: sign-in (the session was signed in), the match brief, an incoming challenge, light mode for the new pieces.
+- **Tests added:** `match-stats.test.ts` (8). App tests 126. Typecheck and ESLint pass. Screenshots `08`–`13` in `docs/evidence/ui-refresh/`.
+- **Share:** mostly AI

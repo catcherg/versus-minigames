@@ -19,7 +19,9 @@ import { authStyles as form } from '@/auth/auth-styles';
 import { FriendRow, RowButton, RowStatus } from '@/components/friend-row';
 import { InviteButton } from '@/components/invite-button';
 import { FRIENDS_KEY, type FriendLists, useFriends } from '@/hooks/use-friends';
+import { useMatches } from '@/hooks/use-matches';
 import { MIN_SEARCH_LENGTH, useUsernameSearch } from '@/hooks/use-username-search';
+import { headToHeadLine, matchRecord } from '@/lib/match-stats';
 import { USERNAME_MAX_LENGTH } from '@/lib/username';
 import { colors, space, text, type } from '@/theme';
 import { Card, Rows, SectionTitle } from '@/ui/card';
@@ -50,6 +52,7 @@ export default function Friends() {
   const router = useRouter();
   const queryClient = useQueryClient();
   const friends = useFriends();
+  const matches = useMatches();
   const [search, setSearch] = useState('');
   const results = useUsernameSearch(search);
   // The id of the person a request is in flight for, so only that row is disabled.
@@ -257,7 +260,15 @@ export default function Friends() {
           <Card>
             <Rows>
               {lists.friends.map((person) => (
-                <FriendRow key={person.id} profile={person}>
+                <FriendRow
+                  key={person.id}
+                  profile={person}
+                  stacked
+                  note={headToHeadLine(
+                    matchRecord(matches.data ?? [], person.id),
+                    person.displayName,
+                  )}
+                >
                   <RowButton
                     label="Challenge"
                     kind="primary"
