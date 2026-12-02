@@ -680,3 +680,24 @@ One entry per AI-assisted PR, using the template in `ROADMAP.md` Appendix B. Eac
   - Not looked at on the simulator: sign-in (the session was signed in), the match brief, an incoming challenge, light mode for the new pieces.
 - **Tests added:** `match-stats.test.ts` (8). App tests 126. Typecheck and ESLint pass. Screenshots `08`–`13` in `docs/evidence/ui-refresh/`.
 - **Share:** mostly AI
+
+## 2026-12-02 · Darts and Word Race: two more games beside Tap Race (tasks 4.1, 6.2; parts of 4.2, 4.3, 6.1, 6.3)
+- **Author:** Catcher
+- **Tool / model:** Claude Code (Claude Fable 5.2)
+- **Prompt:** "Add two more game modes in besides the tap race." Chosen in follow-up questions: Darts and Word Race from the roadmap, built now on a new branch, with the ENABLE word list downloaded. No bot, practice mode or annealer in this pass.
+- **What the AI produced:**
+  - `game-core`: `games/darts/` (`scoreAt` on integer tenths of a millimetre, the seeded sway, the module) and `games/word-race/` (grid helpers, a trie solver, the module). Both in the registry, rated.
+  - `content/wordlists/` (ENABLE, 172,823 words, plus a blocklist) and `scripts/build-word-boards.ts`: 200 seeded boards with 50–80 words each.
+  - Migrations 0006 (enable the games, `word_race_boards` with RLS and no client access) and 0007 (the boards). `api/lib/game-content.ts` picks the board from the match seed on accept. No match route changed.
+  - App: a Skia dartboard with touch-hold-lift throwing, and a swipe grid for Word Race. A `dartboard` palette in the theme.
+  - ADR 0005 for the rules §9.2 and §9.4 leave open, and the new migration numbers.
+- **What we changed and why:**
+  - The first Word Race solver test had a hand-written word list that was wrong (it missed `coat` and `quin`, and listed a word that cannot be traced). A brute-force check agreed with the solver, so the expectation was fixed, not the code.
+  - Five sweep tests failed once the games existed: their test registry had only `dev_tap`, and the sweep settles every due match in the shared database. `FAST_GAMES` now spreads the real registry.
+  - A darts timeout test could not shorten the round because the module read a constant. The round length moved into the match config.
+  - Found on the simulator: the result card wrapped a four-digit score onto two lines. `BoutCard` now keeps a score on one line and shrinks it.
+  - Left as it is: a touch that begins while the previous dart's answer is still on its way is ignored.
+  - Not built, and the roadmap boxes stay open: darts integrity flags, the Darts Bot, practice mode, the annealer and its write-up, missed words after a round, live mode, a dart flight animation.
+  - No teammate approved a plan for this work (§0.2). It was started at Catcher's request.
+- **Tests added:** `darts-board`, `darts-sway`, `darts`, `word-race` (Vitest in `game-core`, 135 in all); pgTAP `060_darts_word_race` (425 in all); Deno `game-content.test.ts`, `integration/darts.test.ts`, `integration/word-race.test.ts` (84 unit, 120 integration); app `board-layout`, `visits`, `trace` (139 in all). Both games played on the iOS simulator in light and dark: screenshots in `docs/evidence/games/`.
+- **Share:** mostly AI

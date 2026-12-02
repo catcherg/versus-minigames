@@ -7,6 +7,7 @@ import type {
 import type { ApiEnv, AppDeps } from '../deps.ts';
 import { ApiFailure, failureFromDb } from '../errors.ts';
 import { isValidStake } from '../../_shared/game-core.ts';
+import { loadContent } from '../lib/game-content.ts';
 import { matchIdParam, readUuid } from '../lib/ids.ts';
 import { guardrailFor, notify, requireGame, rpc, usernameOf } from '../lib/match-engine.ts';
 import { challengeAccepted, challengeReceived } from '../lib/match-pushes.ts';
@@ -142,10 +143,9 @@ export function challengesRoutes(deps: AppDeps) {
         throw new ApiFailure('guardrail_confirmation_required');
       }
 
-      // One seed and one config per match, for both players (ROADMAP §3.3). dev_tap has no
-      // content; a per-game content loader arrives with Trivia in Phase 5.
+      // One seed, one piece of content and one config per match, for both players (§3.3).
       const seed = toHex(deps.randomBytes(SEED_BYTES));
-      const config = entry.module.createConfig(seed, null);
+      const config = entry.module.createConfig(seed, await loadContent(deps, match.game_id, seed));
       // One call: locks the opponent's stake, stores seed and config, makes the match active.
       const status = await rpc(deps, 'respond_challenge', {
         p_match_id: matchId,

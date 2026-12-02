@@ -78,3 +78,26 @@ export const INTEGRITY = {
   PRIOR_CHEAT: 0.01,
   REVIEW_THRESHOLD: 0.5,
 } as const;
+
+/** Darts, "9-Dart Shootout" (ROADMAP §9.2, ADR 0005). */
+export const DARTS = {
+  DARTS_PER_ROUND: 9,
+  DARTS_PER_VISIT: 3,
+  ROUND_LIMIT_MS: 90_000,
+  SWAY_AMPLITUDE_MM: 14,
+  SWAY_MIN_MILLIHZ: 400,
+  SWAY_MAX_MILLIHZ: 700,
+  MAX_AIM_MM: 200,
+  MAX_RELEASE_MS: 10_000,
+  /** A dart that was not thrown counts as 250.0 mm from the bull in the tiebreak. */
+  UNTHROWN_DISTANCE_TENTHS: 2_500,
+} as const;
+
+/** Word Race (ROADMAP §9.4). Points are by word length; 8 letters or more score the last one. */
+export const WORD_RACE = {
+  ROUND_LIMIT_MS: 90_000,
+  GRID_SIZE: 4,
+  MIN_WORD_LENGTH: 3,
+  MAX_WORD_LENGTH: 17, // 16 tiles, one of them "Qu"
+  POINTS_BY_LENGTH: { 3: 100, 4: 150, 5: 250, 6: 400, 7: 600, 8: 1000 },
+} as const;

@@ -1,8 +1,8 @@
 import { StyleSheet, type TextStyle, useColorScheme } from 'react-native';
 
-import { colors, fonts, palette, radius, space } from './tokens';
+import { colors, dartboard, fonts, palette, radius, space } from './tokens';
 
-export { colors, fonts, radius, space };
+export { colors, dartboard, fonts, radius, space };
 
 /**
  * The plain colour values for the phone's current appearance. Only for native navigation

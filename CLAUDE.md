@@ -20,9 +20,9 @@ A friends-only mobile app where two players stake the same amount of **virtual c
 | | |
 |---|---|
 | **Week** | W1 (Nov 4 to Nov 10): Phase 0, then start Phase 1 |
-| **Current phase** | Phase 3 in progress: All seven PRs are on `main` (#28–#34) and every Phase 3 task (3.1–3.8) is ticked. The phase stays ◐ until the two-phone accept (H5). Phase 2 is complete on `main` (#23–#26). Phase 1 code is on `main`; its two-phone tests for 1.4 and 1.5 are still open |
+| **Current phase** | Darts and Word Race are playable on `feat/darts-word-race` (2026-12-02, see below); Phases 4 and 6 are ◐. Phase 3 in progress: All seven PRs are on `main` (#28–#34) and every Phase 3 task (3.1–3.8) is ticked. The phase stays ◐ until the two-phone accept (H5). Phase 2 is complete on `main` (#23–#26). Phase 1 code is on `main`; its two-phone tests for 1.4 and 1.5 are still open |
 | **Repo contents** | pnpm monorepo: `apps/mobile` (Expo SDK 58, routes in `src/app/`, dev-only debug screen, Sentry), `packages/game-core` (Vitest; from Phase 3 PR 1: the `GameModule` contract, rng, economy, elo, guardrail, settlement, `dev_tap`, registry), `supabase/` (config, pgTAP smoke test, `api` Edge Function with `/health`), CI, devcontainer, EAS profiles. ADRs 0001 (shared code), 0002 (versions), 0003 (API auth), 0004 (match engine rules). |
-| **Next step** | A teammate's approval of the Phase 4 plan (`docs/plans/phase-4-darts-and-bot.md`), or Catcher's go-ahead, then its PR 1 (the darts module in `game-core`); the two-phone Phase 3 accept (H5); the human steps below for Phase 0 and the 1.4 / 1.5 phone tests. |
+| **Next step** | Merge `feat/darts-word-race`, then deploy migrations 0006–0007 and the `api` function to the hosted `dev` project (the app's `.env.local` points there, so the two games do not work on it until then). After that: a teammate's approval of the Phase 4 plan (`docs/plans/phase-4-darts-and-bot.md`), or Catcher's go-ahead, then its PR 1 (the darts module in `game-core`); the two-phone Phase 3 accept (H5); the human steps below for Phase 0 and the 1.4 / 1.5 phone tests. |
 | **Workstream owners** | Not yet assigned (§11.2: A Backend & economy · B App shell & social · C Games · D AI & content) |
 
 **Phase 0 progress** (everything is merged into `chore/scaffold`, which is PR #5 into `main`)
@@ -80,9 +80,17 @@ A friends-only mobile app where two players stake the same amount of **virtual c
 - PR 1 `feat/game-core-darts` (4.1: board, sway, module, integrity rules, ADR 0005) · PR 2 `feat/api-darts` (4.3: migration `0006_darts.sql`, registry entry, `record_integrity_flags`) · PR 3 `feat/app-darts` (4.2: the Skia renderer) · PR 4 `feat/darts-bot` (4.4: bot, heatmaps, calibration, `docs/ai/darts-bot-calibration.md`) · PR 5 `feat/app-darts-practice` (4.5). The server wiring is built before the renderer.
 - **Needs a team answer before it can be ticked:** task 4.2's accept line names a mid-range Android phone, and the project is iOS only (plan Q1). The plan contains no Android work.
 - **Tell Arman:** Phase 4 adds two files under `scripts/` (`build-bot-heatmaps.ts`, `calibrate-darts-bot.ts`) next to his open PR #4, without touching its package files (plan D15, Q6).
-- The plan proposes ADR 0005: `0006_darts.sql` comes before content, so content becomes migration 0007 and quick-match 0008. Nothing is renumbered until PR 1 lands.
+- The plan proposed `0006_darts.sql`. ADR 0005 (written for `feat/darts-word-race`) took the numbers instead: 0006 `darts_word_race`, 0007 `word_race_boards`, content is 0008, quick-match 0009. Update the plan's PR 2 before using it.
 
 - **Visual refresh** (`feat/app-visual-refresh`, 2026-11-29, not a roadmap task): a theme and shared components, and every screen restyled with them; a second pass added dark mode, the system tab bar, the Kanit display face and motion. Styling only. PR #39. Screenshots in `docs/evidence/ui-refresh/`. Merged, with #37, #2 and #4, on 2026-11-29. A third pass (`feat/app-ui-detail`) fills the empty space: a record strip, head-to-head lines (`lib/match-stats.ts`), and "what happens next" steps.
+
+- **Darts + Word Race** (`feat/darts-word-race`, 2026-12-02): built at Catcher's request with no teammate-approved plan (the Phase 4 plan was not approved; Phase 6 has none). ADR 0005 records the rules it had to decide.
+  - `game-core`: `games/darts/` (board, sway, module) and `games/word-race/` (grid, solver, module), both rated. Vitest 135.
+  - Server: migration 0006 (enables both games, `word_race_boards` with no client access), 0007 (200 generated boards), `lib/game-content.ts` (`loadContent` picks the board on accept). pgTAP 425; Deno 84 unit + 120 integration.
+  - App: `src/games/darts/` (Skia board, touch-hold-lift throw) and `src/games/word-race/` (swipe grid). App tests 139. Both played on the iOS simulator against a scripted second user, light and dark: coins, fee and ratings settled, `ledger_invariant()` 0 (`docs/evidence/games/`).
+  - Ticked: 4.1 and 6.2. **Not built:** darts integrity flags (4.3), the bot and practice (4.4, 4.5), the annealer and write-up (6.1), missed words and live mode (6.3), a dart flight animation.
+  - Known rough edge: a touch that starts while the previous dart's answer is still on its way is ignored (one dart in the air at a time).
+  - The rules page does not mention either game's tiebreak yet.
 
 - **`demo/mvp` is reference only** (the 2026-11-11 presentation slice: wallet, `dev_tap` match, demo bot). Never merge it; Phases 2 and 3 redo that work with tests first and review.
 
@@ -153,7 +161,7 @@ TypeScript (strict) · pnpm workspaces (`node-linker=hoisted`) · Expo + Expo Ro
 |---|---|
 | `apps/mobile/` | Expo app: `app/` routes, `src/games/<game>/` renderers + registry, `src/api/` typed client |
 | `packages/game-core/` | Pure rules: `types.ts` (GameModule contract, §9.0), `config.ts` (Appendix A), `rng.ts`, `economy.ts`, `elo.ts`, `guardrail.ts`, `games/`, `ai/darts-bot.ts`, `integrity/` |
-| `supabase/` | `migrations/0001…0007`, `seed.sql`, `tests/` (pgTAP), `functions/api/` (Hono) + `functions/_shared/` |
+| `supabase/` | `migrations/0001…0009`, `seed.sql`, `tests/` (pgTAP), `functions/api/` (Hono) + `functions/_shared/` |
 | `scripts/` | Trivia generate/review, board annealer, bot heatmaps and calibration, tamper suite, void-match |
 | `content/` | `trivia/{pending,approved}`, `wordlists/` |
 | `docs/` | `spec/`, `decisions/` (ADRs), `plans/` (one per phase), `ai/` (course-concept write-ups), `demo-script.md` |
@@ -253,6 +261,12 @@ pnpm dlx eas-cli@27.4.1 <cmd>               # (in apps/mobile) EAS CLI. Not a de
 - The app's debug screen says "server unreachable" when the local API isn't running. Start it with `pnpm dev:api` (Docker on), then tap Check again.
 - `pnpm test:api:up` does nothing useful while only `supabase db start` is running (the CLI sees a running stack and the env file comes out without `API_URL`). Run `pnpm dev:api:stop` first.
 - The `games` rows are seeded by migration 0003. A pgTAP test must not insert a game or expect `dev_tap` to be the only one.
+- A game that needs database content when a challenge is accepted returns it from `loadContent` in `api/lib/game-content.ts`; the match routes stay untouched.
+- Rebuild the Word Race boards with `node scripts/build-word-boards.ts` (it rewrites migration 0007 from `content/wordlists/`). Same seed, same boards. Never edit 0007 by hand, and never rewrite it once a hosted project has applied it: add a new migration.
+- `FAST_GAMES` in the integration tests spreads the real `GAMES`. The sweep settles every due match in the shared database, so a test registry that lacks a game makes other tests' sweeps fail.
+- A renderer in `src/games/<game>/` gets a new `publicState` object after every server answer; both new games use that as the "answer arrived" signal.
+- `BoutCard` scores shrink to stay on one line (Word Race scores have four or five digits).
+- The app's `.env.local` points at the hosted `dev` project. A new game or migration is invisible there until someone runs the deploy steps in `docs/dev-environments.md`.
 - Docker comes from OrbStack (`~/.orbstack/bin/docker`). If `docker info` fails, run `orb start`. For pgTAP only, `pnpm exec supabase db start` is lighter than a full `supabase start`.
 
 ## ROADMAP.md section index

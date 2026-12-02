@@ -20,9 +20,9 @@
 | 1 | Accounts & social graph | W1–W2 | ◐ In progress | |
 | 2 | Coin wallet & ledger | W2 | ☑ Done | |
 | 3 | Match engine (with `dev_tap`) | W2–W3 | ◐ In progress | |
-| 4 | Darts + Darts Bot (AI opponent) | W3 | ☐ Not started | |
+| 4 | Darts + Darts Bot (AI opponent) | W3 | ◐ In progress | |
 | 5 | Trivia + AI content pipeline + Live mode | W4 | ☐ Not started | |
-| 6 | Word Race | W4 | ☐ Not started | |
+| 6 | Word Race | W4 | ◐ In progress | |
 | 7 | Ratings, guardrails, friends quick-match | W5 | ☐ Not started | |
 | 8 | Pool (4th game, stretch) | W5–W6 | ☐ Not started | |
 | 9 | Hardening, AI assets, release, demo | W6 | ☐ Not started | |
@@ -479,7 +479,10 @@ alter table ledger_txns add foreign key (match_id) references matches(id);
 -- 0005_sweep.sql            (Phase 3): the sweep function and its pg_cron schedule
 -- (numbered in build order, ADR 0004)
 
--- 0006_content.sql  (Phase 5; boards seeded in Phase 6)
+-- 0006_darts_word_race.sql   (Phases 4 and 6, ADR 0005): enables darts and word_race, creates word_race_boards
+-- 0007_word_race_boards.sql  (Phase 6, ADR 0005): the generated boards
+
+-- 0008_content.sql  (Phase 5: trivia_questions; word_race_boards is shown here but created in 0006)
 create table trivia_questions (
   id           uuid primary key default gen_random_uuid(),
   category     text not null,
@@ -500,7 +503,7 @@ create table word_race_boards (
   max_score int not null
 );
 
--- 0007_quickmatch.sql  (Phase 7)
+-- 0009_quickmatch.sql  (Phase 7)
 create table quickmatch_queue (
   user_id   uuid primary key references profiles(id) on delete cascade,
   game_id   text not null references games(id),
@@ -954,7 +957,9 @@ Everyone does Phase 0 together. After task 3.1 lands the `GameModule` contract, 
 
 ### Phase 4 · Darts + Darts Bot (W3)
 
-- [ ] **4.1 Darts module.** Board geometry + `scoreAt(x, y)`, sway function, `validate`/`apply`, tiebreak. Tests first: bull/outer bull, T20 and D20 edges, sector boundaries, off-board = 0, quantization, max 540, sway identical for identical seeds.
+*Status 2026-12-02 (`feat/darts-word-race`, ADR 0005):* 4.1 is done. 4.2 has a working board, reticle and per-throw result on the iOS simulator, but no flight animation or visit summary, and its accept line (an Android phone) is unanswered. 4.3: darts is enabled and wired; the integrity rules are not written. 4.4 and 4.5 are not started.
+
+- [x] **4.1 Darts module.** Board geometry + `scoreAt(x, y)`, sway function, `validate`/`apply`, tiebreak. Tests first: bull/outer bull, T20 and D20 edges, sector boundaries, off-board = 0, quantization, max 540, sway identical for identical seeds.
 - [ ] **4.2 Darts renderer.** Skia board, swaying reticle, drag-to-aim and release gesture, dart flight animation, per-throw result from the server, visit summaries.
   *Accept:* holds ~60 fps on a mid-range Android phone.
 - [ ] **4.3 Server wiring.** Enable `darts`; darts integrity rules from §10.2-D.
@@ -964,7 +969,7 @@ Everyone does Phase 0 together. After task 3.1 lands the `GameModule` contract, 
 
 ### Phase 5 · Trivia + AI content pipeline + Live mode (W4)
 
-- [ ] **5.1 Content pipeline** (scripts can start in W1). Migration 0006 (`trivia_questions`, `word_race_boards`; no client access); `generate-trivia.ts` (records model + prompt version), `review-trivia.ts` (approve/edit/reject, records reviewer), seeding of approved questions. Document in `docs/ai/trivia-pipeline.md`.
+- [ ] **5.1 Content pipeline** (scripts can start in W1). Migration 0008 (`trivia_questions`; no client access. `word_race_boards` already exists from 0006, ADR 0005); `generate-trivia.ts` (records model + prompt version), `review-trivia.ts` (approve/edit/reject, records reviewer), seeding of approved questions. Document in `docs/ai/trivia-pipeline.md`.
   *Accept:* ≥ 300 approved questions across 6 categories, no duplicates.
 - [ ] **5.2 Question-selection CSP.** `games/trivia/select-csp.ts` per §10.4-C: ramp domains, node consistency for recently-seen, MRV, forward checking, seeded value order, node limit and relaxation order. Tests first (property tests from §10.4-C). Write-up `docs/ai/trivia-csp.md` with node counts for the three search variants.
 - [ ] **5.3 Trivia module.** `createConfig` calls the CSP, then shuffles choices by seed; reveal timing, timing rule, scoring, tiebreak (§9.3). Tests first, including timeout and the clamp rule.
@@ -974,9 +979,11 @@ Everyone does Phase 0 together. After task 3.1 lands the `GameModule` contract, 
 
 ### Phase 6 · Word Race (W4)
 
+*Status 2026-12-02 (`feat/darts-word-race`, ADR 0005):* 6.2 is done. 6.1: the solver is written and 200 boards are seeded by seeded generate-and-test; the annealer, the comparison write-up and the 500-board target are open. 6.3: the swipe grid, found list, score and timer work on the iOS simulator; missed words after the round and live mode are open.
+
 - [ ] **6.1 Board generation.** `games/word-race/solver.ts` (ENABLE list + blocklist → trie → DFS) and `build-word-boards.ts` running simulated annealing per §10.4-B ("Qu" tile, ≥ 4 vowels, target band 50–80 words) → seed `word_race_boards` (≥ 500 boards). Run the generate-and-test vs. hill climbing vs. annealing comparison and commit `docs/ai/word-board-search.md`.
   *Accept:* every seeded board is in band; the same seed reproduces the same board set.
-- [ ] **6.2 Word Race module.** Config from board, `word` action, scoring table, duplicates, tiebreak. Tests with a fixed board.
+- [x] **6.2 Word Race module.** Config from board, `word` action, scoring table, duplicates, tiebreak. Tests with a fixed board.
 - [ ] **6.3 Word Race UI.** Swipe-to-trace grid (Gesture Handler + Skia path), current word, found list, score, timer, live opponent score when in live mode, post-game missed words.
   *Phase accept:* async word race works on two phones; the server rejects words not on the board; post-game shows missed words. Live mode for Word Race is a "should".
 
@@ -985,7 +992,7 @@ Everyone does Phase 0 together. After task 3.1 lands the `GameModule` contract, 
 - [ ] **7.1 Rating display.** Per-game rating on the profile and in the friend list; rating history sparkline from `match_players.rating_after`.
 - [ ] **7.2 Fair-match UI.** Friend picker sorted by rating gap with Even/Tough/Long shot labels; guardrail warning screen with win probability; stake picker respects caps. Server enforcement already lives in `/challenges` (3.5) via `guardrail.ts`.
   *Accept:* API tests at each guardrail boundary.
-- [ ] **7.3 Friends quick-match (should).** Migration 0007 (`quickmatch_queue`), `/quickmatch/join|poll|leave`, matcher with the widening window, auto-created `active` match (live if supported).
+- [ ] **7.3 Friends quick-match (should).** Migration 0009 (`quickmatch_queue`), `/quickmatch/join|poll|leave`, matcher with the widening window, auto-created `active` match (live if supported).
   *Accept:* two queued friends are matched within 10 s; queue entries expire after 60 s; a non-friend is never matched.
 - [ ] **7.4 Expected-value display.** Win chance + expected coin result on the stake step and the accept screen, the "rating still settling" note, and the break-even and EV-guardrail explanation on the rules screen (§10.4-A). Write-up `docs/ai/expected-value.md`.
   *Accept:* the numbers on screen match `expectedValue()` for the two players' current ratings; no copy suggests a stake.

@@ -127,7 +127,7 @@ Deno.test('challenges: only friends can be challenged', LOOSE, async () => {
 
 Deno.test('challenges: an unknown or disabled game is refused', LOOSE, async () => {
   const p = await friendsPair(stack);
-  for (const gameId of ['darts', 'nope', '__proto__']) {
+  for (const gameId of ['trivia', 'nope', '__proto__']) {
     await expectError(
       await call(p.app, CHALLENGES, p.a.token, { opponentId: p.b.id, gameId, stake: 50 }),
       409,

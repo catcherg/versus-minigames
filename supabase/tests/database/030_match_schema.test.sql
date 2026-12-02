@@ -36,9 +36,9 @@ select fk_ok('public', 'ledger_txns', 'match_id', 'public', 'matches', 'id', 'le
 -- 28
 select results_eq(
   $$select id, enabled, dev_only, supports_live from public.games order by id$$,
-  $$values ('darts', false, false, false), ('dev_tap', true, true, false), ('pool', false, false, false),
-           ('trivia', false, false, true), ('word_race', false, false, false)$$,
-  'the five games are seeded and only dev_tap is enabled');
+  $$values ('darts', true, false, false), ('dev_tap', true, true, false), ('pool', false, false, false),
+           ('trivia', false, false, true), ('word_race', true, false, false)$$,
+  'the five games are seeded; dev_tap, darts and word_race are enabled (migration 0006)');
 
 -- 29
 select is(

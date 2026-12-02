@@ -44,7 +44,11 @@ export function BoutCard(props: {
         <View style={styles.mine} />
       </Animated.View>
       <View style={[styles.corner, dim === 'me' && styles.dim]}>
-        {tall ? <Text style={styles.value}>{me.value ?? '—'}</Text> : null}
+        {tall ? (
+          <Text style={styles.value} {...FIT_ONE_LINE}>
+            {me.value ?? '—'}
+          </Text>
+        ) : null}
         <Text style={styles.name} numberOfLines={1}>
           {me.name}
         </Text>
@@ -56,7 +60,11 @@ export function BoutCard(props: {
         <Text style={styles.vsText}>vs</Text>
       </Animated.View>
       <View style={[styles.corner, styles.right, dim === 'them' && styles.dim]}>
-        {tall ? <Text style={[styles.value, styles.rightText]}>{them.value ?? '—'}</Text> : null}
+        {tall ? (
+          <Text style={[styles.value, styles.rightText]} {...FIT_ONE_LINE}>
+            {them.value ?? '—'}
+          </Text>
+        ) : null}
         <Text style={[styles.name, styles.rightText]} numberOfLines={1}>
           {them.name}
         </Text>
@@ -66,6 +74,10 @@ export function BoutCard(props: {
 }
 
 const SLANT = '-14deg';
+
+// A score of four or five digits (Word Race) is wider than its corner at full size: keep it on
+// one line and let the type shrink to fit.
+const FIT_ONE_LINE = { numberOfLines: 1, adjustsFontSizeToFit: true, minimumFontScale: 0.45 };
 
 const styles = StyleSheet.create({
   card: {
@@ -100,6 +112,7 @@ const styles = StyleSheet.create({
     color: colors.onDark,
     fontVariant: ['tabular-nums'],
     paddingRight: 6,
+    alignSelf: 'stretch',
   },
   rightText: { textAlign: 'right' },
   vs: {

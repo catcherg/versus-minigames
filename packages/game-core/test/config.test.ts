@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   BOARD_SEARCH,
   BOT_ESTIMATE,
+  DARTS,
   ECONOMY,
   ELO,
   GUARDRAIL,
@@ -11,6 +12,7 @@ import {
   RULES_VERSION,
   TIMERS,
   TRIVIA_CSP,
+  WORD_RACE,
 } from '../src/index.ts';
 
 describe('config', () => {
@@ -92,5 +94,31 @@ describe('config', () => {
   });
   it('INTEGRITY', () => {
     expect(INTEGRITY).toEqual({ PRIOR_CHEAT: 0.01, REVIEW_THRESHOLD: 0.5 });
+  });
+  it('DARTS', () => {
+    expect(DARTS).toEqual({
+      DARTS_PER_ROUND: 9,
+      DARTS_PER_VISIT: 3,
+      ROUND_LIMIT_MS: 90_000,
+      SWAY_AMPLITUDE_MM: 14,
+      SWAY_MIN_MILLIHZ: 400,
+      SWAY_MAX_MILLIHZ: 700,
+      MAX_AIM_MM: 200,
+      MAX_RELEASE_MS: 10_000,
+      UNTHROWN_DISTANCE_TENTHS: 2_500,
+    });
+  });
+  it('WORD_RACE', () => {
+    expect(WORD_RACE).toEqual({
+      ROUND_LIMIT_MS: 90_000,
+      GRID_SIZE: 4,
+      MIN_WORD_LENGTH: 3,
+      MAX_WORD_LENGTH: 17,
+      POINTS_BY_LENGTH: { 3: 100, 4: 150, 5: 250, 6: 400, 7: 600, 8: 1000 },
+    });
+  });
+  it('keeps every round inside the two-minute limit', () => {
+    expect(DARTS.ROUND_LIMIT_MS).toBeLessThanOrEqual(LIMITS.MAX_ROUND_MS);
+    expect(WORD_RACE.ROUND_LIMIT_MS).toBeLessThanOrEqual(LIMITS.MAX_ROUND_MS);
   });
 });
