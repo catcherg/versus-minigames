@@ -1,4 +1,303 @@
-<h2>Your Versus code</h2>
-<p>Enter this code in the Versus app to sign in:</p>
-<p style="font-size: 28px; font-weight: 700; letter-spacing: 4px">{{ .Token }}</p>
-<p>It expires in 1 hour. If you didn't ask for it, you can ignore this email.</p>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="supported-color-schemes" content="light dark" />
+    <title>Your Versus code</title>
+    <style>
+      /* Progressive enhancement only: the email reads correctly without this block (Gmail). */
+      @media (prefers-color-scheme: dark) {
+        .vs-page {
+          background-color: #0f141b !important;
+        }
+        .vs-card {
+          background-color: #171e28 !important;
+        }
+        .vs-ink {
+          color: #eef2f7 !important;
+        }
+        .vs-muted {
+          color: #a3adbc !important;
+        }
+        .vs-side-b {
+          background-color: #eef2f7 !important;
+        }
+        .vs-code-panel {
+          background-color: #1e2836 !important;
+          border-color: #2e3d52 !important;
+        }
+        .vs-code {
+          color: #ffffff !important;
+        }
+        .vs-rule {
+          border-color: #263142 !important;
+        }
+      }
+      @media (max-width: 480px) {
+        .vs-gutter {
+          padding-left: 12px !important;
+          padding-right: 12px !important;
+        }
+        .vs-inner {
+          padding-left: 24px !important;
+          padding-right: 24px !important;
+        }
+        .vs-code {
+          font-size: 34px !important;
+          letter-spacing: 8px !important;
+        }
+      }
+    </style>
+  </head>
+  <body
+    class="vs-page"
+    style="
+      margin: 0;
+      padding: 0;
+      background-color: #eef1f5;
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+    "
+  >
+    <div
+      style="
+        display: none;
+        max-height: 0;
+        max-width: 0;
+        overflow: hidden;
+        opacity: 0;
+        mso-hide: all;
+        font-size: 1px;
+        line-height: 1px;
+        color: #eef1f5;
+      "
+    >
+      {{ .Token }} is your Versus sign-in code. It expires in 1 hour.
+      &#8203;&nbsp;&#8203;&nbsp;&#8203;&nbsp;&#8203;&nbsp;&#8203;&nbsp;&#8203;&nbsp;&#8203;&nbsp;&#8203;&nbsp;&#8203;&nbsp;&#8203;&nbsp;
+    </div>
+    <table
+      role="presentation"
+      class="vs-page"
+      width="100%"
+      cellpadding="0"
+      cellspacing="0"
+      border="0"
+      style="background-color: #eef1f5"
+    >
+      <tr>
+        <td class="vs-gutter" align="center" style="padding: 40px 16px">
+          <table
+            role="presentation"
+            class="vs-card"
+            width="100%"
+            cellpadding="0"
+            cellspacing="0"
+            border="0"
+            style="
+              max-width: 520px;
+              background-color: #ffffff;
+              border-radius: 20px;
+              overflow: hidden;
+              border-collapse: separate;
+            "
+          >
+            <tr>
+              <td
+                class="vs-inner"
+                style="
+                  padding: 32px 40px 8px;
+                  font-family:
+                    -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial,
+                    sans-serif;
+                "
+              >
+                <!-- Wordmark: two tiles facing off, then the name. -->
+                <table
+                  role="presentation"
+                  cellpadding="0"
+                  cellspacing="0"
+                  border="0"
+                  style="margin: 0 0 28px"
+                >
+                  <tr>
+                    <td
+                      width="12"
+                      height="12"
+                      style="
+                        width: 12px;
+                        height: 12px;
+                        background-color: #208aef;
+                        border-radius: 3px;
+                        font-size: 0;
+                        line-height: 0;
+                      "
+                    >
+                      &nbsp;
+                    </td>
+                    <td width="3" style="width: 3px; font-size: 0; line-height: 0">&nbsp;</td>
+                    <td
+                      class="vs-side-b"
+                      width="12"
+                      height="12"
+                      style="
+                        width: 12px;
+                        height: 12px;
+                        background-color: #1c2433;
+                        border-radius: 3px;
+                        font-size: 0;
+                        line-height: 0;
+                      "
+                    >
+                      &nbsp;
+                    </td>
+                    <td
+                      class="vs-ink"
+                      style="
+                        padding-left: 10px;
+                        font-size: 22px;
+                        line-height: 26px;
+                        font-weight: 800;
+                        letter-spacing: -0.5px;
+                        color: #1c2433;
+                      "
+                    >
+                      Versus
+                    </td>
+                  </tr>
+                </table>
+                <h1
+                  class="vs-ink"
+                  style="
+                    margin: 0 0 10px;
+                    font-size: 26px;
+                    line-height: 32px;
+                    font-weight: 700;
+                    letter-spacing: -0.4px;
+                    color: #1c2433;
+                  "
+                >
+                  Your sign-in code
+                </h1>
+                <p
+                  class="vs-muted"
+                  style="margin: 0 0 24px; font-size: 16px; line-height: 24px; color: #566173"
+                >
+                  Enter it in the Versus app to sign in.
+                </p>
+              </td>
+            </tr>
+            <tr>
+              <td class="vs-inner" style="padding: 0 40px">
+                <table
+                  role="presentation"
+                  class="vs-code-panel"
+                  width="100%"
+                  cellpadding="0"
+                  cellspacing="0"
+                  border="0"
+                  style="
+                    background-color: #f1f6fd;
+                    border: 1px solid #d5e5fa;
+                    border-radius: 14px;
+                    border-collapse: separate;
+                  "
+                >
+                  <tr>
+                    <td
+                      align="center"
+                      class="vs-code"
+                      style="
+                        padding: 22px 12px 22px 22px;
+                        font-family:
+                          ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas,
+                          'Liberation Mono', 'Courier New', monospace;
+                        font-size: 40px;
+                        line-height: 48px;
+                        font-weight: 700;
+                        letter-spacing: 10px;
+                        font-variant-numeric: tabular-nums;
+                        color: #0e1a2b;
+                      "
+                    >
+                      {{ .Token }}
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+            <tr>
+              <td
+                class="vs-inner"
+                style="
+                  padding: 16px 40px 32px;
+                  font-family:
+                    -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial,
+                    sans-serif;
+                "
+              >
+                <p
+                  class="vs-muted"
+                  style="margin: 0; font-size: 14px; line-height: 20px; color: #566173"
+                >
+                  The code expires in 1 hour.
+                </p>
+              </td>
+            </tr>
+            <tr>
+              <td
+                class="vs-inner"
+                style="
+                  padding: 0 40px 36px;
+                  font-family:
+                    -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial,
+                    sans-serif;
+                "
+              >
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                  <tr>
+                    <td class="vs-rule" style="border-top: 1px solid #e3e8ef; padding-top: 20px">
+                      <p
+                        class="vs-muted"
+                        style="margin: 0; font-size: 14px; line-height: 21px; color: #566173"
+                      >
+                        Didn't ask for a code? You can safely ignore this email.
+                      </p>
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+          </table>
+          <table
+            role="presentation"
+            width="100%"
+            cellpadding="0"
+            cellspacing="0"
+            border="0"
+            style="max-width: 520px"
+          >
+            <tr>
+              <td
+                class="vs-muted"
+                align="center"
+                style="
+                  padding: 20px 24px 0;
+                  font-family:
+                    -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial,
+                    sans-serif;
+                  font-size: 12px;
+                  line-height: 18px;
+                  color: #6b7586;
+                "
+              >
+                Versus is a friends-only app for head-to-head minigames.
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>
