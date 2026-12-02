@@ -9,6 +9,8 @@ export default tseslint.config(
       '**/node_modules/**',
       '**/dist/**',
       '**/coverage/**',
+      // Other sessions' git worktrees: local, git-ignored copies of the repo.
+      '.claude/worktrees/**',
       'apps/mobile/ios/**',
       'apps/mobile/android/**',
       'apps/mobile/.expo/**',

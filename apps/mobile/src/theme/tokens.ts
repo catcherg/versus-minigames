@@ -61,6 +61,20 @@ const dark: Record<ColorName, string> = {
   onDarkSoft: 'rgba(255,255,255,0.74)',
 };
 
+/**
+ * A dartboard looks the same in both appearances, and Skia needs plain strings. Singles are
+ * dark and pale by turns; trebles and doubles are red and green by turns.
+ */
+export const dartboard = {
+  backdrop: '#0B0918',
+  dark: '#1D1A2B',
+  pale: '#F3E7CB',
+  red: '#DC3B30',
+  green: '#1E8C57',
+  wire: '#8F8AA6',
+  number: '#F4F2FF',
+} as const;
+
 /** The raw values per appearance, for the few places that need a plain string. */
 export const palette = { light, dark } as const;
 

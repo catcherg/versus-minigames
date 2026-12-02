@@ -52,7 +52,7 @@ select is((select count(*) from public.match_players where match_id = pg_temp.m(
   'a pending match has no player rows');
 
 -- ---- create: refusals
-select throws_ok($$select public.create_challenge('11111111-1111-1111-1111-111111111111', '22222222-2222-2222-2222-222222222222', 'darts', 50)$$,
+select throws_ok($$select public.create_challenge('11111111-1111-1111-1111-111111111111', '22222222-2222-2222-2222-222222222222', 'trivia', 50)$$,
   'P0001', 'game_not_available', 'a disabled game cannot be challenged');
 select throws_ok($$select public.create_challenge('11111111-1111-1111-1111-111111111111', '22222222-2222-2222-2222-222222222222', 'nope', 50)$$,
   'P0001', 'game_not_available', 'an unknown game cannot be challenged');

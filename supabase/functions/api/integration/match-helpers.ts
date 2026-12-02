@@ -5,7 +5,7 @@ import { assertEquals } from '@std/assert';
 import type { MatchActionResponse, MatchView, StartMatchResponse } from '../contract.ts';
 import type { AppDeps } from '../deps.ts';
 import type { ApiApp } from '../app.ts';
-import { devTap, type GameRegistry } from '../../_shared/game-core.ts';
+import { devTap, GAMES, type GameRegistry } from '../../_shared/game-core.ts';
 import { recordingPush } from '../testing/fakes.ts';
 import {
   adminClient,
@@ -26,9 +26,15 @@ const fastTap = {
   roundLimitMs: WINDOW_MS,
   createConfig: () => ({ windowMs: WINDOW_MS, minIntervalMs: 40 }),
 };
-/** The real dev_tap rules with a short window. */
-export const FAST_GAMES: GameRegistry = { dev_tap: { module: fastTap, rated: true } };
-export const FAST_UNRATED_GAMES: GameRegistry = { dev_tap: { module: fastTap, rated: false } };
+/**
+ * The real dev_tap rules with a short window. The other games are the real ones: the sweep
+ * tests work through every due match in the shared database, whichever test left it there.
+ */
+export const FAST_GAMES: GameRegistry = { ...GAMES, dev_tap: { module: fastTap, rated: true } };
+export const FAST_UNRATED_GAMES: GameRegistry = {
+  ...GAMES,
+  dev_tap: { module: fastTap, rated: false },
+};
 
 export type Pair = {
   app: ApiApp;
@@ -80,10 +86,10 @@ export async function friendsPair(s: Stack, overrides: Partial<AppDeps> = {}): P
 }
 
 /** a challenges b. Returns the match id. */
-export async function challenge(p: Pair, stake = 50): Promise<string> {
+export async function challenge(p: Pair, stake = 50, gameId = 'dev_tap'): Promise<string> {
   const res = await call(p.app, '/api/challenges', p.a.token, {
     opponentId: p.b.id,
-    gameId: 'dev_tap',
+    gameId,
     stake,
   });
   return (await ok<{ matchId: string }>(res, 'challenge')).matchId;
@@ -95,14 +101,26 @@ export async function accept(p: Pair, matchId: string): Promise<void> {
 }
 
 /** A 50-coin match between a and b that both can play. */
-export async function activeMatch(p: Pair, stake = 50): Promise<string> {
-  const matchId = await challenge(p, stake);
+export async function activeMatch(p: Pair, stake = 50, gameId = 'dev_tap'): Promise<string> {
+  const matchId = await challenge(p, stake, gameId);
   await accept(p, matchId);
   return matchId;
 }
 
 export async function start(p: Pair, user: TestUser, matchId: string): Promise<StartMatchResponse> {
   return ok(await call(p.app, `/api/matches/${matchId}/start`, user.token, {}), 'start');
+}
+
+/** Posts one action of any game. */
+export function act(
+  p: Pair,
+  user: TestUser,
+  matchId: string,
+  seq: number,
+  action: unknown,
+  extra: Record<string, unknown> = {},
+): Promise<Response> {
+  return call(p.app, `/api/matches/${matchId}/action`, user.token, { ...extra, seq, action });
 }
 
 export function tap(p: Pair, user: TestUser, matchId: string, seq: number): Promise<Response> {
@@ -172,12 +190,12 @@ export async function drainTo(s: Stack, userId: string, keep: number): Promise<v
   if (res.error) throw res.error;
 }
 
-export async function ratingOf(s: Stack, userId: string) {
+export async function ratingOf(s: Stack, userId: string, gameId = 'dev_tap') {
   const res = await adminClient(s)
     .from('ratings')
     .select('rating, rated_games')
     .eq('user_id', userId)
-    .eq('game_id', 'dev_tap')
+    .eq('game_id', gameId)
     .maybeSingle();
   if (res.error) throw res.error;
   return res.data;

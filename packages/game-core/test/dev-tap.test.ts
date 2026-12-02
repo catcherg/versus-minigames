@@ -69,9 +69,11 @@ describe('dev_tap', () => {
 });
 
 describe('registry', () => {
-  it('finds dev_tap and nothing else yet', () => {
+  it('finds the games this server runs, and only those', () => {
     expect(getGame(GAMES, 'dev_tap')?.module.id).toBe('dev_tap');
-    expect(getGame(GAMES, 'darts')).toBeNull();
+    expect(getGame(GAMES, 'darts')?.rated).toBe(true);
+    expect(getGame(GAMES, 'word_race')?.module.roundLimitMs).toBe(90_000);
+    expect(getGame(GAMES, 'trivia')).toBeNull();
     expect(getGame(GAMES, '__proto__')).toBeNull();
   });
 });
