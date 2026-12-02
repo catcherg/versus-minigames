@@ -701,3 +701,13 @@ One entry per AI-assisted PR, using the template in `ROADMAP.md` Appendix B. Eac
   - No teammate approved a plan for this work (§0.2). It was started at Catcher's request.
 - **Tests added:** `darts-board`, `darts-sway`, `darts`, `word-race` (Vitest in `game-core`, 135 in all); pgTAP `060_darts_word_race` (425 in all); Deno `game-content.test.ts`, `integration/darts.test.ts`, `integration/word-race.test.ts` (84 unit, 120 integration); app `board-layout`, `visits`, `trace` (139 in all). Both games played on the iOS simulator in light and dark: screenshots in `docs/evidence/games/`.
 - **Share:** mostly AI
+
+## 2026-12-02 · Status after merging #41
+
+- **Author:** Catcher
+- **Tool / model:** Claude Code (Claude Fable 5.2)
+- **Prompt:** "merge everything", then open a pull request that brings the status in `CLAUDE.md` up to date.
+- **What the AI produced:** `CLAUDE.md` only: Darts and Word Race are on `main` (#41), the next step no longer says to merge the branch, and ADR 0005 is listed.
+- **What we changed and why:** Nothing. No code changed.
+- **Tests added:** none (documentation only)
+- **Share:** mostly AI
