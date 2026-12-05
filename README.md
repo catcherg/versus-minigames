@@ -1,18 +1,120 @@
 # Versus Minigames
 
-A friends-only mobile app where two players stake the same amount of virtual coins (no cash value) on a short head-to-head skill game. The server verifies every score. Built for the Fall 2026 Artificial Intelligence class (CIS 370).
+[![CI](https://github.com/catcherg/versus-minigames/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/catcherg/versus-minigames/actions/workflows/ci.yml)
 
-- `ROADMAP.md` is the source of truth for scope, rules and task order.
-- `CLAUDE.md` holds the current status and day-to-day commands.
+A friends-only iOS app where two players put up the same number of **virtual coins** on a short head-to-head skill game. Both play the same seeded round, the server works out every score, and the winner's wallet gets the pot minus a 10% fee.
+
+The coins have no cash value. They cannot be bought, cashed out or sent to another player, and the repository contains no payment code.
+
+It runs as a development build and is not on any app store.
+
+<p>
+  <img src="docs/evidence/ui-refresh/08-home-record.png" width="190" alt="Home screen with the coin balance, the player's record and recent matches" />
+  <img src="docs/evidence/games/darts-02-aiming.png" width="190" alt="Darts: the aim reticle drifting over the board during a round" />
+  <img src="docs/evidence/games/word-race-02-found.png" width="190" alt="Word Race: a 4 by 4 letter grid with three words found" />
+  <img src="docs/evidence/ui-refresh/09-result-detail.png" width="190" alt="Result screen with both scores, the coin change, the fee and the rating change" />
+</p>
+
+## What it does
+
+- **Accounts and friends.** Sign in with an emailed 6-digit code, pick a username, and add friends by username or with an invite link from the share sheet.
+- **Wallet.** Every player starts with 1,000 coins. The wallet shows the balance, the full history and a refill for players who run low.
+- **Challenges.** Pick a friend, a game and a stake from 10 to 500 coins. Both stakes are locked in escrow before either player can start, and each player has 24 hours to play their round.
+- **Three games.** Darts (nine darts at a board while the aim drifts), Word Race (trace words on a 4×4 letter grid for 90 seconds) and Tap Race, a five-second test game used to build the match engine.
+- **Settlement.** The higher score wins the pot minus the 10% fee. A draw refunds both stakes with no fee. A forfeit hands the match to the other player.
+- **Ratings.** Each game has its own Elo rating, updated after every match. The server caps the stake when two players are badly mismatched or new to a game.
+- **Push notifications** for friend requests, challenges and results, and a light and a dark appearance.
+
+## What is not built
+
+The plan in [`ROADMAP.md`](ROADMAP.md) is larger than what exists. Still open:
+
+- Trivia. The scripts that generate and review questions are written ([`docs/ai/trivia-pipeline.md`](docs/ai/trivia-pipeline.md)); the game is not.
+- The Darts practice bot, live (real-time) matches, the quick-match queue and Pool.
+- The expected-value display on the stake screen, and the integrity flags.
+- A test on two physical phones. Everything so far was checked on the iOS simulator, with the second player driven through the API. The screenshots are in [`docs/evidence/`](docs/evidence).
+
+## How it works
+
+```mermaid
+flowchart LR
+  subgraph Phone["Expo app (iOS)"]
+    UI["Screens · Expo Router"]
+    R["Game renderers · Skia"]
+  end
+  subgraph SB["Supabase"]
+    API["Edge Function: api<br/>(Hono router)"]
+    GC["game-core<br/>(the rules)"]
+    DB[("Postgres + RLS<br/>ledger · matches · ratings")]
+    RT["Realtime"]
+    CRON["pg_cron"]
+  end
+  UI -->|"commands (inputs only)"| API
+  API --> GC
+  API -->|"one SQL function, one transaction"| DB
+  UI -->|"reads under RLS"| DB
+  DB -->|"row changes"| RT
+  RT --> UI
+  CRON -->|"every minute"| API
+  R --- UI
+```
+
+- **The server computes every score.** The app sends inputs only: where a dart was aimed and when it was released, or which tiles a word was traced through. No API route accepts a score ([`contract.ts`](supabase/functions/api/contract.ts), [`routes/matches.ts`](supabase/functions/api/routes/matches.ts)).
+- **The rules are one pure package.** [`packages/game-core`](packages/game-core) holds the games, the fee math, Elo and the stake cap as deterministic TypeScript with no I/O, no clock and no `Math.random`. The server runs it as the authority, and the app imports the same code.
+- **Both players get the same round.** A seed created when the challenge is accepted fixes the dart sway or the letter grid. Seeds and word lists stay in tables the app cannot read.
+- **Coins move through a double-entry ledger.** The ledger is append-only, each transaction's entries sum to zero, and no player or escrow balance can go negative ([`0002_wallet_ledger.sql`](supabase/migrations/0002_wallet_ledger.sql)). Locking a stake, settling and refunding are each one SQL function call in one transaction ([`0004_match_functions.sql`](supabase/migrations/0004_match_functions.sql)).
+- **The database refuses client writes.** Row-level security is on for every table. The app can read its own rows, and it reads a match through a function that hides the opponent's score until the viewer has finished.
+- **Time is handled by a sweep.** Every minute `pg_cron` calls the API to expire unanswered challenges, close rounds past their deadline, and settle or void what can now close.
+
+The decisions behind these are written up in [`docs/decisions/`](docs/decisions) (five ADRs).
+
+## Tests
+
+Counts are from the CI run on `main` on 2 December 2026.
+
+| Layer | Tool | Tests |
+|---|---|---|
+| Game rules, fee math, Elo, stake cap (`packages/game-core`) | Vitest | 135 |
+| App logic that needs no device (`apps/mobile`) | Vitest | 139 |
+| SQL functions, ledger rules and row-level security | pgTAP | 425 |
+| API routes, unit | `deno test` | 84 |
+| API routes against a local Supabase stack | `deno test` | 120 |
+
+One of the API tests ([`ledger-invariant.test.ts`](supabase/functions/api/integration/ledger-invariant.test.ts)) plays 1,000 random grants, challenges, settlements, draws, forfeits and voids, and checks after every step that all balances still sum to zero and none is negative.
+
+CI runs lint, typecheck and all of the above on every pull request. `main` is protected: a change gets in through a pull request with green checks.
+
+## How it was built
+
+The app was built with AI coding tools and a record of the process is kept in the repository:
+
+- Most of the code was written by Claude Code, working from the rules in [`ROADMAP.md`](ROADMAP.md).
+- Phases 0 to 3 were each built from a written plan in [`docs/plans/`](docs/plans). The working agreement puts tests first for game rules and for every SQL function that moves coins.
+- [`PROMPT_LOG.md`](PROMPT_LOG.md) records the AI-assisted changes: the prompt, what the AI produced, and what was changed afterwards.
+- [`CLAUDE.md`](CLAUDE.md) is the project's working memory for the AI agent: the current status, the commands and the lessons learned along the way.
+
+## Stack
+
+TypeScript (strict) in a pnpm workspace · Expo SDK 58 with Expo Router · React Native Skia, Reanimated and Gesture Handler · TanStack Query and Zustand · Supabase: Postgres with row-level security, email-code Auth, Realtime, one Edge Function on Deno with Hono, `pg_cron` and `pg_net` · Vitest, pgTAP and `deno test` · GitHub Actions · Sentry
 
 ## Repo layout
 
 | Path | What |
 |---|---|
-| `apps/mobile` | Expo (SDK 58) app. Routes live in `src/app/` |
+| `apps/mobile` | The Expo app. Routes live in `src/app/`, game renderers in `src/games/` |
 | `packages/game-core` | Pure, deterministic game rules shared by the app and the server |
-| `supabase/` | Postgres config, migrations, pgTAP tests and the `api` Edge Function |
-| `docs/` | Plans, ADRs, AI write-ups |
+| `supabase/` | Migrations, pgTAP tests and the `api` Edge Function |
+| `scripts/` | Word Race board builder and the trivia question pipeline |
+| `web/` | Landing page for invite links |
+| `docs/` | Plans, decisions (ADRs), evidence screenshots and AI write-ups |
+
+## License
+
+All rights reserved. The code is published to be read, not reused: see [`LICENSE`](LICENSE).
+
+---
+
+The rest of this file is for people working on the code.
 
 ## Quickstart
 
@@ -100,7 +202,7 @@ The repo ships a devcontainer (`.devcontainer/`). It has Node 26, pnpm 12.16.1, 
 | `deno test` for the `api` function | Running the app. Do app work on a Mac. |
 | Supabase Studio on forwarded port 54323 | |
 
-Codespaces on this private repo use the creator's own monthly allowance, and a 4-core machine uses it four times as fast as a 1-core one. Stop the Codespace when you're done.
+Codespaces use the creator's own monthly allowance, and a 4-core machine uses it four times as fast as a 1-core one. Stop the Codespace when you're done.
 
 ### Scheduled sweep
 

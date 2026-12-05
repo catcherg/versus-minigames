@@ -1,0 +1,23 @@
+Copyright (c) 2026 Catcher Griffin.
+All rights reserved.
+
+This repository is published so that its source code can be read. It is not
+open-source software, and no license to use it is granted.
+
+You may view the code and fork the repository on GitHub, as GitHub's Terms of
+Service allow. You may not otherwise copy, modify, distribute or use the code
+or the other contents of this repository, in whole or in part, without written
+permission from the copyright holder.
+
+Third-party material keeps its own terms:
+
+- content/wordlists/enable1.txt is the ENABLE word list, which is in the
+  public domain.
+- web/fonts/ holds Barlow and Barlow Condensed, under the SIL Open Font
+  License 1.1 (web/fonts/OFL.txt).
+- The dependencies named in the package.json files and pnpm-lock.yaml are
+  licensed by their own authors.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED. IN NO EVENT SHALL THE COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR
+OTHER LIABILITY ARISING FROM THE SOFTWARE OR ITS USE.

@@ -2,7 +2,7 @@
 
 - **Status:** Proposed
 - **Date:** 2026-11-10
-- **Deciders:** <teammates who approve the PR>
+- **Deciders:** Repository maintainer
 - **Roadmap sections affected:** §5 architecture (write path, API routes), §0.10 secrets. No change to the locked stack (§4), schema (§7) or rules (§8).
 
 ## Context

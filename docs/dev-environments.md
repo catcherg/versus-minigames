@@ -1,16 +1,16 @@
 # Dev environments
 
-How the backend environments fit together, how the app (and real phones) pick one, which values are secret, and how a new teammate proves the Codespace works. ROADMAP §4 (Environments) and task 0.4 are the source. Versions come from [ADR 0002](decisions/0002-versions.md).
+How the backend environments fit together, how the app (and real phones) pick one, which values are secret, and how a fresh Codespace setup is verified. ROADMAP §4 (Environments) and task 0.4 are the source. Versions come from [ADR 0002](decisions/0002-versions.md).
 
-> This file holds **placeholders only** (`<project-ref>`, `<anon-key>`, `<lan-ip>`). Real URLs and keys never go in git. Share them through the team password manager.
+> This file holds **placeholders only** (`<project-ref>`, `<anon-key>`, `<lan-ip>`). Real URLs and keys never go in git. Keep them in a password manager.
 
 ## The three environments
 
 | Env | What it is | Data | Used for | Created |
 |---|---|---|---|---|
-| `local` | `pnpm exec supabase start`: the full Supabase stack in Docker on your Mac or in a Codespace | Throwaway. `pnpm exec supabase db reset` rebuilds it from `supabase/migrations/` + `seed.sql`. | Tests, CI, solo backend work, simulators and emulators | Already set up (`supabase/config.toml`) |
-| `dev` | One hosted Supabase project shared by the team | Shared test data. Anyone can break it, so don't rely on it. | Team testing on real phones | Task 0.4, by a human (steps below) |
-| `demo` | A second hosted Supabase project | Clean data plus seeded demo accounts | Demo week only | Task 9.6, by a human, using the same steps as `dev` |
+| `local` | `pnpm exec supabase start`: the full Supabase stack in Docker on your Mac or in a Codespace | Throwaway. `pnpm exec supabase db reset` rebuilds it from `supabase/migrations/` + `seed.sql`. | Tests, CI, local backend work, simulators and emulators | Already set up (`supabase/config.toml`) |
+| `dev` | Hosted Supabase development project | Shared test data. Anyone can break it, so don't rely on it. | Testing on real phones | Task 0.4, by a human (steps below) |
+| `demo` | A second hosted Supabase project | Clean data plus seeded demo accounts | Clean staging/demo runs | Task 9.6, by a human, using the same steps as `dev` |
 
 ### Local ports
 
@@ -52,7 +52,7 @@ A real phone can't reach `127.0.0.1` on your Mac, so phones use the hosted `dev`
 
 1. **Get a development build onto the phone.** Task 0.7 sets up EAS development builds (Android via EAS internal distribution; iOS needs the paid Apple account, see CLAUDE.md blockers). Until then, a phone plugged into the Mac by USB can take a local build: `pnpm --filter @versus/mobile android --device`, or `ios --device`, which needs code signing.
 2. **Point your Mac's `apps/mobile/.env.local` at `dev`.** Use the "Physical phone (recommended)" row above, with the values from the password manager.
-3. **Start Metro:** `pnpm --filter @versus/mobile start`. Open the dev build on the phone and pick your Mac's Metro server, or scan the QR code. The phone and Mac must be on the same Wi-Fi. If the network isolates devices (common on campus Wi-Fi), use `pnpm --filter @versus/mobile start --tunnel`.
+3. **Start Metro:** `pnpm --filter @versus/mobile start`. Open the dev build on the phone and pick your Mac's Metro server, or scan the QR code. The phone and Mac must be on the same Wi-Fi. If the network isolates devices (common on public or shared Wi-Fi), use `pnpm --filter @versus/mobile start --tunnel`.
 4. **Supabase traffic goes over HTTPS** straight from the phone to `<project-ref>.supabase.co`. That works on any network, including cellular. Only the JavaScript bundle comes from Metro.
 
 Two phones testing a match together both talk to the same `dev` project. They can share one Metro server or use two Macs.
@@ -61,12 +61,11 @@ Two phones testing a match together both talk to the same `dev` project. They ca
 
 An agent never does these steps. They need a Supabase account, a browser login and real secrets. The agent can prepare commands, but a person runs them.
 
-1. **Create the project in the dashboard** (supabase.com → your **team organization** → *New project*):
+1. **Create the project in the dashboard** (supabase.com → your organization → *New project*):
    - Name: `versus-dev`.
-   - Database password: generate a strong one and save it straight into the team password manager.
-   - Region: the one closest to the team.
+   - Database password: generate a strong one and save it straight into a password manager.
+   - Region: the one closest to you.
    - Plan: Free. Free projects pause after a stretch of inactivity (about a week at the time of writing). Restore a paused project from the dashboard.
-   - Invite the other teammates to the organization, so everyone can read logs.
 2. **Copy the client values** from the project's API settings (*Project Settings → API / API Keys*):
    - The project URL, `https://<project-ref>.supabase.co`.
    - The **anon** key, which newer projects call the **publishable** key (`sb_publishable_…`).
@@ -79,7 +78,7 @@ An agent never does these steps. They need a Supabase account, a browser login a
    EXPO_PUBLIC_API_URL=https://<project-ref>.supabase.co/functions/v1/api
    ```
 
-   Share the three values with the team **out of band** (password manager), never in git, issues, PRs or chat logs.
+   Keep the three values out of git, issues, PRs and chat logs.
 4. **Link the repo and deploy the API.** From the repo root:
 
    ```bash
@@ -110,7 +109,7 @@ An agent never does these steps. They need a Supabase account, a browser login a
 | Supabase access token (`supabase login`) | High, and personal | The CLI's local credential store, one per person | git; never shared |
 | Other function secrets (e.g. a server-side Sentry DSN) | Varies | `pnpm exec supabase secrets set NAME=value` | git |
 
-If a high-sensitivity value ever lands in git, a PR, an issue or a chat log, rotate it in the dashboard right away and tell the team. Deleting the commit isn't enough.
+If a high-sensitivity value ever lands in git, a PR, an issue or a chat log, rotate it in the dashboard right away. Deleting the commit isn't enough.
 
 ## Codespaces devcontainer
 
@@ -130,7 +129,7 @@ When ADR 0002 changes the Node, pnpm or Deno version, update `devcontainer.json`
 
 ## Codespace onboarding test (task 0.4 acceptance)
 
-**Goal (ROADMAP task 0.4):** a teammate who has never touched the repo gets `supabase start` and the tests green in a fresh Codespace in **under 15 minutes**.
+**Goal (ROADMAP task 0.4):** a fresh Codespace gets `supabase start` and the tests green in **under 15 minutes**.
 
 1. **Start a timer** when you click *Create codespace*: GitHub → repo → **Code → Codespaces → ⋯ → New with options**. Pick the PR branch (or `main` after merge) and the **4-core** machine type.
 2. Wait until the terminal prints `Ready.` (the end of `post-create.sh`). Note the time.
@@ -146,7 +145,7 @@ When ADR 0002 changes the Node, pnpm or Deno version, update `devcontainer.json`
 5. Record the result in the PR description and in the table below: who, date, machine type, time to `Ready.`, total time, and anything that broke or confused you.
 6. Stop or delete the Codespace (*Code → Codespaces → ⋯*) so it stops using your allowance.
 
-| Date | Teammate | Machine | Create → `Ready.` | Total to green | Notes |
+| Date | Runner | Machine | Create → `Ready.` | Total to green | Notes |
 |---|---|---|---|---|---|
 | _not run yet_ | | | | | |
 

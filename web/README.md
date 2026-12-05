@@ -33,4 +33,4 @@ These are steps H7 to H10 of `docs/plans/phase-1-accounts-social.md`. None of th
    - API: `pnpm exec supabase secrets set INVITE_BASE_URL=https://<invite host>` on the hosted project.
 5. **Test on two phones** (ROADMAP task 1.4): send an invite over iMessage or WhatsApp and check that it ends in a friendship.
 
-Android App Links (`assetlinks.json` and the Android intent filter) are not set up: the team is building for iOS only (Catcher, 2026-11-10).
+Android App Links (`assetlinks.json` and the Android intent filter) are not set up: the app currently targets iOS only.

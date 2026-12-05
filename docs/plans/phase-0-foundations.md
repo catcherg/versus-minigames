@@ -1,6 +1,6 @@
 # Phase 0 · Foundations: Implementation Plan
 
-> **For agentic workers:** Execute this plan task by task (superpowers:executing-plans or superpowers:subagent-driven-development). Steps use checkbox (`- [ ]`) syntax. **Do not start any step until a teammate has approved this plan (ROADMAP §0.2).** Steps marked 🧑 **HUMAN** must be done by a person. The agent stops, says what is needed, and waits. The agent never creates accounts, signs in, or enters credentials.
+> **For agentic workers:** Execute this plan task by task (superpowers:executing-plans or superpowers:subagent-driven-development). Steps use checkbox (`- [ ]`) syntax. **Do not start any step until this plan is approved (ROADMAP §0.2).** Steps marked 🧑 **HUMAN** must be done by a person. The agent stops, says what is needed, and waits. The agent never creates accounts, signs in, or enters credentials.
 
 **Goal:** Stand up the monorepo, toolchain, shared-code path, dev environment, CI and build/monitoring pipeline, so that Phase 1 onward can build features against a green, reproducible baseline.
 
@@ -18,7 +18,7 @@
 - No secrets in git. The app reads `.env.local`, functions read `supabase secrets`, and the service-role key never ships in the app (§0.10).
 - Distribution: dev builds, TestFlight internal and EAS internal only (§3.12).
 - Library versions come from official docs or registries at execution time, never from memory (§0.8), and are pinned in ADR 0002.
-- **Off-limits paths in Phase 0** (a teammate owns them): `scripts/`, `content/`, `.github/pull_request_template.md`, `docs/decisions/0000-template.md`, `docs/spec/`. Nothing in this plan creates or edits them. Root configs (ESLint globs, workspace globs) must not break when that teammate adds files there (see Task 0.1, "Coordination").
+- **Separate paths in Phase 0** (handled in their own PRs): `scripts/`, `content/`, `.github/pull_request_template.md`, `docs/decisions/0000-template.md`. Nothing in this plan creates or edits them. Root configs (ESLint globs, workspace globs) must not break when files are added there (see Task 0.1, "Coordination").
 - Work only on feature branches. Never push to `main`. Every PR has a human reviewer.
 
 ## Definition of done for Phase 0
@@ -35,14 +35,14 @@
 
 | Order | PR / branch | Tasks | Depends on | Notes |
 |---|---|---|---|---|
-| 0 | `docs/phase-0-plan` | this plan | none | 🧑 Teammate approves → merge. Gate for everything below. |
+| 0 | `docs/phase-0-plan` | this plan | none | 🧑 Approve → merge. Gate for everything below. |
 | 1 | `chore/scaffold` (a) | 0.1 + 0.2 | PR 0 | Monorepo, lint/typecheck/test, ADR 0002 |
 | 2 | `feat/shared-code-spike` (b) | 0.3 | PR 1 | The riskiest unknown. Do it immediately after (a). ADR 0001 |
 | 3 | `chore/devcontainer` (c) | 0.4 | PR 2 | Can be done in parallel with (d) |
 | 4 | `ci/github-actions` (d) | 0.5 | PR 2 | 🧑 Branch protection after the first green run |
 | 5 | `chore/eas-sentry` (e) | 0.7 | PR 2 | Several 🧑 steps (Expo, Sentry, Apple) |
 
-0.6 is owned by a teammate (PR template, ADR template, PDFs). `CLAUDE.md` and `PROMPT_LOG.md` already exist. This plan only *uses* the ADR template once it lands. If ADR 0001/0002 are written before `docs/decisions/0000-template.md` exists, use the standard Context / Decision / Consequences / Status headings and re-align them when the template lands.
+0.6 is handled separately (PR template, ADR template). `CLAUDE.md` and `PROMPT_LOG.md` already exist. This plan only *uses* the ADR template once it lands. If ADR 0001/0002 are written before `docs/decisions/0000-template.md` exists, use the standard Context / Decision / Consequences / Status headings and re-align them when the template lands.
 
 ### Every PR's closing routine (runs at the end of each task group)
 
@@ -134,7 +134,7 @@ node-linker=hoisted
 
 `.editorconfig`: 2-space indent, LF, UTF-8, final newline, trim trailing whitespace (except `*.md`).
 
-`.prettierrc.json`: `{ "singleQuote": true, "trailingComma": "all", "printWidth": 100 }`. `.prettierignore`: `pnpm-lock.yaml`, `supabase/functions/_shared/game-core.js`, `apps/mobile/ios`, `apps/mobile/android`, `ROADMAP.md`, `CLAUDE.md`, `PROMPT_LOG.md`, `scripts/`, `content/`, `docs/spec/`. The last few avoid churning other people's files.
+`.prettierrc.json`: `{ "singleQuote": true, "trailingComma": "all", "printWidth": 100 }`. `.prettierignore`: `pnpm-lock.yaml`, `supabase/functions/_shared/game-core.js`, `apps/mobile/ios`, `apps/mobile/android`, `ROADMAP.md`, `CLAUDE.md`, `PROMPT_LOG.md`, `scripts/`, `content/`. The last few avoid churning standalone or hand-formatted files.
 
 `tsconfig.base.json`:
 
@@ -359,7 +359,7 @@ Expected: all four root commands exit 0. The placeholder screen renders on both.
 
 - [ ] **Step 10: Negative check of the purity lint.** Temporarily add `Math.random()` to `game-core/src/index.ts`, run `pnpm lint`, confirm it fails with "Use rng.ts (seeded).", then revert. Record this in the PR description.
 
-**Coordination:** the workspace globs (`apps/*`, `packages/*`) don't include `scripts/`. If the teammate's trivia scripts need a `package.json`, they add `scripts` to `pnpm-workspace.yaml` and remove `scripts/**` from the ESLint ignores in their own PR. Flag this to them when PR (a) opens.
+**Coordination:** the workspace globs (`apps/*`, `packages/*`) don't include `scripts/`. If the trivia scripts need a `package.json`, add `scripts` to `pnpm-workspace.yaml` and remove `scripts/**` from the ESLint ignores in that PR.
 
 ## Task 0.2 · Versions ADR (PR a, same branch)
 
@@ -569,14 +569,14 @@ Native simulator builds can't run in a Codespace. The README says so: Codespaces
   - keeps the service-role key out of the app entirely.
   The agent writes `docs/dev-environments.md` describing this flow with no real values.
 - [ ] **Step 4: Verify** that `curl https://<ref>.supabase.co/functions/v1/api/health` returns the same `gameCore` version (🧑 the human runs it or shares the URL).
-- [ ] **Step 5:** 🧑 **HUMAN (acceptance):** a teammate who has never touched the repo opens a Codespace on the PR branch, runs `supabase start && pnpm test && supabase test db`, and times it (target < 15 min). Record the time in the PR.
+- [ ] **Step 5:** 🧑 **HUMAN (acceptance):** open a fresh Codespace on the PR branch, run `supabase start && pnpm test && supabase test db`, and time it (target < 15 min). Record the time in the PR.
 - [ ] **Step 6: Closing routine.** Commit: `chore: add codespaces devcontainer and readme quickstart`.
 
 ---
 
 ## Task 0.5 · CI (PR d)
 
-**Files:** Create `.github/workflows/ci.yml`. (Do **not** touch `.github/pull_request_template.md`; the teammate owns it.)
+**Files:** Create `.github/workflows/ci.yml`. (Do **not** touch `.github/pull_request_template.md` in this PR.)
 
 ### Steps
 
@@ -670,7 +670,7 @@ jobs:
 
 `development-simulator` is the **Apple-account fallback**: an iOS simulator build needs no paid Apple Developer account.
 
-- [ ] **Step 3:** 🧑 **HUMAN: Sentry.** Create the Sentry org/project (React Native, Student Pack). The human puts the DSN in their `apps/mobile/.env.local` as `EXPO_PUBLIC_SENTRY_DSN` and stores `SENTRY_AUTH_TOKEN` as an EAS secret (`eas env:create`, run by the human) for source-map upload. The DSN is not highly sensitive, but it is still kept out of git and passed via env.
+- [ ] **Step 3:** 🧑 **HUMAN: Sentry.** Create the Sentry org/project (React Native). The human puts the DSN in their `apps/mobile/.env.local` as `EXPO_PUBLIC_SENTRY_DSN` and stores `SENTRY_AUTH_TOKEN` as an EAS secret (`eas env:create`, run by the human) for source-map upload. The DSN is not highly sensitive, but it is still kept out of git and passed via env.
 - [ ] **Step 4: Wire Sentry** following the `@sentry/react-native` Expo guide for the pinned version: `npx expo install @sentry/react-native`, add the config plugin with `organization`/`project` from env, and add `src/lib/sentry.ts`:
 
 ```ts
@@ -698,11 +698,11 @@ Call it in `app/_layout.tsx` and wrap the root with `Sentry.wrap`. On `debug.tsx
 
 | # | When | Who | What |
 |---|---|---|---|
-| H0 | Before anything | Teammate | Approve this plan (§0.2) |
+| H0 | Before anything | Maintainer | Approve this plan (§0.2) |
 | H1 | Step 0 | Catcher | Approve/perform installs of missing global tools |
 | H2 | 0.1 Step 5 | Team | Confirm bundle id `com.versusminigames.app` |
 | H3 | 0.4 Step 3 | Catcher | Create hosted `dev` Supabase project; manage keys out of band; link + deploy |
-| H4 | 0.4 Step 5 | A fresh teammate | Codespace timing test (< 15 min) |
+| H4 | 0.4 Step 5 | Maintainer | Codespace timing test (< 15 min) |
 | H5 | 0.5 Step 4 | Catcher (repo admin) | Approve and apply branch protection on `main` |
 | H6 | 0.7 Step 1 | Catcher | Expo account login + `eas init` |
 | H7 | 0.7 Step 3 | Catcher | Sentry project, DSN, `SENTRY_AUTH_TOKEN` as EAS secret |

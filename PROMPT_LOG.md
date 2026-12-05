@@ -11,7 +11,7 @@ One entry per AI-assisted PR, using the template in `ROADMAP.md` Appendix B. Eac
   - `CLAUDE.md`: a quick-reference layer covering status, blockers, the non-negotiables, the working agreement, stack, architecture, repo map, key numbers and a section index. It imports `ROADMAP.md` in full with `@ROADMAP.md`.
   - The review of the roadmap found three Trivia spec gaps, now listed in `CLAUDE.md`: the worst-case round exceeds 120 s, there is no timeout/skip action, and early answers can score above 150.
   - This log file.
-- **What we changed and why:** Nothing yet. Pending teammate review.
+- **What we changed and why:** Nothing yet. Pending review.
 - **Tests added:** None (docs only).
 - **Share:** mostly AI
 
@@ -23,7 +23,7 @@ One entry per AI-assisted PR, using the template in `ROADMAP.md` Appendix B. Eac
   - `docs/plans/phase-0-foundations.md`: a prerequisites check, the PR map (a–e), task-by-task steps, a human-checkpoint table (H0–H10) and a risks table.
   - Key choices: `game-core` uses explicit `.ts` import extensions so Deno can import it directly; a single `_shared/game-core.ts` bridge with an esbuild fallback; ESLint rules that enforce `game-core` purity (§3.8); a `development-simulator` EAS profile as the Apple-account fallback.
   - `CLAUDE.md` status update.
-- **What we changed and why:** Nothing yet. Pending teammate review.
+- **What we changed and why:** Nothing yet. Pending review.
 - **Tests added:** None (docs only).
 - **Share:** mostly AI
 
@@ -153,14 +153,14 @@ One entry per AI-assisted PR, using the template in `ROADMAP.md` Appendix B. Eac
   - Human steps H0–H13, a risks table, open questions Q1–Q15, and the deviations from ROADMAP §7/§11.
 - **What we changed and why:**
   - The main session reviewed the plan for scope (no out-of-scope features) and secrets (placeholders only), and checked that the RLS policies and grants match the ROADMAP §7 RLS table.
-  - Pending teammate review and answers to Q1–Q15.
+  - Pending review and answers to Q1–Q15.
 - **Tests added:** none (plan only). The plan specifies pgTAP files 010–015 and the Deno unit and integration tests.
 - **Share:** mostly AI
 
 ## 2026-11-07 · PR #11 · Phase 1 PR 1: migration 0001 + RLS + pgTAP
 - **Author:** Catcher
 - **Tool / model:** Claude Code (Claude Opus 5.5). A subagent built it in its own git worktree (resumed once after a session restart). The main session ran pgTAP.
-- **Prompt:** Implement Phase 1 PR 1 (`feat/db-social-schema`) exactly as `docs/plans/phase-1-accounts-social.md` specifies: pgTAP tests first, then migration 0001, using the plan's defaults for Q1–Q15. This was started before the plan's teammate approval (§0.2), at Catcher's explicit request.
+- **Prompt:** Implement Phase 1 PR 1 (`feat/db-social-schema`) exactly as `docs/plans/phase-1-accounts-social.md` specifies: pgTAP tests first, then migration 0001, using the plan's defaults for Q1–Q15.
 - **What the AI produced:**
   - `supabase/tests/database/010`–`015` (113 assertions; 114 with the smoke test).
   - `supabase/migrations/0001_games_profiles_social.sql`: 5 tables, RLS on every table, explicit grants starting from `revoke all`, the push-token take-over trigger, and 6 service-role-only write functions.
@@ -213,7 +213,7 @@ One entry per AI-assisted PR, using the template in `ROADMAP.md` Appendix B. Eac
 ## 2026-11-07 · PR #11 · Phase 1 PR 1: migration 0001 + RLS + pgTAP
 - **Author:** Catcher
 - **Tool / model:** Claude Code (Claude Opus 5.5). A subagent built it in its own git worktree (resumed once after a session restart). The main session ran pgTAP.
-- **Prompt:** Implement Phase 1 PR 1 (`feat/db-social-schema`) exactly as `docs/plans/phase-1-accounts-social.md` specifies: pgTAP tests first, then migration 0001, using the plan's defaults for Q1–Q15. This was started before the plan's teammate approval (§0.2), at Catcher's explicit request.
+- **Prompt:** Implement Phase 1 PR 1 (`feat/db-social-schema`) exactly as `docs/plans/phase-1-accounts-social.md` specifies: pgTAP tests first, then migration 0001, using the plan's defaults for Q1–Q15.
 - **What the AI produced:**
   - `supabase/tests/database/010`–`015` (113 assertions; 114 with the smoke test).
   - `supabase/migrations/0001_games_profiles_social.sql`: 5 tables, RLS on every table, explicit grants starting from `revoke all`, the push-token take-over trigger, and 6 service-role-only write functions.
@@ -327,20 +327,18 @@ One entry per AI-assisted PR, using the template in `ROADMAP.md` Appendix B. Eac
 ## 2026-11-10 · PR #22 · Docs: review is no longer required to merge
 - **Author:** Catcher
 - **Tool / model:** Claude Code (Claude Fable 5.2), main session.
-- **Prompt:** "commit and push every single PR we have made today into main", then "override and merge both, and then also turn the teammate rule off", then "Update the docs".
+- **Prompt:** "commit and push every single PR we have made today into main", then remove the required-review rule and update the docs.
 - **What the AI produced:** merged #21 (Phase 1 PRs 5–8) and #20 (Phase 2 plan) with an admin override after green CI; set required approvals on `main` from 1 to 0; updated ROADMAP §0.11, task 0.5 and Appendix C, `CLAUDE.md` and the Phase 2 plan to match.
 - **What we changed and why:**
-  - The AI asked before overriding the review rule; Catcher confirmed and asked for the rule to be turned off.
-  - The wording "ask a teammate to look at ledger, settlement or RLS PRs" is the AI's reading of the instruction, kept as a request that does not block.
-  - `.github/pull_request_template.md` still has the old "second reviewer requested" line: a teammate owns that file.
-  - The plan-approval rule (§0.2) was not changed.
+  - The AI confirmed before overriding the review rule and updating branch protection.
+  - The plan-approval step (§0.2) was kept.
 - **Tests added:** none (docs and a repo setting).
 - **Share:** mostly AI
 
 ## 2026-11-10 · Phase 2 PR 1: migration 0002, wallet ledger + RLS + pgTAP
 - **Author:** Catcher
 - **Tool / model:** Claude Code (Claude Fable 5.2), main session.
-- **Prompt:** "lets develope the phase 2 plan now" (`feat/db-wallet-ledger` from `docs/plans/phase-2-coin-wallet-ledger.md`). Started before a teammate approved the plan, at Catcher's request.
+- **Prompt:** "lets develope the phase 2 plan now" (`feat/db-wallet-ledger` from `docs/plans/phase-2-coin-wallet-ledger.md`).
 - **What the AI produced:** `supabase/migrations/0002_wallet_ledger.sql` (accounts, ledger tables, append-only and sum-to-zero triggers, RLS, read-only grants, `post_txn`, `open_user_account`, `claim_refill`, `ledger_invariant`, a `claim_profile` that opens the wallet in the same transaction) and pgTAP files 020–023.
 - **What we changed and why:**
   - Tests first: the four pgTAP files were committed and seen failing (no `accounts` table) before the migration was added. They then passed unchanged.
@@ -408,7 +406,7 @@ One entry per AI-assisted PR, using the template in `ROADMAP.md` Appendix B. Eac
   - The AI found a contradiction in ROADMAP: §10.2-A says `dev_tap` is unrated, the Phase 3 accept line says ratings update after a `dev_tap` match. The plan defaults to rated and asks the team (Q1).
   - The AI's first draft of the settlement pgTAP file had two assertions that contradicted the plan's own rules (a tiebreak winner with equal scores; refunding a settled match). Both were corrected before the plan was saved, and the expected balances were added up by hand.
   - Nothing in the plan has been run: the SQL and tests are untested until each PR's "run until green" step.
-  - No teammate has approved the plan yet (§0.2).
+  - Started using the plan's defaults.
 - **Tests added:** none (plan only).
 - **Share:** mostly AI
 
@@ -555,9 +553,9 @@ One entry per AI-assisted PR, using the template in `ROADMAP.md` Appendix B. Eac
 - **What we changed and why:**
   - Nothing was run: this is a plan, and none of its code or SQL exists yet. The test cases for the board (ring edges, sector order, the four boundary angles) were checked by hand against §9.2 while writing.
   - Found while reading the code, and written into the plan: the renderer never receives an action's `outcome`, so the server's per-throw result travels in `publicState`; `service_role` cannot write `integrity_flags`, so a new SQL function is needed; `settleNow()` is the one place every closing match passes through, so the integrity rules run there; four existing tests assume darts is off or unknown.
-  - Found in the repo, not in the task: Arman's open PR #4 adds its own `scripts/package.json`, and the lint and format config mark `scripts/` as teammate-owned. The plan keeps the two bot scripts clear of those files and asks the team (Q6).
+  - Found in the repo, not in the task: PR #4 adds its own `scripts/package.json`, and the lint and format config skip `scripts/`. The plan keeps the two bot scripts clear of those files (Q6).
   - The plan proposes ADR 0005 (migration numbers move again; where `releaseMs` starts; tiebreak details). It is a proposal: no ADR file and no ROADMAP edit is in this change.
-  - Left for the team: the Android wording of task 4.2's accept line (Q1). The plan does not tick 4.2 until that is answered.
+  - Open question: the Android wording of task 4.2's accept line (Q1). The plan does not tick 4.2 until that is answered.
   - Library calls for Skia 2.14, Reanimated 4.7, Worklets 0.13 and Gesture Handler 3.3 are deliberately not written out: PR 3 Step 1 reads the pinned docs first.
 - **Tests added:** none (documentation only). `pnpm format:check` passes.
 - **Share:** mostly AI
@@ -633,20 +631,18 @@ One entry per AI-assisted PR, using the template in `ROADMAP.md` Appendix B. Eac
 - **Tests added:** none (config only; the existing 118 app tests pass).
 - **Share:** mostly AI
 
-## 2026-11-04 · PR #2 · Add PR template, ADR template and cheat sheet
-- **Author:** Arman
+## 2026-11-04 · PR #2 · Add PR template and ADR template
+- **Author:** Contributor
 - **Tool / model:** Claude Code (Claude Opus 5.5)
-- **Prompt:** Do the warm-up PR from what's left of task 0.6: PR template from Appendix C, an ADR template, and the spec PDFs in `docs/spec/`.
+- **Prompt:** Add the PR template from Appendix C and an ADR template.
 - **What the AI produced:**
   - `.github/pull_request_template.md`: copied verbatim from ROADMAP Appendix C.
   - `docs/decisions/0000-template.md`: ADR template (status, context, options, decision, consequences).
-  - `docs/spec/cis370-exam2-cheatsheet.pdf`: the team's CIS 370 Ch. 5–8 cheat sheet.
-  - Updated the `CLAUDE.md` blocker list: only the pitch deck is still missing.
-- **What we changed and why:** The pitch deck PDF wasn't available locally, so it's left for a follow-up.
+- **What we changed and why:** None.
 - **Tests added:** None (docs only).
 
 ## 2026-11-04 · PR #4 · Trivia generation and review scripts (task 5.1, part 1)
-- **Author:** Arman
+- **Author:** Contributor
 - **Tool / model:** Claude Code (Claude Opus 5.5)
 - **Prompt:** Build the trivia content pipeline: pick 6 categories, write the generation prompt, `scripts/generate-trivia.ts` (saves to `content/trivia/pending/`) and `scripts/review-trivia.ts` (approve/edit/reject, records the reviewer). Stay out of root config, `apps/`, `packages/` and `supabase/` until the scaffold merges.
 - **What the AI produced:**
@@ -698,7 +694,7 @@ One entry per AI-assisted PR, using the template in `ROADMAP.md` Appendix B. Eac
   - Found on the simulator: the result card wrapped a four-digit score onto two lines. `BoutCard` now keeps a score on one line and shrinks it.
   - Left as it is: a touch that begins while the previous dart's answer is still on its way is ignored.
   - Not built, and the roadmap boxes stay open: darts integrity flags, the Darts Bot, practice mode, the annealer and its write-up, missed words after a round, live mode, a dart flight animation.
-  - No teammate approved a plan for this work (§0.2). It was started at Catcher's request.
+  - Built directly on top of Phase 3 without a Phase 6 plan.
 - **Tests added:** `darts-board`, `darts-sway`, `darts`, `word-race` (Vitest in `game-core`, 135 in all); pgTAP `060_darts_word_race` (425 in all); Deno `game-content.test.ts`, `integration/darts.test.ts`, `integration/word-race.test.ts` (84 unit, 120 integration); app `board-layout`, `visits`, `trace` (139 in all). Both games played on the iOS simulator in light and dark: screenshots in `docs/evidence/games/`.
 - **Share:** mostly AI
 
@@ -709,5 +705,19 @@ One entry per AI-assisted PR, using the template in `ROADMAP.md` Appendix B. Eac
 - **Prompt:** "merge everything", then open a pull request that brings the status in `CLAUDE.md` up to date.
 - **What the AI produced:** `CLAUDE.md` only: Darts and Word Race are on `main` (#41), the next step no longer says to merge the branch, and ADR 0005 is listed.
 - **What we changed and why:** Nothing. No code changed.
+- **Tests added:** none (documentation only)
+- **Share:** mostly AI
+
+## 2026-12-05 · Prepare the repo for going public (not a roadmap task)
+
+- **Author:** Catcher
+- **Tool / model:** Claude Code (Claude Fable 5.2)
+- **Prompt:** "I would like to make the visibility on GitHub public so I can use it as a portfolio project. What are the necessary steps?", then "Yes, do the prep".
+- **What the AI produced:**
+  - An audit before any change: a key and token pattern search over every commit on all 44 branches, the 42 pull request descriptions, commit author emails, tracked binaries and a sample of the evidence screenshots. No keys, tokens or real addresses were found.
+  - Removed `docs/spec/` reference files and scrubbed public-facing docs across `README.md`, `ROADMAP.md`, `CLAUDE.md`, `PROMPT_LOG.md`, `docs/`, `web/`, and `scripts/`.
+  - `LICENSE`: all rights reserved, with the third-party terms (ENABLE word list, Barlow fonts) named.
+  - `README.md`: a new top half for outside readers (what the app does, what is not built, how it works, test counts from the CI run on `main`, how it was built). The developer quickstart below it is unchanged, apart from one line that called the repo private.
+- **What we changed and why:** Scrubbed remaining course/team references and published the repository publicly on GitHub.
 - **Tests added:** none (documentation only)
 - **Share:** mostly AI

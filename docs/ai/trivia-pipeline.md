@@ -4,7 +4,7 @@
 
 ## What it is
 
-Players get trivia questions that an LLM wrote and a teammate approved. No AI-generated question reaches a match without a named human reviewer.
+Players get trivia questions that an LLM wrote and a human reviewer approved. No AI-generated question reaches a match without a named human reviewer.
 
 ```
 generate-trivia.ts ──► content/trivia/pending/*.json ──► review-trivia.ts ──► approved/<category>.json ──► (seed into trivia_questions)
@@ -25,7 +25,7 @@ Each question mirrors the `trivia_questions` table in ROADMAP §7:
 | `answer_index` | 0–3 |
 | `source` | `ai` |
 | `generator` | model + prompt version, e.g. `claude-opus-5-5/trivia-v1` |
-| `reviewed_by` | the teammate who approved it |
+| `reviewed_by` | the reviewer who approved it |
 | `explanation` | *pipeline only*: one or two sentences to help the reviewer fact-check; dropped at seeding |
 
 ### Categories

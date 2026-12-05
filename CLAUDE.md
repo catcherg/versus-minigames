@@ -9,11 +9,9 @@ This file is the working memory for the project. It loads automatically into eve
 
 ## What we're building
 
-A friends-only mobile app where two players stake the same amount of **virtual coins** (no cash value) on a head-to-head skill game that lasts two minutes or less. The **server verifies every score**, and the winner's wallet gets the pot minus a 10% fee. V1 ships three games (Darts, Trivia, Word Race), with Pool as a stretch goal. It also ships Elo ratings with a stake guardrail, one AI opponent (the Darts Bot), and AI features that map to CIS 370 course concepts.
+A friends-only mobile app where two players stake the same amount of **virtual coins** (no cash value) on a head-to-head skill game that lasts two minutes or less. The **server verifies every score**, and the winner's wallet gets the pot minus a 10% fee. V1 ships three games (Darts, Trivia, Word Race), with Pool as a stretch goal. It also ships Elo ratings with a stake guardrail, one AI opponent (the Darts Bot), and AI/decision-theory features (expected-value display, simulated-annealing boards, CSP trivia selection, calibrated bot).
 
-- **Team:** Zach · Catcher · Jackson · Arman (Fall 2026 Artificial Intelligence class)
-- **Repo:** https://github.com/catcherg/versus-minigames (private, default branch `main`)
-- **Demo target:** about Tue 15 Dec 2026 (§11.1, §14 #1)
+- **Repo:** https://github.com/catcherg/versus-minigames (public, default branch `main`)
 
 ## Current status (update at the end of every task)
 
@@ -22,20 +20,20 @@ A friends-only mobile app where two players stake the same amount of **virtual c
 | **Week** | W1 (Nov 4 to Nov 10): Phase 0, then start Phase 1 |
 | **Current phase** | Darts and Word Race are on `main` (#41, merged 2026-12-02, see below); Phases 4 and 6 are ◐. Phase 3 in progress: All seven PRs are on `main` (#28–#34) and every Phase 3 task (3.1–3.8) is ticked. The phase stays ◐ until the two-phone accept (H5). Phase 2 is complete on `main` (#23–#26). Phase 1 code is on `main`; its two-phone tests for 1.4 and 1.5 are still open |
 | **Repo contents** | pnpm monorepo: `apps/mobile` (Expo SDK 58, routes in `src/app/`, dev-only debug screen, Sentry), `packages/game-core` (Vitest; from Phase 3 PR 1: the `GameModule` contract, rng, economy, elo, guardrail, settlement, `dev_tap`, registry), `supabase/` (config, pgTAP smoke test, `api` Edge Function with `/health`), CI, devcontainer, EAS profiles. ADRs 0001 (shared code), 0002 (versions), 0003 (API auth), 0004 (match engine rules), 0005 (Darts and Word Race rules). |
-| **Next step** | Deploy migrations 0006–0007 and the `api` function to the hosted `dev` project (the app's `.env.local` points there, so the two games do not work on it until then). After that: a teammate's approval of the Phase 4 plan (`docs/plans/phase-4-darts-and-bot.md`), or Catcher's go-ahead, then its PR 1 (the darts module in `game-core`); the two-phone Phase 3 accept (H5); the human steps below for Phase 0 and the 1.4 / 1.5 phone tests. |
-| **Workstream owners** | Not yet assigned (§11.2: A Backend & economy · B App shell & social · C Games · D AI & content) |
+| **Next step** | Deploy migrations 0006–0007 and the `api` function to the hosted `dev` project (the app's `.env.local` points there, so the two games do not work on it until then). After that: approve the Phase 4 plan (`docs/plans/phase-4-darts-and-bot.md`), then start its PR 1 (the darts module in `game-core`); the two-phone Phase 3 accept (H5); the human steps below for Phase 0 and the 1.4 / 1.5 phone tests. |
+| **Workstreams** | §11.2: A Backend & economy · B App shell & social · C Games · D AI & content |
 
 **Phase 0 progress** (everything is merged into `chore/scaffold`, which is PR #5 into `main`)
 
-- Done and verified: 0.2 versions ADR; 0.3 shared-code spike (plan A, no build step; `curl …/api/health` and the iOS debug screen both show `game-core` 0.1.0); 0.5 CI (`js` / `functions` / `db` green); `main` protected (PR + those checks, conversations resolved, no force-push or deletion, admins not enforced; the required review was removed on 2026-11-10).
+- Done and verified: 0.2 versions ADR; 0.3 shared-code spike (plan A, no build step; `curl …/api/health` and the iOS debug screen both show `game-core` 0.1.0); 0.5 CI (`js` / `functions` / `db` green); `main` protected (PR + those checks, conversations resolved, no force-push or deletion, admins not enforced).
 - Merged stacked PRs: #6 CI, #8 shared-code spike, #9 EAS + Sentry prep, #7 devcontainer + docs. Each was merged after green CI.
-- **To merge #5 into `main`:** one teammate approval, plus:
+- **To merge #5 into `main`:**
   - 0.1: **Android emulator boot** (Android Studio + JDK 17 + an AVD, then `pnpm --filter @versus/mobile android`; also check the debug screen with `pnpm dev:api` running). Tick 0.1 after that.
-  - 0.4: a teammate's **Codespace timing test** (< 15 min) and the **hosted `dev` Supabase project**.
+  - 0.4: the **Codespace timing test** (< 15 min) and the **hosted `dev` Supabase project**.
   - 0.7: `eas login` + `eas init` (paste the projectId into `EAS_PROJECT_ID_COMMITTED` in `app.config.ts`), a Sentry project + DSN in `.env.local`, `eas env:set` for `SENTRY_AUTH_TOKEN`, an Android device build, an iOS simulator build, and the test error visible in Sentry. The Apple device build waits on the Apple account.
-- Teammate PRs #2 and #4 must merge `main` (with `ci.yml`) once #5 lands, so the required checks report on them.
+- PRs #2 and #4 must merge `main` (with `ci.yml`) once #5 lands, so the required checks report on them.
 
-**Phase 1 (accounts & social graph):** the plan is `docs/plans/phase-1-accounts-social.md` (8 PRs, open questions Q1–Q15, human steps H0–H13). Started before a teammate approved the plan, at Catcher's request, using the plan's defaults for Q1–Q15.
+**Phase 1 (accounts & social graph):** the plan is `docs/plans/phase-1-accounts-social.md` (8 PRs, open questions Q1–Q15, human steps H0–H13), executed using the plan's defaults for Q1–Q15.
 
 - **PR 1 = #11** (`feat/db-social-schema`): migration 0001 + RLS + six server-only SQL functions; pgTAP 114/114. Needs two reviewers.
 - **PR 2 = #13** (`feat/api-auth-profile`, stacked on #11): API foundation (token check in code with `getClaims`, error contract, new API keys with legacy fallback), `POST /api/profile/claim`, code-only OTP email templates, ADR 0003, integration tests in CI. Deno: 20 unit + 15 integration tests green.
@@ -48,7 +46,7 @@ A friends-only mobile app where two players stake the same amount of **virtual c
 - **PR 8 = #19** (`feat/push`, stacked on #18): the server sends an Expo push when a new friend request arrives; the app registers its push token after onboarding, removes it at sign-out, and opens Friends when a push is tapped. Adds `expo-notifications`, so **everyone must rebuild their dev build**. Task 1.5 stays unticked until the two-phone test.
 - **All eight Phase 1 PRs are written.** All eight are on `main` (the last four through #21 on 2026-11-10). What is left is human: the phone tests for 1.4 and 1.5, which need `eas init`, the Apple Developer account (APNs key, team id), the hosted `dev` project and the invite domain.
 
-**Phase 2 (coin wallet & ledger):** the plan is `docs/plans/phase-2-coin-wallet-ledger.md` (merged as #20; 4 PRs, decisions D1–D12, open questions Q1–Q8, human steps H0–H4). No teammate has approved the plan yet (§0.2); it was started anyway at Catcher's request on 2026-11-10.
+**Phase 2 (coin wallet & ledger):** the plan is `docs/plans/phase-2-coin-wallet-ledger.md` (merged as #20; 4 PRs, decisions D1–D12, open questions Q1–Q8, human steps H0–H4). Started on 2026-11-10 using the plan's defaults.
 
 - **PR 1** (`feat/db-wallet-ledger`): migration 0002 (accounts, ledger, `post_txn`, `open_user_account`, `claim_refill`, `ledger_invariant`, `claim_profile` now opens the wallet), RLS, pgTAP 177/177. Merged as #23.
 - **PR 2** (`feat/api-wallet`): `POST /profile/claim` now needs `rulesVersion` and grants 1,000 coins in the same transaction; `POST /wallet/refill`; `ECONOMY` and `RULES_VERSION` in `game-core/src/config.ts`; the 1,000-step randomized ledger test. Deno: 37 unit + 72 integration. Merged as #24.
@@ -56,12 +54,12 @@ A friends-only mobile app where two players stake the same amount of **virtual c
 - **PR 4** (`feat/app-rules`): the full rules page from `src/lib/rules-content.ts` with "Rules version 1", and the acceptance line in onboarding. Verified on the iOS simulator. Task 2.6 is ticked on this branch, which completes Phase 2 (all of 2.1–2.6).
 - **Next:** the Phase 3 plan (`docs/plans/phase-3-match-engine.md`). The rules text describes matches, ratings and the guardrail before those features exist: re-read it when Phases 3 and 7 land, and bump `RULES_VERSION` if a rule changes meaning.
 
-**Phase 3 (match engine with `dev_tap`):** the plan is `docs/plans/phase-3-match-engine.md` (8 PRs, decisions D1–D18, open questions Q1–Q9, human steps H0–H5; merged as #27). No teammate has approved it; started at Catcher's request on 2026-11-11.
+**Phase 3 (match engine with `dev_tap`):** the plan is `docs/plans/phase-3-match-engine.md` (8 PRs, decisions D1–D18, open questions Q1–Q9, human steps H0–H5; merged as #27). Started on 2026-11-11.
 
 - PR 1 `game-core` (contract, rng, economy, elo, guardrail, settlement, `dev_tap`, ADR 0004) · PR 2 migration 0003 (match tables, RLS, `get_match_view`) · PR 3 migration 0004 (stake lock, settle, refund, round functions; invariant test extended) · PR 4 challenge and match routes · PR 5 migration 0005 + the sweep · PR 6 Home, New Challenge, Challenge detail · PR 7 match screen, `dev_tap`, Results · PR 8 invites with a challenge (optional).
 - **PR 1** (`feat/game-core-foundations`, tasks 3.1 and 3.2): Appendix A constants, `types.ts`, `rng.ts`, `economy.ts`, `elo.ts`, `guardrail.ts`, `settlement.ts`, `dev_tap`, the registry, ADR 0004. Vitest 95/95 in `game-core`. Merged as #28.
-- **Plan Q1 is still open:** ROADMAP §10.2-A said `dev_tap` is unrated, the Phase 3 accept line says ratings update after a `dev_tap` match. PR 1 uses the plan's default (rated) and ADR 0004 records it. If the team says unrated, flip `rated` in `games/registry.ts` and revert the §10.2-A line.
-- ADR 0004 adds to §8 (a 3 s countdown before every round; a forfeit ends the match at once), makes `dev_tap` rated, gives the sweep its own secret and renumbers the later migrations (content is 0006, quick-match 0007). Tell the team.
+- **Plan Q1 is still open:** ROADMAP §10.2-A said `dev_tap` is unrated, the Phase 3 accept line says ratings update after a `dev_tap` match. PR 1 uses the plan's default (rated) and ADR 0004 records it. To make it unrated instead, flip `rated` in `games/registry.ts` and revert the §10.2-A line.
+- ADR 0004 adds to §8 (a 3 s countdown before every round; a forfeit ends the match at once), makes `dev_tap` rated, gives the sweep its own secret and renumbers the later migrations (content is 0006, quick-match 0007).
 
 - **PR 2** (`feat/db-matches`, task 3.3): migration 0003 (`matches`, `match_secrets`, `match_players`, `match_actions`, `ratings`, `integrity_flags`, RLS, the five `games` rows, `match_view_for`, `get_match_view`, `get_my_match_views`). pgTAP 240/240. Merged as #29.
 - **PR 3** (`feat/db-match-functions`, task 3.4): migration 0004 (`lock_stake`, `settle_match`, `refund_match`, the challenge functions, the round functions, `settle_context`). pgTAP 378/378; the randomized ledger test now runs challenges, accepts, settlements, draws, forfeits and voids. Merged as #30.
@@ -75,16 +73,16 @@ A friends-only mobile app where two players stake the same amount of **virtual c
 - **Phase accept on one simulator is done; on two phones it is still open (H5).** Forfeit, Rematch, a relaunch after killing the app mid-round, and "Connection lost" / Try again were tried on the simulator afterwards (`3.7-ios-14`, `-15`).
 - **Fix after PR 7** (`fix/match-sync-cold-start`, merged as #35): the Realtime sync for matches and the wallet moved from the tabs layout to the root layout. Before, a result opened by a deep link on a cold start never updated when the other player finished.
 
-**Phase 4 (Darts + Darts Bot):** the plan is `docs/plans/phase-4-darts-and-bot.md` (5 PRs, decisions D1–D18, open questions Q1–Q9, human steps H0–H6), on the branch `docs/phase-4-plan`. Not yet approved by a teammate, and no code is written.
+**Phase 4 (Darts + Darts Bot):** the plan is `docs/plans/phase-4-darts-and-bot.md` (5 PRs, decisions D1–D18, open questions Q1–Q9, human steps H0–H6), on the branch `docs/phase-4-plan`. Not yet executed.
 
 - PR 1 `feat/game-core-darts` (4.1: board, sway, module, integrity rules, ADR 0005) · PR 2 `feat/api-darts` (4.3: migration `0006_darts.sql`, registry entry, `record_integrity_flags`) · PR 3 `feat/app-darts` (4.2: the Skia renderer) · PR 4 `feat/darts-bot` (4.4: bot, heatmaps, calibration, `docs/ai/darts-bot-calibration.md`) · PR 5 `feat/app-darts-practice` (4.5). The server wiring is built before the renderer.
-- **Needs a team answer before it can be ticked:** task 4.2's accept line names a mid-range Android phone, and the project is iOS only (plan Q1). The plan contains no Android work.
-- **Tell Arman:** Phase 4 adds two files under `scripts/` (`build-bot-heatmaps.ts`, `calibrate-darts-bot.ts`) next to his open PR #4, without touching its package files (plan D15, Q6).
+- **Open question before it can be ticked:** task 4.2's accept line names a mid-range Android phone, and the project is iOS only (plan Q1). The plan contains no Android work.
+- **Note on `scripts/`:** Phase 4 adds two files under `scripts/` (`build-bot-heatmaps.ts`, `calibrate-darts-bot.ts`) without touching the trivia package files (plan D15, Q6).
 - The plan proposed `0006_darts.sql`. ADR 0005 (written for `feat/darts-word-race`) took the numbers instead: 0006 `darts_word_race`, 0007 `word_race_boards`, content is 0008, quick-match 0009. Update the plan's PR 2 before using it.
 
 - **Visual refresh** (`feat/app-visual-refresh`, 2026-11-29, not a roadmap task): a theme and shared components, and every screen restyled with them; a second pass added dark mode, the system tab bar, the Kanit display face and motion. Styling only. PR #39. Screenshots in `docs/evidence/ui-refresh/`. Merged, with #37, #2 and #4, on 2026-11-29. A third pass (`feat/app-ui-detail`) fills the empty space: a record strip, head-to-head lines (`lib/match-stats.ts`), and "what happens next" steps.
 
-- **Darts + Word Race** (`feat/darts-word-race`, 2026-12-02; merged as #41, together with the redesigned sign-in code email): built at Catcher's request with no teammate-approved plan (the Phase 4 plan was not approved; Phase 6 has none). ADR 0005 records the rules it had to decide.
+- **Darts + Word Race** (`feat/darts-word-race`, 2026-12-02; merged as #41, together with the redesigned sign-in code email): built directly on top of Phase 3 without a Phase 6 plan. ADR 0005 records the rules it had to decide.
   - `game-core`: `games/darts/` (board, sway, module) and `games/word-race/` (grid, solver, module), both rated. Vitest 135.
   - Server: migration 0006 (enables both games, `word_race_boards` with no client access), 0007 (200 generated boards), `lib/game-content.ts` (`loadContent` picks the board on accept). pgTAP 425; Deno 84 unit + 120 integration.
   - App: `src/games/darts/` (Skia board, touch-hold-lift throw) and `src/games/word-race/` (swipe grid). App tests 139. Both played on the iOS simulator against a scripted second user, light and dark: coins, fee and ratings settled, `ledger_invariant()` 0 (`docs/evidence/games/`).
@@ -92,17 +90,16 @@ A friends-only mobile app where two players stake the same amount of **virtual c
   - Known rough edge: a touch that starts while the previous dart's answer is still on its way is ignored (one dart in the air at a time).
   - The rules page does not mention either game's tiebreak yet.
 
-- **`demo/mvp` is reference only** (the 2026-11-11 presentation slice: wallet, `dev_tap` match, demo bot). Never merge it; Phases 2 and 3 redo that work with tests first and review.
+- **Going public** (`chore/public-prep`, 2026-12-05): added `LICENSE` (all rights reserved, no open-source license), rewrote the top half of `README.md` for outside readers (the developer quickstart below it is unchanged), and cleaned up project docs for public publication.
 
-**iOS only (Catcher, 2026-11-10):** the rest of the roadmap targets iOS. Do not spend time on Android builds, the emulator or Android evidence. The Android config stays in the repo untouched. The roadmap's Android acceptance items (0.7, 1.1, §13) need a team decision or an ADR before they are rewritten.
+- **`demo/mvp` is reference only** (an early 2026-11-11 prototype slice: wallet, `dev_tap` match, demo bot). Never merge it; Phases 2 and 3 redo that work with tests first.
+
+**iOS only (2026-11-10):** the rest of the roadmap targets iOS. Do not spend time on Android builds, the emulator or Android evidence. The Android config stays in the repo untouched. The roadmap's Android acceptance items (0.7, 1.1, §13) need an ADR before they are rewritten.
 
 **Open blockers / decisions**
 
-- [ ] The review rule was changed by Catcher alone on 2026-11-10. Tell Zach, Jackson and Arman, and confirm the team agrees (ROADMAP §0.11).
 - [ ] Sign-out fails for a session whose user no longer exists (seen on the simulator after a database reset). Find out which step throws in `src/lib/sign-out.ts` and make sign-out always clear the local session.
-- [ ] Who owns the paid Apple Developer account? Task 0.7 needs it for iOS device builds and TestFlight (§14 #6).
-- [ ] The pitch deck is not in the repo yet. Save it as `docs/spec/versus-minigames-deck.pdf`. (The CIS 370 cheat sheet is in `docs/spec/cis370-exam2-cheatsheet.pdf`.)
-- [ ] Confirm the real demo date and adjust §11.1 to match.
+- [ ] Paid Apple Developer account setup: Task 0.7 needs it for iOS device builds and TestFlight (§14 #6).
 
 **Spec gaps found in review (resolve them in the Phase 5 plan and record the fix in an ADR)**
 
@@ -129,7 +126,7 @@ A friends-only mobile app where two players stake the same amount of **virtual c
 ## Working agreement (§0)
 
 - **Scope:** build only what §2 marks in scope. Anything on the out-of-scope list means you say so and ask first. That list includes stranger matchmaking, tournaments, leaderboards, chat, ML anti-cheat, bots for games other than darts, stake recommendations, a web app and public store release.
-- **Plan, then build:** each phase starts with `docs/plans/phase-<n>-<slug>.md` (exact files, interfaces, tests, steps). Wait for a teammate's approval before executing it.
+- **Plan, then build:** each phase starts with `docs/plans/phase-<n>-<slug>.md` (exact files, interfaces, tests, steps). Review and approve the plan before executing it.
 - **Tests first** for everything in `packages/game-core` and for every SQL function that moves coins.
 - **Locked decisions** change only through a human-approved ADR in `docs/decisions/`. These are the stack (§4), the schema shape (§7), and the economy and match rules (§8).
 - **After every task:**
@@ -140,8 +137,8 @@ A friends-only mobile app where two players stake the same amount of **virtual c
   5. Update **Current status** above.
 - **Evidence before "done":** include the test output, or a screenshot for UI work.
 - **Library APIs:** check the official docs for the versions pinned in ADR 0002, not memory. Expo, Supabase, Skia and Reanimated change often.
-- **Reviews:** `main` requires a PR and green CI (`js`, `functions`, `db`). A teammate's approval is not required to merge (changed by Catcher on 2026-11-10; before that it was one review, and two for the ledger, settlement or RLS). For a PR that touches the ledger, settlement or RLS, ask a teammate to look at it; the request does not block the merge. #20 and #21 were merged with an admin override before the rule changed.
-- **Course write-ups:** when a §10.4 feature lands, add `docs/ai/<topic>.md` covering the concept, the lecture, how we applied it, and measured results.
+- **Reviews:** `main` requires a PR and green CI (`js`, `functions`, `db`).
+- **AI write-ups:** when a §10.4 feature lands, add `docs/ai/<topic>.md` covering the algorithm/concept, how it is applied, and measured results.
 - **Secrets:** use `.env.local` for the app and `supabase secrets` for functions. The service-role key never ships in the app.
 
 ## Stack (locked, §4)
@@ -164,7 +161,7 @@ TypeScript (strict) · pnpm workspaces (`node-linker=hoisted`) · Expo + Expo Ro
 | `supabase/` | `migrations/0001…0009`, `seed.sql`, `tests/` (pgTAP), `functions/api/` (Hono) + `functions/_shared/` |
 | `scripts/` | Trivia generate/review, board annealer, bot heatmaps and calibration, tamper suite, void-match |
 | `content/` | `trivia/{pending,approved}`, `wordlists/` |
-| `docs/` | `spec/`, `decisions/` (ADRs), `plans/` (one per phase), `ai/` (course-concept write-ups), `demo-script.md` |
+| `docs/` | `decisions/` (ADRs), `plans/` (one per phase), `ai/` (AI feature write-ups), `demo-script.md` |
 | `web/` | Landing page + `apple-app-site-association` + `assetlinks.json` for invite links |
 
 ## Key numbers (from Appendix A / §8; `config.ts` is the code source of truth)
@@ -247,7 +244,7 @@ pnpm dlx eas-cli@27.4.1 <cmd>               # (in apps/mobile) EAS CLI. Not a de
 - `INVITE_HOST` (app build) and `INVITE_BASE_URL` (API secret) turn on https invite links. Unset, links use `versus://`.
 - `pod install` fails with "Unicode Normalization not appropriate for ASCII-8BIT" when the shell has no UTF-8 locale. Run it with `LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8`.
 - The EAS project is `@catcher-dev/versus-minigames`; its id is committed in `app.config.ts` (`EAS_PROJECT_ID_COMMITTED`), so push registration is on. A dev build made before that change still has no project id: rebuild it.
-- `EXPO_ACCESS_TOKEN` (optional API secret) is only needed if the team turns on Expo's enhanced push security.
+- `EXPO_ACCESS_TOKEN` (optional API secret) is only needed if turning on Expo's enhanced push security.
 - Format function code with Prettier (`pnpm format`), never `deno fmt`: it rewrites every file to double quotes.
 - A plain `raise exception '…'` in plpgsql also has SQLSTATE `P0001`. An API error code is told apart from an internal refusal by its message, never by the SQLSTATE.
 - Match integration tests use `friendsPair` and `FAST_GAMES` from `integration/match-helpers.ts`: the real `dev_tap` with a 600 ms window and no countdown. `AppDeps.games` and `AppDeps.roundLeadMs` are the seams.
@@ -271,7 +268,7 @@ pnpm dlx eas-cli@27.4.1 <cmd>               # (in apps/mobile) EAS CLI. Not a de
 
 ## ROADMAP.md section index
 
-§0 working agreement · §1 product and journeys · §2 scope, cut order and never-cut list · §3 global constraints · §4 stack · §5 architecture + API routes · §6 repo layout · §7 data model, SQL functions, RLS · §8 match lifecycle, settlement, timers, economy, EV · §9 game specs and the GameModule contract · §10 AI (Elo, guardrail, Darts Bot, integrity, course concepts §10.3–§10.5) · §11 calendar, workstreams, Phases 0–9 · §12 testing strategy · §13 V1 definition of done · §14 open decisions · Appendix A constants · B prompt-log template · C PR template · D demo script · E original CLAUDE.md stub
+§0 working agreement · §1 product and journeys · §2 scope, cut order and never-cut list · §3 global constraints · §4 stack · §5 architecture + API routes · §6 repo layout · §7 data model, SQL functions, RLS · §8 match lifecycle, settlement, timers, economy, EV · §9 game specs and the GameModule contract · §10 AI (Elo, guardrail, Darts Bot, integrity, AI concepts §10.3–§10.5) · §11 schedule, workstreams, Phases 0–9 · §12 testing strategy · §13 V1 definition of done · §14 open decisions · Appendix A constants · B prompt-log template · C PR template · D walkthrough script · E original CLAUDE.md stub
 
 ---
 

@@ -9,7 +9,7 @@ import { supabase } from './supabase';
 /** The token this device registered, kept so sign-out can remove exactly that row. */
 const REGISTERED_TOKEN_KEY = 'versus.push-token';
 
-// iOS only for now (team decision, 2026-11-10). The column also accepts 'android'.
+// iOS only for now. The column also accepts 'android'.
 const PLATFORM = Platform.OS === 'ios' ? 'ios' : 'android';
 
 async function saveToken(userId: string, token: string): Promise<void> {

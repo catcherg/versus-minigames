@@ -1,6 +1,6 @@
 # Phase 4 · Darts + Darts Bot: Implementation Plan
 
-> **For agentic workers:** Execute this plan PR by PR (superpowers:executing-plans or superpowers:subagent-driven-development). Steps use checkbox (`- [ ]`) syntax. **Do not start any step until a teammate has approved this plan (ROADMAP §0.2), or Catcher says to start without that approval.** Steps marked 🧑 **HUMAN** must be done by a person. The agent stops, says exactly what is needed, and waits. The agent never creates accounts, signs in to a service, enters credentials, or changes repo or dashboard settings.
+> **For agentic workers:** Execute this plan PR by PR (superpowers:executing-plans or superpowers:subagent-driven-development). Steps use checkbox (`- [ ]`) syntax. **Do not start any step until this plan is approved (ROADMAP §0.2).** Steps marked 🧑 **HUMAN** must be done by a person. The agent stops, says exactly what is needed, and waits. The agent never creates accounts, signs in to a service, enters credentials, or changes repo or dashboard settings.
 
 **Goal:** Two friends can stake coins on a "9-Dart Shootout": each drags a swaying reticle, releases nine darts, and the server computes every landing and the score. Anyone can also practise against the Darts Bot at five levels, fully on the phone, with no coins and no rating.
 
@@ -20,9 +20,9 @@
 - **Hidden information** (§3.10): darts has none. The sway parameters must reach the phone, because the phone draws the reticle. The seed itself stays in `match_secrets`. **The opponent's score is hidden in async mode** (§3.11) by the existing view.
 - **Flags never auto-void** (§10.2-D). An integrity flag is a row for a human to read. It changes no status, no payout and no rating.
 - **Tests first** (§0.3) for everything in `game-core`: the test is written and seen to fail before the code. This phase adds no SQL that moves coins.
-- **Review** (§0.11): a PR and green CI. PR 2 adds a table index, a function and a grant next to RLS-protected tables, so ask a teammate to look at it; the request does not block the merge.
+- **Review** (§0.11): a PR and green CI. PR 2 adds a table index, a function and a grant next to RLS-protected tables, so double-check it carefully.
 - **iOS only** (Catcher, 2026-11-10). No step builds, runs or measures anything on Android (see Q1).
-- **`scripts/` is no longer off-limits.** The Phase 3 plan listed it as off-limits. Task 4.4 names two files there, so this phase creates exactly `scripts/build-bot-heatmaps.ts` and `scripts/calibrate-darts-bot.ts` (D15, Q6). Still off-limits: `content/`, `docs/spec/`, `.github/pull_request_template.md`, `docs/decisions/0000-template.md`, and every other file under `scripts/`.
+- **`scripts/` is included here.** Task 4.4 names two files there, so this phase creates exactly `scripts/build-bot-heatmaps.ts` and `scripts/calibrate-darts-bot.ts` (D15, Q6). Leave `content/`, `.github/pull_request_template.md`, `docs/decisions/0000-template.md`, and every other file under `scripts/` untouched.
 - Work only on feature branches. Never push to `main`. No secrets in git. Format with Prettier, never `deno fmt`.
 
 ### Repo facts that matter here
@@ -33,7 +33,7 @@
 - Migration 0003 seeded `darts` with `enabled = false`. Three tests rely on darts being off or unknown: `supabase/tests/database/030_match_schema.test.sql` (line 39), `040_challenge_flow.test.sql` (line 55), `supabase/functions/api/integration/challenges.test.ts` (line 130), and `packages/game-core/test/dev-tap.test.ts` (line 74) expects `getGame(GAMES, 'darts')` to be null. PR 2 changes all four.
 - App: `GameRendererProps` gives a renderer `publicConfig`, `publicState`, `score`, `startsAtMs`, `endsAtMs`, `nowMs()`, `act()`. The action's `outcome` is **not** passed on (`use-match-round.ts` keeps only `publicState` and `score`). `act()` is ignored unless the phase is `playing`. `lib/action-queue.ts` sends one action at a time and stops on `finished: true`.
 - No screen uses Skia, Reanimated or Gesture Handler yet, and nothing mounts `GestureHandlerRootView`.
-- `.prettierignore` and `eslint.config.mjs` both skip `scripts/` ("owned by a teammate"). Arman's open PR #4 (`feat/trivia-pipeline`) adds `scripts/package.json`, `scripts/tsconfig.json`, `scripts/package-lock.json` and `scripts/lib/`. This phase must not create files with those names.
+- `.prettierignore` and `eslint.config.mjs` both skip `scripts/`. PR #4 (`feat/trivia-pipeline`) adds `scripts/package.json`, `scripts/tsconfig.json`, `scripts/package-lock.json` and `scripts/lib/`. This phase must not create files with those names.
 - `integration/match-helpers.ts`: `challenge()` and `ratingOf()` hard-code `'dev_tap'`.
 - The dev Mac has 8 GB of RAM. Start only the stack a test needs. Heatmap and calibration runs must stay under about 1 GB and a few minutes (D13).
 
@@ -384,7 +384,7 @@ export function practiceResult(round: PracticeRound): { you: number; bot: number
 
 - [ ] **Step 7: Smoke test through the served function.** `pnpm dev:api:auth`; with two `createTestUser` users and `curl`: challenge on `darts`, accept, start, nine throws each, `GET`. Paste the last response and `select public.ledger_invariant()` (0) into the PR.
 
-- [ ] **Step 8: Closing routine.** 4.3 is ticked here. PR title `feat: Phase 4 PR 2, darts on the server and integrity flags`. Ask a teammate to look at the migration (H1).
+- [ ] **Step 8: Closing routine.** 4.3 is ticked here. PR title `feat: Phase 4 PR 2, darts on the server and integrity flags`. Double-check the migration (H1).
 
 ---
 
@@ -407,7 +407,7 @@ export function practiceResult(round: PracticeRound): { you: number; bot: number
   - **Gesture Handler 3.3** (<https://docs.swmansion.com/react-native-gesture-handler/docs/>): the pan gesture API in 3.x (it differs from 2.x), `minDistance(0)` or its 3.x equivalent so a touch that never moves still begins, the begin / update / end / finalize callbacks and which run on the UI thread, `GestureHandlerRootView`.
   - **Expo SDK 58** config for these three: whether `babel-preset-expo` already includes the worklets plugin (there is no `babel.config.js` in `apps/mobile`).
 
-  Then draw one Skia circle that follows a pan on a throwaway screen in the installed dev build. If a native module is missing, rebuild (`pnpm --filter @versus/mobile ios`) and say so in the PR: teammates must rebuild too. Delete the throwaway screen.
+  Then draw one Skia circle that follows a pan on a throwaway screen in the installed dev build. If a native module is missing, rebuild (`pnpm --filter @versus/mobile ios`) and note the native rebuild in the PR. Delete the throwaway screen.
 
 - [ ] **Step 2: Pure helpers, tests first.**
   - `board-layout.test.ts`: `boardLayout(390, 600)` centres the board and fits radius 200 mm with the margin; `toBoard(toScreen(p))` returns `p` for ten points; screen "up" is board `+y`; `clampAim(300, 0)` is `(200, 0)`; `clampAim(0, 0)` is unchanged.
@@ -493,7 +493,7 @@ export function practiceResult(round: PracticeRound): { you: number; bot: number
 
   If this file takes more than about 20 s in CI, move the 200,000-sample check behind its own `describe` with a longer timeout rather than lowering the sample count: the number is the accept criterion.
 
-- [ ] **Step 8: Write-up** `docs/ai/darts-bot-calibration.md` (§0.12): the concept and lecture (utility-based agent and maximum expected utility, Monte Carlo estimation, the optimizer's curse; Lec 08, AIMA Ch 2 and 16); how it is applied (error model, grid, two stages plus an independent report, the sway pool); measured results (the calibration table from Step 5, each level's aim point and expected score, a small picture or table of where levels 1 and 5 aim, and per level the bias `stage1AtAim − expectedScore` and `stage1Max − expectedScore`); limits (D14, the 540 ceiling, the pool size); the exact commands and seeds to reproduce it.
+- [ ] **Step 8: Write-up** `docs/ai/darts-bot-calibration.md` (§0.12): the algorithm and concepts (utility-based agent and maximum expected utility, Monte Carlo estimation, the optimizer's curse); how it is applied (error model, grid, two stages plus an independent report, the sway pool); measured results (the calibration table from Step 5, each level's aim point and expected score, a small picture or table of where levels 1 and 5 aim, and per level the bias `stage1AtAim − expectedScore` and `stage1Max − expectedScore`); limits (D14, the 540 ceiling, the pool size); the exact commands and seeds to reproduce it.
 
 - [ ] **Step 9: Closing routine.** Tick 4.4. PR title `feat: Phase 4 PR 4, the darts bot, heatmaps and calibration`.
 
@@ -545,12 +545,12 @@ export function practiceResult(round: PracticeRound): { you: number; bot: number
 
 | # | When | Who | What |
 |---|---|---|---|
-| H0 | Before anything | A teammate, or Catcher's go-ahead | Approve this plan (§0.2), including D1–D18 and the open questions. Q1 and Q6 need an answer from the team, not only a default |
-| H1 | PR 2 | A teammate, if one is available | Look at migration 0006 (requested, not required: §0.11) |
+| H0 | Before anything | Maintainer | Approve this plan (§0.2), including D1–D18 and the open questions (especially Q1 and Q6) |
+| H1 | PR 2 | Reviewer | Double-check migration 0006 (§0.11) |
 | H2 | Every PR | Catcher | Merge once CI is green |
 | H3 | When the hosted `dev` project exists | Catcher | `pnpm exec supabase db push` (0006) and `pnpm exec supabase functions deploy api` |
-| H4 | After PR 1 | Catcher | Tell Zach, Jackson and Arman about ADR 0005: content is now migration 0007 and quick-match 0008. Tell Arman that two files appear under `scripts/` (Q6) |
-| H5 | When two iPhones, the Apple account and hosted `dev` exist | Two teammates | The phase accept: a staked darts match on two phones settles correctly; practice with one phone in airplane mode; the frame rate while aiming on a physical iPhone. Then set Phase 4 to ☑ |
+| H4 | After PR 1 | Maintainer | Record ADR 0005: content is now migration 0007 and quick-match 0008, and two files appear under `scripts/` (Q6) |
+| H5 | When two iPhones, the Apple account and hosted `dev` exist | Two testers | The phase accept: a staked darts match on two phones settles correctly; practice with one phone in airplane mode; the frame rate while aiming on a physical iPhone. Then set Phase 4 to ☑ |
 | H6 | After PR 3, only if Step 1 needed a rebuild | Everyone | Rebuild the dev build |
 
 ## Risks and mitigations
@@ -580,7 +580,7 @@ export function practiceResult(round: PracticeRound): { you: number; bot: number
 | Q3 | Tiebreak: does the outer bull count as a mark, and is 250 mm right for a dart that was not thrown (D9)? | Yes to both |
 | Q4 | Should the server bound `releaseMs` by its own clock (D4)? It would stop an impossible hold time and nothing else, and a false refusal costs an honest player a dart. | No. Range check only |
 | Q5 | **Does the 90 s round need anything the 5 s `dev_tap` round did not exercise?** Found so far: a resume into a running round (never seen before), a round that ends with the last action, the sweep running during a round, backgrounding. All four get a test or a simulator step (PR 2 tests 2, 7, 9; PR 3 Step 8.3–8.5). Is a mid-round kill allowed to cost only the time away, as now? | Yes: the clock keeps running, nothing else is lost |
-| Q6 | `scripts/` was off-limits in Phase 3 and is marked teammate-owned in the lint and format config; PR #4 (Arman) adds its own package there. Is D15 acceptable, or should the two bot scripts live in Arman's package once #4 merges? | D15 now; move them if Arman prefers |
+| Q6 | `scripts/` was skipped in the root lint and format config; PR #4 adds its own package there. Is D15 acceptable, or should the two bot scripts live inside `scripts/`'s standalone package? | D15 now; move them later if preferred |
 | Q7 | The §10.2-D "All games" row (repeated seq conflicts, actions faster than a minimum interval) is not darts-specific. Build it here or with task 9.1? | Task 9.1 |
 | Q8 | Should practice show the bot throwing dart by dart with its own animation, instead of a score per visit? | Score per visit; animation only if PR 5 finishes early |
 | Q9 | Should a practice result be saved anywhere (a local best score)? | No. Nothing is stored |

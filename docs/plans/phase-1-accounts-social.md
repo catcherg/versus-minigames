@@ -1,6 +1,6 @@
 # Phase 1 · Accounts & Social Graph: Implementation Plan
 
-> **For agentic workers:** Execute this plan PR by PR (superpowers:executing-plans or superpowers:subagent-driven-development). Steps use checkbox (`- [ ]`) syntax. **Do not start any step until a teammate has approved this plan (ROADMAP §0.2).** Steps marked 🧑 **HUMAN** must be done by a person. The agent stops, says exactly what is needed, and waits. The agent never creates accounts, signs in to a service, enters credentials, or changes repo or dashboard settings.
+> **For agentic workers:** Execute this plan PR by PR (superpowers:executing-plans or superpowers:subagent-driven-development). Steps use checkbox (`- [ ]`) syntax. **Do not start any step until this plan is approved (ROADMAP §0.2).** Steps marked 🧑 **HUMAN** must be done by a person. The agent stops, says exactly what is needed, and waits. The agent never creates accounts, signs in to a service, enters credentials, or changes repo or dashboard settings.
 
 **Goal:** People sign in with an emailed 6-digit code, claim a username, add friends by username or by an invite link shared from their phone, and get a push notification when someone sends them a friend request.
 
@@ -20,7 +20,7 @@
 - **Distribution** stays dev builds, TestFlight internal and EAS internal (§3.12). Push and invite links are tested on those builds only.
 - **Library APIs** come from the official docs for the pinned versions (§0.8). Each step cites the page it follows (see References).
 - **ADR 0001 bridge and walker hygiene.** Server code imports game-core only through `supabase/functions/_shared/game-core.ts`. Never write a quoted relative module path after `import`/`export` in a comment or string inside function code; the CLI's import walker follows it.
-- **Off-limits paths** (a teammate owns them): `scripts/`, `content/`, `docs/spec/`, `.github/pull_request_template.md`, `docs/decisions/0000-template.md` (use it, don't edit it). Nothing in this plan creates or edits them.
+- **Separate paths** (handled outside this plan): `scripts/`, `content/`, `.github/pull_request_template.md`, `docs/decisions/0000-template.md` (use it, don't edit it). Nothing in this plan creates or edits them.
 - **Two human reviewers** for any PR that touches RLS (§0.11): that is PR 1 here.
 - Work only on feature branches. Never push to `main`.
 
@@ -1789,7 +1789,7 @@ android: {
 
     `APPLE_TEAM_ID` and `ANDROID_SHA256_FINGERPRINT` are public values a human supplies (🧑 H8, H9). The agent commits them once given; they are not secrets.
   - `web/_headers`: `Content-Type: application/json` for both `/.well-known/` files. `web/_redirects`: `/i/*  /i/index.html  200` (a rewrite, not a redirect; it must not match `/.well-known/*`).
-  - `web/i/index.html`: a static page. Its inline script reads the code from `location.pathname`, validates it with the same pattern as `isInviteCode`, and shows an **Open in Versus** button (`versus://i/<code>`) plus "Versus is a private class beta. Ask the person who invited you for an install link, install it, then tap this link again." No auto-redirect and no tracking. `web/index.html` is a one-paragraph landing page.
+  - `web/i/index.html`: a static page. Its inline script reads the code from `location.pathname`, validates it with the same pattern as `isInviteCode`, and shows an **Open in Versus** button (`versus://i/<code>`) plus "Versus is currently in private beta. Ask the person who invited you for an install link, install it, then tap this link again." No auto-redirect and no tracking. `web/index.html` is a one-paragraph landing page.
 
 - [ ] **Step 6: Local verification** (no domain needed):
 
@@ -1863,14 +1863,14 @@ App: `registerPushToken(userId)` / `unregisterPushToken()` in `src/lib/push.ts`.
 
 | # | When | Who | What |
 |---|---|---|---|
-| H0 | Before anything | A teammate | Approve this plan (§0.2), including the decisions D1–D9 and the open questions below |
-| H1 | PR 1 | Two teammates | Review the migration, RLS and grants (§0.11) |
+| H0 | Before anything | Maintainer | Approve this plan (§0.2), including the decisions D1–D9 and the open questions below |
+| H1 | PR 1 | Reviewer | Review the migration, RLS and grants (§0.11) |
 | H2 | Every PR | A reviewer | Review and merge |
 | H3 | Before PR 4's device test | Team | Decide the open questions on usernames and display names (Q1–Q3) |
 | H4 | Before the two-phone tests | Catcher (or the `dev` project owner) | **Hosted `dev` auth settings** in the Supabase dashboard: Magic Link and Confirm signup templates show `{{ .Token }}` (paste `supabase/templates/otp-code.html`), Email OTP length 6, OTP expiry per Q10 |
-| H5 | Before the two-phone tests | A teammate who owns the provider account | **Custom SMTP for `dev`.** Supabase's default sender only mails the org's team members and allows 2 emails per hour. Create an account with an SMTP provider (e.g. Resend, Postmark, Brevo), verify a sending domain (the invite domain from H7 works), and enter the host/user/password in Dashboard → Auth → SMTP. Then set the email rate limit (Auth → Rate Limits). The agent never sees these credentials. |
+| H5 | Before the two-phone tests | Maintainer | **Custom SMTP for `dev`.** Supabase's default sender only mails org members and allows 2 emails per hour. Create an account with an SMTP provider (e.g. Resend, Postmark, Brevo), verify a sending domain (the invite domain from H7 works), and enter the host/user/password in Dashboard → Auth → SMTP. Then set the email rate limit (Auth → Rate Limits). The agent never sees these credentials. |
 | H6 | After PR 1 / PR 2 / PR 5 / PR 7 / PR 8 merge | Catcher | Apply to the hosted `dev` project: `pnpm exec supabase db push` (freezes `0001`, D7), `pnpm exec supabase functions deploy api`, `pnpm exec supabase secrets set INVITE_BASE_URL=https://<invite host>`. The agent prepares the commands; the human runs them. Then `curl https://<ref>.supabase.co/functions/v1/api/health` |
-| H7 | Before PR 7's phone test | Catcher | **Domain:** claim the Namecheap domain (Student Pack), pick the static host (Q8), connect the host to the domain (DNS records, HTTPS certificate), deploy `web/`, and give the agent the hostname for `INVITE_HOST` / `INVITE_BASE_URL`. Check: `curl -sI https://<host>/.well-known/apple-app-site-association` → `200` and `content-type: application/json`, with no redirect |
+| H7 | Before PR 7's phone test | Maintainer | **Domain:** configure a custom domain, pick the static host (Q8), connect the host to the domain (DNS records, HTTPS certificate), deploy `web/`, and give the agent the hostname for `INVITE_HOST` / `INVITE_BASE_URL`. Check: `curl -sI https://<host>/.well-known/apple-app-site-association` → `200` and `content-type: application/json`, with no redirect |
 | H8 | Before iOS universal links work | Apple Developer account owner (§14 #6) | Share the **Apple Team ID** (public) for `appIDs` in the AASA. EAS adds the Associated Domains capability when it builds with that team's credentials |
 | H9 | Before Android App Links work | Catcher | Run `eas credentials -p android`, pick the `development` profile, and copy the **SHA-256 fingerprint** (public) into `assetlinks.json` (add the `preview` keystore's fingerprint later). Then `adb shell pm get-app-links com.versusminigames.app` shows `verified` |
 | H10 | PR 7 Step 7 | Two people, two phones | Invite over iMessage/WhatsApp → friendship (1.4 accept) |
@@ -1888,14 +1888,14 @@ App: `registerPushToken(userId)` / `unregisterPushToken()` in `src/lib/push.ts`.
 | `getClaims` behaves differently with local (possibly HS256) and hosted (asymmetric) signing keys | Integration tests run the real verifier locally; H6's hosted curl plus the two-phone tests exercise the hosted path |
 | Edge Runtime env names differ from what `env.ts` expects | Fallback chain (D2); PR 2 Step 6 logs the names observed and records them in ADR 0003 |
 | Legacy keys are disabled on the hosted project before we notice | We use the new keys from Phase 1 on (D2) |
-| Default SMTP limits on `dev` (team-only recipients, 2 per hour) | H5 custom SMTP before any classmate signs in |
+| Default SMTP limits on `dev` (org-only recipients, 2 per hour) | H5 custom SMTP before external testers sign in |
 | A crash mid-write corrupts the stored session | Double-buffered slots + pointer flip (D4), with a crash test |
 | A deep link is lost behind the sign-in guard | `i/[code]` sits outside every guard; the pending code persists in SecureStore and resumes after onboarding |
 | iOS universal links / iOS push blocked on the Apple account | Landing page "Open in Versus" button (custom scheme); Android App Links and Android push carry the acceptance tests |
 | Local simulator builds fail with an Associated Domains entitlement and no team | Entitlements are added only when `INVITE_HOST` is set (EAS profiles), never by default |
 | Apple's CDN caches an old AASA | Get the AASA right before the first EAS build; re-install the app after changes; check with Apple's CDN URL (`https://app-site-association.cdn-apple.com/a/v1/<host>`) |
 | A token take-over lets a user claim someone else's device token | Expo tokens are device secrets that never leave the device or our DB; the trigger only moves a token to whoever registers it |
-| No rate limiting on friend requests or invites | Friends-only class app; Supabase Auth limits sign-ups. Revisit in Phase 9 hardening if abused |
+| No rate limiting on friend requests or invites | Friends-only app; Supabase Auth limits sign-ups. Revisit in Phase 9 hardening if abused |
 | Cross-root type import (`export type *` from `supabase/`) trips Metro or ESLint | D8 fallback: a hand-kept copy of the types |
 | `expo-notifications` patch is under 24 h old | Previous patch (ADR 0002 policy) |
 | 8 GB RAM with the stack, simulator and Metro all running | The "Local services" table; stop the stack between sessions |

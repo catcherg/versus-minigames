@@ -6,7 +6,7 @@
 //   npx tsx generate-trivia.ts --category all --count 10      # one batch per category
 //   npx tsx generate-trivia.ts --category history --dry-run   # print the prompt, no API call
 //
-// Nothing generated here reaches players until a teammate approves it with review-trivia.ts.
+// Nothing generated here reaches players until a human reviewer approves it with review-trivia.ts.
 
 import Anthropic from '@anthropic-ai/sdk';
 import { randomUUID } from 'node:crypto';
@@ -34,7 +34,7 @@ const MODEL = 'claude-opus-5-5';
 const PROMPT_VERSION = 'trivia-v1';
 const MAX_BATCH = 30;
 
-const SYSTEM_PROMPT = `You write multiple-choice trivia questions for a head-to-head mobile quiz game played by college students.
+const SYSTEM_PROMPT = `You write multiple-choice trivia questions for a head-to-head mobile quiz game for a general adult audience.
 Players get 10 seconds per question and stake virtual coins on the result, so every question must be fair, unambiguous and quick to read.
 
 Rules for every question:
@@ -46,7 +46,7 @@ Rules for every question:
 - Nothing offensive, political, or about tragedies, and nothing that needs an image or audio.
 - explanation: one or two sentences a reviewer can use to fact-check the answer quickly.
 
-Difficulty, for a typical college student:
+Difficulty, for a typical player:
 - 1 (easy): most people know it.
 - 2 (medium): many people know it, or can reason their way there.
 - 3 (hard): specialist or enthusiast knowledge, but still a clear, checkable fact.`;

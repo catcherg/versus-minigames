@@ -1,16 +1,14 @@
 # Versus Minigames — V1 Project Framework & Implementation Roadmap
 
-> **For Claude (and any agentic worker):** This file is the source of truth for V1. Read §0–§10 in full before writing code, then work through §11 phase by phase. Steps use checkbox (`- [ ]`) syntax; tick them as they are finished. Before starting each phase, write a detailed task-level plan for it in `docs/plans/` (use the `writing-plans` skill if it is available) and get a teammate to approve it.
+> **For Claude (and any agentic worker):** This file is the source of truth for V1. Read §0–§10 in full before writing code, then work through §11 phase by phase. Steps use checkbox (`- [ ]`) syntax; tick them as they are finished. Before starting each phase, write a detailed task-level plan for it in `docs/plans/` and review it before executing.
 
-**Goal:** Ship V1 of Versus Minigames for the Fall 2026 Artificial Intelligence class: a friends-only mobile app where two players stake the same amount of **virtual coins** on a short head-to-head skill game, the **server verifies every score**, and the winner's wallet receives the pot minus a 10% platform fee.
+**Goal:** Ship V1 of Versus Minigames: a friends-only mobile app where two players stake the same amount of **virtual coins** on a short head-to-head skill game, the **server verifies every score**, and the winner's wallet receives the pot minus a 10% platform fee.
 
 **Architecture:** An Expo (React Native, TypeScript) client renders games with Skia and sends only player **inputs** to a single Supabase Edge Function API. A shared, pure-TypeScript `game-core` package runs the same rules on the server (authoritative) and on the phone (practice bot, aim previews). Postgres holds profiles, a double-entry coin ledger, matches and ratings behind row-level security; every coin movement happens inside one SQL function call, in one transaction.
 
 **Tech stack:** TypeScript · Expo + Expo Router · React Native Skia + Reanimated + Gesture Handler · Matter.js (pool) · Supabase (Postgres, Auth, Realtime, Edge Functions, pg_cron) · Vitest / pgTAP / Deno test / Maestro · GitHub Actions + EAS · Sentry · Claude Code, Cursor, GitHub Copilot Pro.
 
-**Spec:** the class pitch deck ("Versus Minigames", Zach · Catcher · Jackson · Arman). Save it as `docs/spec/versus-minigames-deck.pdf`. This roadmap implements the deck's **"V1 · This class"** column only; V2–V4 are listed in §2 as out of scope.
-
-**Course reference:** the CIS 370 Exam 2 cheat sheet (Lec 05–08 + AIMA Ch 13). Save it as `docs/spec/cis370-exam2-cheatsheet.pdf`. §10.3–§10.5 map its concepts onto the project.
+**Scope note:** This roadmap implements V1 only; V2–V4 items are listed in §2 as out of scope. §10.3–§10.5 document the AI and decision-theory techniques used in the project.
 
 ## Status
 
@@ -34,7 +32,7 @@ Status values: ☐ Not started · ◐ In progress · ☑ Done · ✂ Cut.
 ## 0. How to work on this project (working agreement for Claude)
 
 1. **Scope.** Build only what §2 marks as in scope. If a request would add anything from the out-of-scope list, say so and ask before doing it.
-2. **Plan, then build.** At the start of each phase, write `docs/plans/phase-<n>-<slug>.md` with exact files, interfaces, tests and steps. Wait for a teammate's approval, then execute task by task.
+2. **Plan, then build.** At the start of each phase, write `docs/plans/phase-<n>-<slug>.md` with exact files, interfaces, tests and steps. Review and approve the plan, then execute task by task.
 3. **Tests first** for everything in `packages/game-core` and for every SQL function that moves coins.
 4. **The global constraints in §3 are non-negotiable.** If a task seems to need an exception, stop and ask.
 5. **Locked decisions** (the stack in §4, the schema shape in §7, the economy and match rules in §8) change only through an ADR in `docs/decisions/` that a human approved.
@@ -43,8 +41,8 @@ Status values: ☐ Not started · ◐ In progress · ☑ Done · ✂ Cut.
 8. **Check the docs, not memory, for library APIs.** Expo, Supabase, Skia and Reanimated change often. Pin versions in Phase 0 (ADR 0002) and consult the official docs for those versions.
 9. **Small files with clear homes.** Game-specific code lives in that game's folder on both client and server; shared rules live in `game-core`.
 10. **No secrets in git.** Use `.env.local` for the app and `supabase secrets` for functions. The service-role key never ships in the app.
-11. **Review is optional.** `main` requires a PR and green CI (`js`, `functions`, `db`). A teammate's approval is not required to merge (changed by Catcher on 2026-11-10; before that it was one review, and two for the ledger, settlement or RLS). For a PR that touches the ledger, settlement or RLS, ask a teammate to look at it; the request does not block the merge.
-12. **Write up each course-concept feature.** When a §10.4 feature lands, add a short `docs/ai/<topic>.md`: the concept and lecture, how we applied it, and measured results. The class presentation is built from these.
+11. **Checks required.** `main` requires a PR and green CI (`js`, `functions`, `db`). PRs that touch the ledger, settlement or RLS deserve extra scrutiny.
+12. **Write up each AI feature.** When a §10.4 feature lands, add a short `docs/ai/<topic>.md`: the algorithm/concept, how it is applied, and measured results.
 
 **Naming conventions:** game ids are snake_case (`word_race`); folders are kebab-case (`word-race/`); SQL is snake_case; TypeScript is camelCase; React components are PascalCase.
 
@@ -54,7 +52,7 @@ Status values: ☐ Not started · ◐ In progress · ☑ Done · ✂ Cut.
 
 **Pitch:** GamePigeon, but the winner takes the pot. Head-to-head mobile mini-games: loser pays, winner cashes out. In V1 the "cash" is virtual coins with no cash value.
 
-**Core loop (from the deck):**
+**Core loop:**
 
 1. **Pick a game.** Darts, trivia, word race, pool. Rounds take under two minutes.
 2. **Set the stake.** Both players lock the same amount into escrow before the round starts.
@@ -87,7 +85,7 @@ Status values: ☐ Not started · ◐ In progress · ☑ Done · ✂ Cut.
 - [ ] Three games: **Darts**, **Trivia**, **Word Race**
 - [ ] Elo-style rating per game, a stake guardrail for mismatched players, and opponent suggestions sorted by fairness
 - [ ] One AI opponent: the **Darts Bot** in practice mode, with 5 levels calibrated to Elo
-- [ ] Course-concept features from CIS 370 Lec 05–08 (§10.4): expected-value stake display, simulated-annealing Word Race boards, CSP-based trivia selection, optimizer's-curse-safe Darts Bot estimates
+- [ ] AI and decision-theory features (§10.4): expected-value stake display, simulated-annealing Word Race boards, CSP-based trivia selection, optimizer's-curse-safe Darts Bot estimates
 - [ ] Live mode (real-time) for Trivia
 - [ ] In-app rules page (matching, fee, ties, forfeits), versioned
 - [ ] Push notifications: challenge received, opponent finished, match settled
@@ -115,7 +113,7 @@ Status values: ☐ Not started · ◐ In progress · ☑ Done · ✂ Cut.
 - Stake recommendations of any kind (the app shows expected value; it never suggests betting more)
 - Chat, public App Store/Play Store release, web app
 
-### Cut order if the demo date gets close
+### Cut order if time gets tight
 
 1. Pool (Phase 8) → show it as a V2 preview instead
 2. Friends quick-match queue (7.3); keep the guardrail and opponent suggestions
@@ -154,7 +152,7 @@ Every task implicitly includes these.
 
 | Layer | Choice | Notes |
 |---|---|---|
-| AI coding | Claude Code, Cursor, GitHub Copilot Pro | Copilot Pro via the GitHub Student Developer Pack |
+| AI coding | Claude Code, Cursor, GitHub Copilot Pro | |
 | Language | TypeScript (strict) | App, `game-core`, Edge Functions, scripts |
 | Monorepo | pnpm workspaces | `.npmrc`: `node-linker=hoisted` (most reliable with React Native/Metro) |
 | Mobile app | Expo (latest stable SDK at kickoff), Expo Router, `expo-dev-client` | Use development builds from day one; Expo Go lacks some native modules we need (push) |
@@ -165,9 +163,9 @@ Every task implicitly includes these.
 | Backend | Supabase: Postgres, Auth (email OTP), Realtime, Edge Functions (Deno), `pg_cron` + `pg_net` | One Edge Function named `api` with a Hono router |
 | Testing | Vitest (`game-core`), pgTAP via `supabase test db` (SQL), `deno test` (API), Maestro (mobile E2E) | |
 | CI/CD | GitHub Actions, EAS Build, EAS Submit → TestFlight, EAS Update | |
-| Monitoring | Sentry (`@sentry/react-native`) | Free via the Student Pack |
+| Monitoring | Sentry (`@sentry/react-native`) | |
 | Dev environment | GitHub Codespaces devcontainer | Node LTS, pnpm, Deno, Supabase CLI, Docker-in-Docker |
-| Domain | Namecheap domain (Student Pack) | Landing page + universal/app links for invites |
+| Domain | Custom domain | Landing page + universal/app links for invites |
 | **Not in V1** | Stripe, DigitalOcean game server, MongoDB Atlas, Heroku | Revisit only via ADR |
 
 **Environments:**
@@ -175,8 +173,8 @@ Every task implicitly includes these.
 | Env | What | Used for |
 |---|---|---|
 | `local` | `supabase start` in Docker | Tests, CI, solo backend work |
-| `dev` | Hosted Supabase project | Team testing on real phones |
-| `demo` | Hosted Supabase project | Clean data for demo week; created in Phase 9 |
+| `dev` | Hosted Supabase project | Testing on real phones |
+| `demo` | Hosted Supabase project | Clean staging/demo data; created in Phase 9 |
 
 ---
 
@@ -248,7 +246,6 @@ versus-minigames/
 ├─ CLAUDE.md                     ← short pointer to ROADMAP.md (Appendix E)
 ├─ PROMPT_LOG.md                 ← what the AI did vs. what we fixed (Appendix B)
 ├─ docs/
-│  ├─ spec/versus-minigames-deck.pdf, cis370-exam2-cheatsheet.pdf
 │  ├─ decisions/                 ← ADRs: 0001-shared-code.md, 0002-versions.md, …
 │  ├─ plans/                     ← one detailed plan per phase
 │  ├─ ai/                        ← darts-bot-calibration.md, trivia-pipeline.md, trivia-csp.md,
@@ -492,7 +489,7 @@ create table trivia_questions (
   answer_index smallint not null check (answer_index between 0 and 3),
   source       text not null default 'ai' check (source in ('ai','human')),
   generator    text,                        -- model + prompt version
-  reviewed_by  text,                        -- teammate who approved it
+  reviewed_by  text,                        -- human reviewer who approved it
   active       boolean not null default false
 );
 
@@ -788,27 +785,26 @@ Known V1 risk: a modified client can compute optimal darts inputs. That's accept
 
 **Suspicion score (should):** the flags for one player in one match are combined into P(cheating | flags) with naive Bayes (§10.4-D). It ranks matches for human review; it still never auto-voids.
 
-### 10.3 Course concepts in the project (CIS 370 Lec 05–08 · AIMA 3rd ed.)
+### 10.3 AI and decision-theory concepts in the project
 
-| Concept | Lecture / AIMA | Where it lives | Status |
-|---|---|---|---|
-| Utility-based agent, maximum expected utility | Lec 08 · Ch 2, 16 | Darts Bot aim selection (§10.2-C) | V1 |
-| Optimizer's curse | Lec 08 · Ch 16 | Darts Bot two-stage estimates (§10.4-E) | V1 |
-| Lotteries, expected monetary value | Lec 08 · Ch 16 | Expected value on the stake screen (§10.4-A) | V1 |
-| Probability model of outcomes | Ch 13 | Elo expected score (§10.2-A) | V1 |
-| Monte Carlo simulation, rollouts | Lec 08 | Bot heatmaps and bot-vs-bot calibration | V1 |
-| Backtracking search with early pruning | Lec 05 · Ch 3, 6 | Word Race solver (trie DFS) | V1 |
-| Local search: hill climbing, simulated annealing | Lec 06 · Ch 4 | Word Race board generator (§10.4-B) | V1 |
-| CSP: node consistency, MRV, forward checking, value ordering | Lec 05–06 · Ch 6 | Trivia question selection (§10.4-C) | V1 |
-| Bayes' rule, base rates, naive Bayes | Ch 13 | Integrity suspicion score (§10.4-D) | V1 (should) |
-| Expectimax, depth-limited search, linear evaluation functions | Lec 07–08 · Ch 5 | Pool bot (§10.5) | V2+ |
-| Minimax, alpha-beta, expectiminimax | Lec 07 · Ch 5 | Only with an alternating-turn game (§10.5) | V2+ |
-| Decision networks; risk aversion (concave utility of money) | Lec 08 · Ch 16 | Presentation slides only (§10.5) | Slides |
-| Learning from data | Ch 18 | V3 anomaly-detection anti-cheat | V3 |
+| Concept | Where it lives | Status |
+|---|---|---|
+| Utility-based agent, maximum expected utility | Darts Bot aim selection (§10.2-C) | V1 |
+| Optimizer's curse | Darts Bot two-stage estimates (§10.4-E) | V1 |
+| Lotteries, expected monetary value | Expected value on the stake screen (§10.4-A) | V1 |
+| Probability model of outcomes | Elo expected score (§10.2-A) | V1 |
+| Monte Carlo simulation, rollouts | Bot heatmaps and bot-vs-bot calibration | V1 |
+| Backtracking search with early pruning | Word Race solver (trie DFS) | V1 |
+| Local search: hill climbing, simulated annealing | Word Race board generator (§10.4-B) | V1 |
+| CSP: node consistency, MRV, forward checking, value ordering | Trivia question selection (§10.4-C) | V1 |
+| Bayes' rule, base rates, naive Bayes | Integrity suspicion score (§10.4-D) | V1 (should) |
+| Expectimax, depth-limited search, linear evaluation functions | Pool bot (§10.5) | V2+ |
+| Minimax, alpha-beta, expectiminimax | Only with an alternating-turn game (§10.5) | V2+ |
+| Learning from data | V3 anomaly-detection anti-cheat | V3 |
 
-### 10.4 Specs for the course-concept features
+### 10.4 Specs for the AI features
 
-**A. Expected value on the stake screen** (Lec 08: lotteries, expected monetary value)
+**A. Expected value on the stake screen** (lotteries, expected monetary value)
 
 - A match is a lottery `[p, +(winnerReceives − stake); 1 − p, −stake]`, with `p = expectedScore(myRating, theirRating)` from `elo.ts`. Formula and table in §8.
 - `economy.ts` exports `expectedValue(stake, p)` and `breakEvenWinProbability(stake)` (= `stake / winnerReceives`).
@@ -818,7 +814,7 @@ Known V1 risk: a modified client can compute optimal darts inputs. That's accept
 - *Tests:* `expectedValue(50, 0.5) = −5`; `expectedValue(50, 1/1.8) ≈ 0`; break-even Elo gap ≈ 38.8; EV is monotonic in `p`.
 - *Write-up:* `docs/ai/expected-value.md`.
 
-**B. Simulated annealing for Word Race boards** (Lec 06: local search)
+**B. Simulated annealing for Word Race boards** (local search)
 
 - **State:** a 16-tile grid. **Neighbor:** replace one tile with a letter drawn from English letter frequencies, or swap two tiles.
 - **Objective (minimize):** distance from the target band of 50–80 words (0 inside the band), plus a large penalty for < 4 vowels or for a blocklisted word traceable on the grid. Each candidate is scored by the trie DFS solver, which also produces the `words` list stored with the board.
@@ -826,7 +822,7 @@ Known V1 risk: a modified client can compute optimal darts inputs. That's accept
 - **Experiment:** run random generate-and-test, hill climbing and annealing for 1,000 attempts each. Report success rate (board lands in band), word-count distribution and time per board in `docs/ai/word-board-search.md`. Use annealing unless the numbers say otherwise.
 - *Accept:* ≥ 500 boards, all in band; the comparison report is committed.
 
-**C. Trivia question selection as a CSP** (Lec 05–06)
+**C. Trivia question selection as a CSP**
 
 - **Variables:** 10 slots S₁…S₁₀.
 - **Domains:** approved questions whose difficulty matches the slot's ramp `[1,1,1,2,2,2,2,3,3,3]`.
@@ -839,17 +835,17 @@ Known V1 risk: a modified client can compute optimal darts inputs. That's accept
 - *Tests:* property tests over random pools (every returned quiz satisfies every active constraint; same inputs → same quiz; over-constrained pools return a relaxed quiz instead of failing).
 - *Write-up:* `docs/ai/trivia-csp.md`, including node counts for plain backtracking vs. MRV vs. MRV + forward checking.
 
-**D. Bayes' rule for integrity flags** (Ch 13: base rates, naive Bayes)
+**D. Bayes' rule for integrity flags** (base rates, naive Bayes)
 
 - **Why it matters:** with a 1% prior of cheating, a rule that catches 95% of cheaters but fires on 5% of honest players gives P(cheat | flag) = 0.0095 / (0.0095 + 0.0495) ≈ 16%. Most flagged players are honest, which is the reason flags never auto-void.
 - **Score:** `P(cheat | f₁…fₙ) = α · P(cheat) · Π P(fᵢ | cheat)`, normalized against the same product for honest players, using both fired and not-fired rules. It assumes the rules are conditionally independent given cheat/honest, so rules that measure the same thing (e.g. two timing rules) are merged into one feature first.
-- **Likelihoods:** P(fᵢ | cheat) from `scripts/simulate-cheaters.ts`, which plays matches with the Darts Bot at superhuman settings, a trivia client that always answers correctly in 200–400 ms, and a Word Race client that submits from the word list at 2 words/s. P(fᵢ | honest) from team playtest matches. Add-one smoothing on all counts.
+- **Likelihoods:** P(fᵢ | cheat) from `scripts/simulate-cheaters.ts`, which plays matches with the Darts Bot at superhuman settings, a trivia client that always answers correctly in 200–400 ms, and a Word Race client that submits from the word list at 2 words/s. P(fᵢ | honest) from playtest matches. Add-one smoothing on all counts.
 - **Implementation:** pure function in `game-core/src/integrity/suspicion.ts`; `scripts/integrity-report.ts` lists matches above the review threshold (0.5) next to `void-match.ts`.
 - Known limitation: the honest-play sample is small; note it in the write-up.
 - *Tests:* reproduces the 16% example; the score rises monotonically as more cheat-associated rules fire.
 - *Write-up:* `docs/ai/integrity-suspicion.md`.
 
-**E. Optimizer's curse in the Darts Bot** (Lec 08)
+**E. Optimizer's curse in the Darts Bot**
 
 - **Problem:** taking the argmax of ~29,000 noisy Monte Carlo cell estimates selects the cell whose estimate got luckiest. The chosen point's value is biased upward, and with few samples a weak bot can end up aiming at noise.
 - **Fix in `build-bot-heatmaps.ts`:**
@@ -861,27 +857,23 @@ Known V1 risk: a modified client can compute optimal darts inputs. That's accept
 
 ### 10.5 Later, and what doesn't apply in V1
 
-- **Expectimax pool bot (V2+; Lec 07–08).**
+- **Expectimax pool bot (V2+).**
   - A max node over candidate shots (sampled angle × power).
   - Chance nodes over execution noise (Gaussian on angle and power), evaluated through the server's `simulateShot`.
   - Depth 2 (this shot and the next), cut off with a weighted linear evaluation function: balls pocketed, balls left, and cue-ball position quality (number of makeable next shots).
-  - It uses the same action interface as the Darts Bot. It stays out of V1 because the deck limits V1 to one AI opponent.
+  - It uses the same action interface as the Darts Bot. It stays out of V1 because V1 ships with one AI opponent.
 - **Minimax, alpha-beta, expectiminimax: not in V1.** Every V1 round is same-seed parallel play, so each player faces a single-agent problem with no opponent moves to search over. These only become relevant with an alternating-turn game such as 8-ball. That game would need depth-limited expectiminimax, where alpha-beta-style pruning works only with bounded evaluation values.
 - **Lookahead for darts: not needed.** The 9-dart score is a plain sum, so maximizing each dart's expected score is already optimal. A double-out format like 301 would turn it into a sequential decision problem (a later idea only).
-- **Presentation only, not app features:**
-  - The stake decision drawn as a decision network (decision: stake; chance: win, from Elo; utility: coins).
-  - A "what would a risk-averse agent stake?" slide using a concave (log) utility of coins.
-
-  Both stay out of the app because the second amounts to a stake recommendation (§3.16).
+- **Risk-averse stake advice: out of scope.** Computing a risk-averse optimal stake (concave/log utility of coins) amounts to a stake recommendation and stays out of the app (§3.16).
 - **Value of perfect information: no fit.** No V1 feature lets a player buy information, so there is nothing to price.
 
 ---
 
 ## 11. Roadmap
 
-### 11.1 Suggested calendar
+### 11.1 Suggested schedule
 
-Assumes the demo is around **Tue 15 Dec 2026**. Change the dates if the real demo date differs (§14), and apply the cut order in §2 if time runs short.
+Six-week target cadence. Apply the cut order in §2 if time runs short.
 
 | Week | Dates | Phases |
 |---|---|---|
@@ -890,18 +882,18 @@ Assumes the demo is around **Tue 15 Dec 2026**. Change the dates if the real dem
 | W3 | Nov 18 – Nov 24 | finish 3, 4 |
 | W4 | Nov 25 – Dec 1 | 5, 6 |
 | W5 | Dec 2 – Dec 8 | 7, start 8 |
-| W6 | Dec 9 – Dec 15 | finish 8 or cut, 9, demo |
+| W6 | Dec 9 – Dec 15 | finish 8 or cut, 9 |
 
-### 11.2 Parallel workstreams (four people)
+### 11.2 Parallel workstreams
 
-| Workstream | Focus | Owner |
-|---|---|---|
-| **A · Backend & economy** | Migrations, ledger, SQL functions, `api` routes, sweep, RLS, pgTAP + API tests | |
-| **B · App shell & social** | Navigation, auth, onboarding, friends, invites/deep links, wallet UI, challenge flows, push, release | |
-| **C · Games** | Darts, Word Race and Pool modules in `game-core` + Skia renderers; Word Race board annealer | |
-| **D · AI & content** | Elo, guardrail, expected value, quick-match, Darts Bot + calibration (two-stage estimates), trivia pipeline + CSP selection + Trivia game, integrity rules + suspicion score, prompt-log stats | |
+| Workstream | Focus |
+|---|---|
+| **A · Backend & economy** | Migrations, ledger, SQL functions, `api` routes, sweep, RLS, pgTAP + API tests |
+| **B · App shell & social** | Navigation, auth, onboarding, friends, invites/deep links, wallet UI, challenge flows, push, release |
+| **C · Games** | Darts, Word Race and Pool modules in `game-core` + Skia renderers; Word Race board annealer |
+| **D · AI & content** | Elo, guardrail, expected value, quick-match, Darts Bot + calibration (two-stage estimates), trivia pipeline + CSP selection + Trivia game, integrity rules + suspicion score, prompt-log stats |
 
-Everyone does Phase 0 together. After task 3.1 lands the `GameModule` contract, C and D can build games against `game-core` tests without waiting for the backend. D can start the trivia pipeline (5.1) in W1 because it has no dependencies.
+Phase 0 comes first. After task 3.1 lands the `GameModule` contract, C and D can build games against `game-core` tests without waiting for the backend. D can start the trivia pipeline (5.1) early because it has no dependencies.
 
 ---
 
@@ -913,9 +905,9 @@ Everyone does Phase 0 together. After task 3.1 lands the `GameModule` contract, 
 - [x] **0.3 Shared-code spike (critical).** Prove `packages/game-core` imports in both Metro (app) and the Supabase Edge Function bundler (Deno). Add `GET /health` to `api` returning `game-core`'s version, and show the same version on an app debug screen. If the Deno side can't import the workspace package, add a build step that bundles `game-core` into `supabase/functions/_shared/game-core.js` with esbuild. Record the outcome in `docs/decisions/0001-shared-code.md`.
   *Accept:* local `curl …/functions/v1/api/health` and the app show the same `game-core` version.
 - [ ] **0.4 Dev environment.** `.devcontainer/` for Codespaces (Node LTS, pnpm, Deno, Supabase CLI, Docker-in-Docker). README quickstart. Create the hosted `dev` Supabase project; document how phones connect to it.
-  *Accept:* a teammate who has never touched the repo runs `supabase start` and the tests in a Codespace in under 15 minutes.
+  *Accept:* a fresh Codespace runs `supabase start` and the tests in under 15 minutes.
 - [x] **0.5 CI.** GitHub Actions on every PR: install, lint, typecheck, Vitest, `supabase start` + `supabase test db`, `deno test` for functions. Branch protection on `main`: PR + 1 review + green CI. (The required review was removed on 2026-11-10: now PR + green CI, see §0.11.)
-- [ ] **0.6 Process files.** `PROMPT_LOG.md` (Appendix B), `.github/pull_request_template.md` (Appendix C), `docs/decisions/` ADR template, `CLAUDE.md` (Appendix E), deck saved to `docs/spec/`.
+- [ ] **0.6 Process files.** `PROMPT_LOG.md` (Appendix B), `.github/pull_request_template.md` (Appendix C), `docs/decisions/` ADR template, `CLAUDE.md` (Appendix E).
 - [ ] **0.7 Builds and monitoring.** EAS project with `development` and `preview` profiles; Sentry wired (a test error shows up). Confirm who owns the paid Apple Developer account (needed for iOS device builds and TestFlight).
   *Accept:* a development build installed on at least one iPhone and one Android phone; the test error is visible in Sentry.
 
@@ -1004,16 +996,16 @@ Everyone does Phase 0 together. After task 3.1 lands the `GameModule` contract, 
 - [ ] **8.3 Pool UI.** Skia table, aim line + ghost ball, pull-back power control, keyframe playback, shot counter.
   *Cut rule:* if 8.1's tests aren't green by the start of W6, mark Phase 8 ✂ and show pool as a V2 preview.
 
-### Phase 9 · Hardening, AI assets, release, demo (W6)
+### Phase 9 · Hardening, AI assets, release (W6)
 
-- [ ] **9.1 Integrity flags + suspicion score.** Flags for all enabled games (§10.2-D) + `scripts/void-match.ts`. Then (should) the naive Bayes score per §10.4-D: `integrity/suspicion.ts`, `simulate-cheaters.ts`, likelihoods from simulated cheaters and team playtests, `integrity-report.ts`, write-up `docs/ai/integrity-suspicion.md`.
+- [ ] **9.1 Integrity flags + suspicion score.** Flags for all enabled games (§10.2-D) + `scripts/void-match.ts`. Then (should) the naive Bayes score per §10.4-D: `integrity/suspicion.ts`, `simulate-cheaters.ts`, likelihoods from simulated cheaters and playtests, `integrity-report.ts`, write-up `docs/ai/integrity-suspicion.md`.
   *Accept:* the 16% base-rate example is a passing unit test; the report runs on `dev` data.
 - [ ] **9.2 AI-generated assets.** App icon, game icons, sound effects, onboarding and empty-state copy; `ATTRIBUTION.md` complete.
 - [ ] **9.3 Polish.** Empty, error and offline states; loading skeletons; haptics; accessibility pass (font scaling, screen-reader labels on primary buttons).
 - [ ] **9.4 Tamper suite.** `scripts/tamper-test.ts` (§12) passes against `dev`.
 - [ ] **9.5 Maestro E2E.** Flows: sign up → add friend by username → `dev_tap` challenge → settle; wallet refill; darts practice.
-- [ ] **9.6 Release.** Create the `demo` Supabase project; EAS `preview`/production profile; TestFlight internal testers for the team (external testers need Apple's beta review, so allow time if the class needs access); Android via EAS internal distribution.
-- [ ] **9.7 Demo prep.** Seeded demo accounts, `docs/demo-script.md` (Appendix D), prompt-log stats (entries per tag, "what the AI did vs. what we fixed" highlights), updated slides. Add a course-concepts section built from the `docs/ai/` write-ups, plus the presentation-only slides from §10.5 (decision network, risk-averse stake).
+- [ ] **9.6 Release.** Create the `demo` Supabase project; EAS `preview`/production profile; TestFlight internal testing; Android via EAS internal distribution.
+- [ ] **9.7 Demo prep.** Seeded demo accounts, `docs/demo-script.md` (Appendix D), prompt-log stats (entries per tag, "what the AI did vs. what we fixed" highlights).
   *Phase accept:* every item in §13 is ticked.
 
 ---
@@ -1043,30 +1035,29 @@ CI runs everything except Maestro and the manual checklist on every PR.
 - [ ] Ratings update after every rated match; the guardrail triggers on a mismatched stake; opponent suggestions are sorted by fairness.
 - [ ] The Darts Bot is playable at 5 levels, and the calibration results are documented.
 - [ ] The trivia bank holds ≥ 300 human-reviewed, AI-generated questions.
-- [ ] Course-concept features shipped and written up in `docs/ai/`: expected-value display, annealed boards, trivia CSP, two-stage bot estimates (plus the suspicion score if shipped).
+- [ ] AI features shipped and written up in `docs/ai/`: expected-value display, annealed boards, trivia CSP, two-stage bot estimates (plus the suspicion score if shipped).
 - [ ] A live trivia match works end to end.
 - [ ] The rules screen is live and every match row stores `rules_version`.
-- [ ] `PROMPT_LOG.md` has an entry for every AI-assisted PR, and the demo shows the AI vs. human split.
-- [ ] Sentry shows crash reports from real phones during demo week.
+- [ ] `PROMPT_LOG.md` has an entry for every AI-assisted PR.
+- [ ] Sentry shows crash reports from real phones.
 - [ ] A repo search finds no Stripe, purchase or cash-out code.
 
 ---
 
-## 14. Open decisions (defaults to assume until a human says otherwise)
+## 14. Open decisions (defaults to assume until changed)
 
 | # | Decision | Default |
 |---|---|---|
-| 1 | Demo date | ≈ Tue 15 Dec 2026; adjust §11.1 when known |
-| 2 | Sign-in method | Email OTP only; Sign in with Apple only if time allows |
-| 3 | Default play mode | Async; live is opt-in per challenge |
-| 4 | Scope of "Elo matchmaking" in V1 | Ratings + guardrail + opponent suggestions (must) + friends quick-match (should). Matching with strangers is V3 |
-| 5 | Which game gets the AI opponent | Darts (expected-score bot). An expectimax pool bot is designed in §10.5 for V2+ |
-| 6 | Apple Developer account owner | One teammate's paid account; fallback is Android devices plus the iOS simulator |
-| 7 | Pool physics | Matter.js per the deck; a custom circle sim allowed via ADR |
-| 8 | LLM for trivia generation | A teammate runs `generate-trivia.ts` locally with their own API key; every question is human-reviewed |
-| 9 | Hosting the landing page | Any static host on the Namecheap domain (must serve the two well-known files with the right content type) |
-| 10 | Stripe test mode | The deck's stack slide lists Stripe (test mode) for the course, but its V1 column puts Stripe deposits and payouts in V2. Default: no Stripe at all in V1; coins only |
-| 11 | Course-concept scope | §10.4 A, B, C and E are must; D is should. Re-weight if the instructor's rubric favors particular lectures |
+| 1 | Sign-in method | Email OTP only; Sign in with Apple only if time allows |
+| 2 | Default play mode | Async; live is opt-in per challenge |
+| 3 | Scope of "Elo matchmaking" in V1 | Ratings + guardrail + opponent suggestions (must) + friends quick-match (should). Matching with strangers is V3 |
+| 4 | Which game gets the AI opponent | Darts (expected-score bot). An expectimax pool bot is designed in §10.5 for V2+ |
+| 5 | Apple Developer account | Paid Apple Developer account for device builds/TestFlight; fallback is the iOS simulator |
+| 6 | Pool physics | Matter.js; a custom circle sim allowed via ADR |
+| 7 | LLM for trivia generation | Run `generate-trivia.ts` locally with an API key; every question is human-reviewed |
+| 8 | Hosting the landing page | Any static host on a custom domain (must serve the well-known association file with the right content type) |
+| 9 | Real money / Stripe | No Stripe at all in V1; virtual coins only |
+| 10 | AI feature scope | §10.4 A, B, C and E are must; D is should |
 
 ---
 
@@ -1169,7 +1160,7 @@ export function breakEvenWinProbability(stake: number) {
 
 ```md
 ## YYYY-MM-DD · PR #<n> · <short title>
-- **Author:** <teammate>
+- **Author:** <author>
 - **Tool / model:** <Claude Code | Cursor | Copilot> (<model>)
 - **Prompt:** <summary, or link to the full prompt in docs/prompts/>
 - **What the AI produced:** <files / behavior>
@@ -1186,7 +1177,7 @@ export function breakEvenWinProbability(stake: number) {
 
 ## Checklist
 - [ ] AI tools used? If yes, PROMPT_LOG.md entry added
-- [ ] Touches ledger, settlement or RLS → pgTAP updated, teammate asked to look (optional since 2026-11-10)
+- [ ] Touches ledger, settlement or RLS → pgTAP updated and double-checked
 - [ ] No score or outcome accepted from the client
 - [ ] New table → RLS enabled and policies tested
 - [ ] No real-money, Stripe, purchase or cash-out code
@@ -1194,22 +1185,21 @@ export function breakEvenWinProbability(stake: number) {
 - [ ] Screenshots / recording for UI changes
 ```
 
-## Appendix D · Demo script outline (`docs/demo-script.md`)
+## Appendix D · Walkthrough script outline (`docs/demo-script.md`)
 
-1. **Problem and pitch** (30 s): GamePigeon with a pot; why skill-only and equal stakes matter.
+1. **Overview** (30 s): head-to-head mini-games with a pot; why skill-only and equal stakes matter.
 2. **Live run** (3 min): two phones. Invite link from contacts → friendship → darts challenge at 50 coins → both play → settlement with fee shown → rating change. Then a live trivia match.
 3. **AI inside the app** (2 min): Darts Bot practice with the "Bot's brain" heatmap at level 1 vs level 5; calibration chart; guardrail warning on a mismatched stake.
-4. **Course concepts at work** (2 min), from the `docs/ai/` write-ups:
-   - the EV screen and the 55.6% break-even (lotteries, Lec 08);
-   - the annealing vs. hill-climbing chart for boards (local search, Lec 06);
-   - CSP node counts with and without MRV + forward checking (Lec 05–06);
-   - the 16% base-rate example behind "flags never auto-void" (Bayes, Ch 13);
-   - the measured optimizer's-curse bias (Lec 08);
-   - the decision-network and risk-averse-stake slides;
+4. **AI techniques at work** (2 min), from the `docs/ai/` write-ups:
+   - the EV screen and the 55.6% break-even (lotteries / expected value);
+   - the annealing vs. hill-climbing chart for boards (local search);
+   - CSP node counts with and without MRV + forward checking;
+   - the 16% base-rate example behind "flags never auto-void" (Bayes' rule);
+   - the measured optimizer's-curse bias;
    - why minimax doesn't apply to same-seed rounds.
-5. **AI that built the app** (1.5 min): prompt-log stats and two "AI wrote it, we fixed it" stories (one bug caught by a test).
+5. **AI-assisted development** (1.5 min): prompt-log stats and examples of AI-generated code caught and fixed by tests.
 6. **Integrity** (30 s): run the tamper suite live; every forged request is rejected.
-7. **What's next** (30 s): V2–V4 from the deck, including the expectimax pool bot.
+7. **What's next** (30 s): V2–V4 ideas, including the expectimax pool bot.
 
 ## Appendix E · `CLAUDE.md` (repo root)
 
