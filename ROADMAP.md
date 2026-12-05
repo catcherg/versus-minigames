@@ -10,7 +10,7 @@
 
 **Spec:** the class pitch deck ("Versus Minigames", Zach · Catcher · Jackson · Arman). Save it as `docs/spec/versus-minigames-deck.pdf`. This roadmap implements the deck's **"V1 · This class"** column only; V2–V4 are listed in §2 as out of scope.
 
-**Course reference:** the CIS 370 Exam 2 cheat sheet (Lec 05–08 + AIMA Ch 13). Save it as `docs/spec/cis370-exam2-cheatsheet.pdf`. §10.3–§10.5 map its concepts onto the project.
+**Course reference:** the team's CIS 370 Exam 2 cheat sheet (Lec 05–08 + AIMA Ch 13). It is course study material and is not kept in the repository (removed on 2026-12-05). §10.3–§10.5 map its concepts onto the project.
 
 ## Status
 
@@ -248,7 +248,7 @@ versus-minigames/
 ├─ CLAUDE.md                     ← short pointer to ROADMAP.md (Appendix E)
 ├─ PROMPT_LOG.md                 ← what the AI did vs. what we fixed (Appendix B)
 ├─ docs/
-│  ├─ spec/versus-minigames-deck.pdf, cis370-exam2-cheatsheet.pdf
+│  ├─ spec/versus-minigames-deck.pdf
 │  ├─ decisions/                 ← ADRs: 0001-shared-code.md, 0002-versions.md, …
 │  ├─ plans/                     ← one detailed plan per phase
 │  ├─ ai/                        ← darts-bot-calibration.md, trivia-pipeline.md, trivia-csp.md,

@@ -711,3 +711,17 @@ One entry per AI-assisted PR, using the template in `ROADMAP.md` Appendix B. Eac
 - **What we changed and why:** Nothing. No code changed.
 - **Tests added:** none (documentation only)
 - **Share:** mostly AI
+
+## 2026-12-05 · Prepare the repo for going public (not a roadmap task)
+
+- **Author:** Catcher
+- **Tool / model:** Claude Code (Claude Fable 5.2)
+- **Prompt:** "I would like to make the visibility on GitHub public so I can use it as a portfolio project. What are the necessary steps?", then "Yes, do the prep".
+- **What the AI produced:**
+  - An audit before any change: a key and token pattern search over every commit on all 44 branches, the 42 pull request descriptions, commit author emails, tracked binaries and a sample of the evidence screenshots. No keys, tokens or real addresses were found.
+  - `docs/spec/cis370-exam2-cheatsheet.pdf` removed from the tree, with the references in `ROADMAP.md` and `CLAUDE.md` updated. It is still in the git history.
+  - `LICENSE`: all rights reserved, with the third-party terms (ENABLE word list, Barlow fonts) named.
+  - `README.md`: a new top half for outside readers (what the app does, what is not built, how it works, test counts from the CI run on `main`, how it was built). The developer quickstart below it is unchanged, apart from one line that called the repo private.
+- **What we changed and why:** Nothing yet. The repo is still private: the flip waits on the teammates' agreement, the course rules, and a decision on what stays in the history.
+- **Tests added:** none (documentation only)
+- **Share:** mostly AI

@@ -92,6 +92,8 @@ A friends-only mobile app where two players stake the same amount of **virtual c
   - Known rough edge: a touch that starts while the previous dart's answer is still on its way is ignored (one dart in the air at a time).
   - The rules page does not mention either game's tiebreak yet.
 
+- **Going public** (`chore/public-prep`, 2026-12-05, not a roadmap task): Catcher wants the repo public as a portfolio piece. The prep removed the CIS 370 cheat sheet from the tree, added `LICENSE` (all rights reserved, no open-source license) and rewrote the top half of `README.md` for outside readers; the developer quickstart below it is unchanged. A search of every commit on all 44 branches and of the 42 PR descriptions found no keys, tokens or real addresses. **The repo is still private**: see the open decision below.
+
 - **`demo/mvp` is reference only** (the 2026-11-11 presentation slice: wallet, `dev_tap` match, demo bot). Never merge it; Phases 2 and 3 redo that work with tests first and review.
 
 **iOS only (Catcher, 2026-11-10):** the rest of the roadmap targets iOS. Do not spend time on Android builds, the emulator or Android evidence. The Android config stays in the repo untouched. The roadmap's Android acceptance items (0.7, 1.1, §13) need a team decision or an ADR before they are rewritten.
@@ -101,8 +103,9 @@ A friends-only mobile app where two players stake the same amount of **virtual c
 - [ ] The review rule was changed by Catcher alone on 2026-11-10. Tell Zach, Jackson and Arman, and confirm the team agrees (ROADMAP §0.11).
 - [ ] Sign-out fails for a session whose user no longer exists (seen on the simulator after a database reset). Find out which step throws in `src/lib/sign-out.ts` and make sign-out always clear the local session.
 - [ ] Who owns the paid Apple Developer account? Task 0.7 needs it for iOS device builds and TestFlight (§14 #6).
-- [ ] The pitch deck is not in the repo yet. Save it as `docs/spec/versus-minigames-deck.pdf`. (The CIS 370 cheat sheet is in `docs/spec/cis370-exam2-cheatsheet.pdf`.)
+- [ ] The pitch deck is not in the repo yet. Save it as `docs/spec/versus-minigames-deck.pdf`. (The CIS 370 cheat sheet was removed from the repo on 2026-12-05; it is still in the git history.)
 - [ ] Confirm the real demo date and adjust §11.1 to match.
+- [ ] Before the repo is made public: Zach, Jackson and Arman agree; the course allows it; and someone decides whether two things may stay in the git history (the cheat sheet PDF, and the author email on the merge commits made on github.com). If either must go, publish a fresh repo with filtered history: GitHub keeps the old commits on the pull request refs even after a rewrite. After the flip, turn on secret scanning, push protection and Dependabot alerts.
 
 **Spec gaps found in review (resolve them in the Phase 5 plan and record the fix in an ADR)**
 
