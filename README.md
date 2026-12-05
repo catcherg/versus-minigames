@@ -6,7 +6,7 @@ A friends-only iOS app where two players put up the same number of **virtual coi
 
 The coins have no cash value. They cannot be bought, cashed out or sent to another player, and the repository contains no payment code.
 
-Built by a team of four for CIS 370 (Artificial Intelligence), Fall 2026. It is a class project: it runs as a development build and is not on any app store.
+It runs as a development build and is not on any app store.
 
 <p>
   <img src="docs/evidence/ui-refresh/08-home-record.png" width="190" alt="Home screen with the coin balance, the player's record and recent matches" />
@@ -86,7 +86,7 @@ CI runs lint, typecheck and all of the above on every pull request. `main` is pr
 
 ## How it was built
 
-The team built the app with AI coding tools and kept a record of it, so the process is part of the project:
+The app was built with AI coding tools and a record of the process is kept in the repository:
 
 - Most of the code was written by Claude Code, working from the rules in [`ROADMAP.md`](ROADMAP.md).
 - Phases 0 to 3 were each built from a written plan in [`docs/plans/`](docs/plans). The working agreement puts tests first for game rules and for every SQL function that moves coins.
@@ -107,10 +107,6 @@ TypeScript (strict) in a pnpm workspace · Expo SDK 58 with Expo Router · React
 | `scripts/` | Word Race board builder and the trivia question pipeline |
 | `web/` | Landing page for invite links |
 | `docs/` | Plans, decisions (ADRs), evidence screenshots and AI write-ups |
-
-## Team
-
-Zach, Catcher, Jackson and Arman.
 
 ## License
 

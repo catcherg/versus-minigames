@@ -2,7 +2,7 @@
 
 - **Status:** Proposed (accepted when the PR that adds it is merged)
 - **Date:** 2026-11-11
-- **Deciders:** <teammates who approve the PR>
+- **Deciders:** Repository maintainer
 - **Roadmap sections affected:** §5 (sweep caller), §7 (migration numbers), §8 (settlement table, timers), §10.2-A (which games are rated), §11 tasks 3.6, 5.1 and 7.3 (wording only). The stack (§4), the schema shape (§7) and the economy numbers (§8) do not change.
 
 ## Context

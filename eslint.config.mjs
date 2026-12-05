@@ -17,7 +17,7 @@ export default tseslint.config(
       'apps/mobile/expo-env.d.ts',
       // Deno code is linted by `deno lint` (task 0.3), not ESLint.
       'supabase/**',
-      // Owned by a teammate; they opt in to root linting in their own PR.
+      // Standalone scripts and content packages; linted separately.
       'scripts/**',
       'content/**',
     ],

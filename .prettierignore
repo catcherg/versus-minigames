@@ -5,9 +5,8 @@ apps/mobile/android/
 apps/mobile/.expo/
 supabase/functions/_shared/game-core.js
 supabase/.temp/
-# Hand-written project docs and teammate-owned paths
+# Hand-written project docs and standalone paths
 *.md
 scripts/
 content/
-docs/spec/
 .github/pull_request_template.md

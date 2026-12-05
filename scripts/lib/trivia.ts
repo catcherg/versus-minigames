@@ -45,7 +45,7 @@ export interface TriviaQuestion {
   source: 'ai' | 'human';
   /** Model + prompt version, e.g. "claude-opus-5-5/trivia-v1". */
   generator: string | null;
-  /** Teammate who approved it. Null while pending. */
+  /** Reviewer who approved it. Null while pending. */
   reviewed_by: string | null;
   /** Set when a reviewer rejects it. */
   reject_reason?: string;

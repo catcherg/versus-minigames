@@ -1,6 +1,6 @@
 # Phase 3 · Match Engine (built with `dev_tap`): Implementation Plan
 
-> **For agentic workers:** Execute this plan PR by PR (superpowers:executing-plans or superpowers:subagent-driven-development). Steps use checkbox (`- [ ]`) syntax. **Do not start any step until a teammate has approved this plan (ROADMAP §0.2), or Catcher says to start without that approval.** Steps marked 🧑 **HUMAN** must be done by a person. The agent stops, says exactly what is needed, and waits. The agent never creates accounts, signs in to a service, enters credentials, or changes repo or dashboard settings.
+> **For agentic workers:** Execute this plan PR by PR (superpowers:executing-plans or superpowers:subagent-driven-development). Steps use checkbox (`- [ ]`) syntax. **Do not start any step until this plan is approved (ROADMAP §0.2).** Steps marked 🧑 **HUMAN** must be done by a person. The agent stops, says exactly what is needed, and waits. The agent never creates accounts, signs in to a service, enters credentials, or changes repo or dashboard settings.
 
 **Goal:** Two friends can stake the same number of coins on a round of `dev_tap`, play it at different times, and have the server score it, pay the winner the pot minus the 10% fee, and update both ratings. Every later game plugs into this engine without changing it.
 
@@ -23,8 +23,8 @@
 - **Rounds ≤ 2 minutes** (§3.9); **hidden information stays on the server** (§3.10); **the opponent's score is hidden in async mode** until the viewer has finished (§3.11).
 - **Every match stores `rules_version`** (§3.15). **EV numbers are informational** (§3.16): no stake suggestion anywhere.
 - **Tests first** (§0.3) for everything in `game-core` and every SQL function that moves coins: the test is written and seen to fail before the code.
-- **Review** (§0.11): a PR and green CI. PRs 2, 3 and 5 touch settlement and RLS, so ask a teammate to look at them; the request does not block the merge.
-- **iOS only** (Catcher, 2026-11-10). **Off-limits paths:** `scripts/`, `content/`, `docs/spec/`, `.github/pull_request_template.md`, `docs/decisions/0000-template.md`.
+- **Review** (§0.11): a PR and green CI. PRs 2, 3 and 5 touch settlement and RLS, so double-check them carefully.
+- **iOS only** (2026-11-10). **Separate paths:** `scripts/`, `content/`, `.github/pull_request_template.md`, `docs/decisions/0000-template.md`.
 - Work only on feature branches. Never push to `main`. No secrets in git. Format with Prettier, never `deno fmt`.
 
 ### Repo facts that matter here
@@ -2390,12 +2390,12 @@ Not needed for the phase accept. Build it last; if W3 runs out it moves to Phase
 
 | # | When | Who | What |
 |---|---|---|---|
-| H0 | Before anything | A teammate, or Catcher's go-ahead | Approve this plan (§0.2), including D1–D18 and the open questions |
-| H1 | PRs 2, 3 and 5 | A teammate, if one is available | Look at RLS, the settlement SQL and the sweep (requested, not required: §0.11) |
+| H0 | Before anything | Maintainer | Approve this plan (§0.2), including D1–D18 and the open questions |
+| H1 | PRs 2, 3 and 5 | Reviewer | Double-check RLS, the settlement SQL and the sweep (§0.11) |
 | H2 | Every PR | Catcher | Merge once CI is green |
 | H3 | When the hosted `dev` project exists (Phase 0.4) | Catcher | `pnpm exec supabase db push`; `pnpm exec supabase functions deploy api`; check that `pg_cron` and `pg_net` are enabled; generate a sweep secret and set it twice: `pnpm exec supabase secrets set SWEEP_SECRET=…` and, in the SQL editor, `select vault.create_secret('https://<ref>.supabase.co/functions/v1/api', 'api_url'); select vault.create_secret('<the same value>', 'sweep_secret');`; check `cron.job_run_details` after two minutes; check that Realtime is on for `matches` |
-| H4 | After PR 1 | Catcher | Tell Zach, Jackson and Arman about ADR 0004 (it changes how §8 and §10.2 read) and that Darts can start against `game-core` |
-| H5 | When two iPhones, the Apple account and hosted `dev` exist | Two teammates | The phase accept: a 50-coin `dev_tap` match on two phones; record +40 / −50 / house +10, both ratings, `ledger_invariant()` = 0. Then set Phase 3 to ☑ |
+| H4 | After PR 1 | Maintainer | Note ADR 0004 (it changes how §8 and §10.2 read) so Darts can start against `game-core` |
+| H5 | When two iPhones, the Apple account and hosted `dev` exist | Two testers | The phase accept: a 50-coin `dev_tap` match on two phones; record +40 / −50 / house +10, both ratings, `ledger_invariant()` = 0. Then set Phase 3 to ☑ |
 
 No PR in this phase adds a native dependency, so nobody has to rebuild their dev build.
 

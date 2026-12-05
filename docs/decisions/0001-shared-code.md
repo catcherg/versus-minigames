@@ -2,7 +2,7 @@
 
 - **Status:** Proposed
 - **Date:** 2026-11-07
-- **Deciders:** <teammates who approve the PR>
+- **Deciders:** Repository maintainer
 - **Roadmap sections affected:** §4 stack (shared code path), §5 architecture ("Shared rules"), §6 repo layout (`supabase/functions/_shared/`)
 
 ## Context

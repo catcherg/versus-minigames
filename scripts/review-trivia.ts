@@ -2,7 +2,7 @@
 //
 //   cd scripts
 //   npx tsx review-trivia.ts                       # reviewer name taken from `git config user.name`
-//   npx tsx review-trivia.ts --reviewer Arman      # or set it explicitly
+//   npx tsx review-trivia.ts --reviewer alice      # or set it explicitly
 //   npx tsx review-trivia.ts --category history    # only review one category
 //   npx tsx review-trivia.ts --stats               # progress toward the 300-question target
 //

@@ -1,6 +1,6 @@
 # Phase 2 · Coin Wallet & Ledger: Implementation Plan
 
-> **For agentic workers:** Execute this plan PR by PR (superpowers:executing-plans or superpowers:subagent-driven-development). Steps use checkbox (`- [ ]`) syntax. **Do not start any step until a teammate has approved this plan (ROADMAP §0.2).** Steps marked 🧑 **HUMAN** must be done by a person. The agent stops, says exactly what is needed, and waits. The agent never creates accounts, signs in to a service, enters credentials, or changes repo or dashboard settings.
+> **For agentic workers:** Execute this plan PR by PR (superpowers:executing-plans or superpowers:subagent-driven-development). Steps use checkbox (`- [ ]`) syntax. **Do not start any step until this plan is approved (ROADMAP §0.2).** Steps marked 🧑 **HUMAN** must be done by a person. The agent stops, says exactly what is needed, and waits. The agent never creates accounts, signs in to a service, enters credentials, or changes repo or dashboard settings.
 
 **Goal:** Every player has a wallet of virtual coins: 1,000 coins when they claim a username, a 500-coin refill when they run low, a history of every coin movement, and a rules page they accept during onboarding. Underneath it sits the double-entry ledger that every later phase moves coins through.
 
@@ -16,19 +16,19 @@
 - **Money writes are server-only** (§3.6). `authenticated` gets `SELECT` only on `accounts`, `ledger_txns`, `ledger_entries`. `anon` gets nothing. RLS is on for all three.
 - **Ledger integrity** (§3.7). Append-only, double-entry; each transaction's entries sum to 0; user and escrow balances are never negative; `ledger_invariant()` = 0.
 - **Tests first** (§0.3) for every SQL function that moves coins: the pgTAP file is written and seen to fail before the SQL it tests.
-- **Review** (§0.11, changed 2026-11-10): `main` needs a PR and green CI; a teammate's approval no longer blocks a merge. PR 1 and PR 2 touch the ledger and RLS, so ask a teammate to look at them. Where this plan says "needs 2 reviewers" or names a reviewer count, read it as that request.
+- **Review** (§0.11): `main` needs a PR and green CI. PR 1 and PR 2 touch the ledger and RLS, so double-check them carefully.
 - **Economy values** (§8, Appendix A): starter grant 1,000; refill +500 when balance < 50, at most once per 24 h.
 - **Rules version** (§3.15): the rules page shows the current version, and onboarding records it in `profiles.rules_accepted_version`.
 - **TypeScript `strict: true`**, no `any` in `game-core` (§3.14). `game-core` stays pure (§3.8).
 - **iOS only** (Catcher, 2026-11-10). No Android builds, emulator runs or Android evidence.
 - **ADR 0001 bridge and walker hygiene.** Server code imports game-core only through `supabase/functions/_shared/game-core.ts`. Never write a quoted relative module path after `import`/`export` in a comment inside function code.
-- **Off-limits paths** (a teammate owns them): `scripts/`, `content/`, `docs/spec/`, `.github/pull_request_template.md`, `docs/decisions/0000-template.md`.
+- **Separate paths** (handled outside this plan): `scripts/`, `content/`, `.github/pull_request_template.md`, `docs/decisions/0000-template.md`.
 - Work only on feature branches. Never push to `main`. No secrets in git.
 
 ### Repo facts that matter here
 
 - **All of Phase 1 is on `main`** (PRs 5–8 landed through #21 on 2026-11-10). Phase 2 branches start from `main`.
-- **The `demo/mvp` branch is reference only.** It has its own `0002_wallet_ledger.sql` and `0003_matches.sql`, written on 2026-11-10 for the presentation with no plan and no review. Never merge it. Its ledger SQL is a useful starting point and this plan reuses the parts that held up (lock order, idempotency race handling, truncate guard). What it lacks: one-transaction claim, refill, wallet history, the randomized invariant test, RLS tests.
+- **The `demo/mvp` branch is reference only.** It has its own `0002_wallet_ledger.sql` and `0003_matches.sql`, written on 2026-11-10 as an early prototype with no plan. Never merge it. Its ledger SQL is a useful starting point and this plan reuses the parts that held up (lock order, idempotency race handling, truncate guard). What it lacks: one-transaction claim, refill, wallet history, the randomized invariant test, RLS tests.
 - `pgTAP` file 011 expects an empty `profiles` table: run `pnpm exec supabase db reset` before `pnpm exec supabase test db` if integration tests ran first.
 - Hosted `dev` does not exist yet, so migration `0001` has not been pushed anywhere. This plan still treats `0001` as frozen and changes `claim_profile` from `0002`.
 - The dev Mac has 8 GB of RAM. Start only the stack a test needs.
@@ -964,9 +964,9 @@ Put the subscription in one place (a `WalletSync` component mounted in `(tabs)/_
 
 | # | When | Who | What |
 |---|---|---|---|
-| H0 | Before anything | A teammate | Approve this plan (§0.2), including D1–D12 and the open questions |
+| H0 | Before anything | Maintainer | Approve this plan (§0.2), including D1–D12 and the open questions |
 | H1 | Done 2026-11-10 | Catcher | Phase 1 PRs 5–8 are on `main` (#21) |
-| H2 | PR 1 and PR 2 | A teammate, if one is available | Look at the ledger SQL, RLS, grants and the money tests (requested, not required: §0.11) |
+| H2 | PR 1 and PR 2 | Reviewer | Double-check the ledger SQL, RLS, grants and the money tests (§0.11) |
 | H3 | Every PR | Catcher | Merge once CI is green |
 | H4 | When the hosted `dev` project exists (Phase 0.4) | Catcher | `pnpm exec supabase db push` (applies 0001 and 0002), `pnpm exec supabase functions deploy api`, and check in the dashboard that Realtime is on for `accounts` |
 

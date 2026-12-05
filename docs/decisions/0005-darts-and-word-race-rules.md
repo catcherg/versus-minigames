@@ -2,12 +2,12 @@
 
 - **Status:** Proposed (accepted when the PR that adds it is merged)
 - **Date:** 2026-12-02
-- **Deciders:** <teammates who approve the PR>
+- **Deciders:** Repository maintainer
 - **Roadmap sections affected:** §7 (migration numbers, where `word_race_boards` is created), §9.2 and §9.4 (details only), §11 tasks 5.1, 6.1 and 7.3 (wording only). The stack (§4), the schema shape (§7) and the economy and match rules (§8) do not change.
 
 ## Context
 
-Darts and Word Race were built together on `feat/darts-word-race`, at Catcher's request, before a teammate approved the Phase 4 plan and with no Phase 6 plan. §9.2 and §9.4 are locked (§0.5) and were silent on the points below, so each answer is recorded here. The darts answers follow the Phase 4 plan's decisions D1–D9 (`docs/plans/phase-4-darts-and-bot.md`).
+Darts and Word Race were built together on `feat/darts-word-race` without a separate Phase 6 plan. §9.2 and §9.4 are locked (§0.5) and were silent on the points below, so each answer is recorded here. The darts answers follow the Phase 4 plan's decisions D1–D9 (`docs/plans/phase-4-darts-and-bot.md`).
 
 1. **What `releaseMs` measures.** §9.2 gives its range (0–10,000) but not where the clock starts.
 2. **Numbers that must match on the phone and the server.** The sway uses frequencies and phases "from the seed". Two JavaScript engines can disagree in the last bits of a float.

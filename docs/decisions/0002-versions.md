@@ -2,7 +2,7 @@
 
 - **Status:** Proposed
 - **Date:** 2026-11-04
-- **Deciders:** <teammates who approve the PR>
+- **Deciders:** Repository maintainer
 - **Roadmap sections affected:** §4 stack, §6 repo layout (route folder), §0.8 docs-not-memory
 
 ## Context
