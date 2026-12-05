@@ -721,3 +721,19 @@ One entry per AI-assisted PR, using the template in `ROADMAP.md` Appendix B. Eac
 - **What we changed and why:** Scrubbed remaining course/team references and published the repository publicly on GitHub.
 - **Tests added:** none (documentation only)
 - **Share:** mostly AI
+
+
+## 2026-12-05 · Refactor repository context into ICM architecture (not a roadmap task)
+
+- **Author:** Catcher
+- **Tool / model:** T3 Code (Antigravity / Gemini 4 Neon)
+- **Prompt:** "refactor the entire repository into an ICM style repo"
+- **What the AI produced:**
+  - Replaced the 37 KB root `CLAUDE.md` (which previously auto-imported the 81 KB `ROADMAP.md` on every turn) with a lean Layer 0 router (`CLAUDE.md`, <80 lines) and a Layer 1 workspace router (`CONTEXT.md`, <80 lines).
+  - Extracted every rule, command, status item, and subsystem gotcha into canonical Layer 3 reference docs (<200 lines each) under `docs/references/` (`CONTEXT.md`, `non-negotiables.md`, `architecture.md`, `status.md`, `commands-and-tooling.md`, `backend-and-db.md`, `mobile-ui.md`, `simulator-qa.md`, `icm-conventions.md`).
+  - Added Layer 2 subsystem `CONTEXT.md` contracts in `packages/game-core/`, `supabase/`, `apps/mobile/`, `scripts/`, and `web/`.
+  - Scaffolded two repeatable multi-stage ICM workflow pipelines under `workflows/` (`new-game/` and `feature-phase/`) with stage contracts, checkpoints, audits, and git-ignored `output/` handoff folders (tracked via `.gitkeep`).
+  - Updated `.gitignore` and `README.md` pointers to reflect the new layout.
+- **What we changed and why:** Verified ICM guardrails (line limits, zero em dashes in ICM docs, `.gitkeep` presence, no `@ROADMAP.md` import) and repo checks (`pnpm format:check && pnpm lint && pnpm typecheck && pnpm test`).
+- **Tests added:** none (documentation and workflow architecture only)
+- **Share:** mostly AI
