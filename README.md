@@ -91,7 +91,7 @@ The app was built with AI coding tools and a record of the process is kept in th
 - Most of the code was written by Claude Code, working from the rules in [`ROADMAP.md`](ROADMAP.md).
 - Phases 0 to 3 were each built from a written plan in [`docs/plans/`](docs/plans). The working agreement puts tests first for game rules and for every SQL function that moves coins.
 - [`PROMPT_LOG.md`](PROMPT_LOG.md) records the AI-assisted changes: the prompt, what the AI produced, and what was changed afterwards.
-- [`CLAUDE.md`](CLAUDE.md) is the project's working memory for the AI agent: the current status, the commands and the lessons learned along the way.
+- Agent context follows the Interpretable Context Methodology (ICM): [`CLAUDE.md`](CLAUDE.md) and [`CONTEXT.md`](CONTEXT.md) route agents to subsystem `CONTEXT.md` files, repeatable pipelines in [`workflows/`](workflows), and canonical references in [`docs/references/`](docs/references).
 
 ## Stack
 
@@ -106,7 +106,8 @@ TypeScript (strict) in a pnpm workspace · Expo SDK 58 with Expo Router · React
 | `supabase/` | Migrations, pgTAP tests and the `api` Edge Function |
 | `scripts/` | Word Race board builder and the trivia question pipeline |
 | `web/` | Landing page for invite links |
-| `docs/` | Plans, decisions (ADRs), evidence screenshots and AI write-ups |
+| `docs/` | Layer 3 references (`references/`), plans, decisions (ADRs), evidence screenshots and AI write-ups |
+| `workflows/` | Repeatable multi-stage ICM pipelines (`new-game/`, `feature-phase/`) |
 
 ## License
 
@@ -243,4 +244,4 @@ select status_code, created from net._http_response order by created desc limit 
 ### More
 
 - [`docs/dev-environments.md`](docs/dev-environments.md): local vs. hosted `dev` vs. `demo`, how phones connect, the secrets rules, and the Codespace onboarding test.
-- `CLAUDE.md` → **Commands**: the day-to-day command list.
+- [`docs/references/commands-and-tooling.md`](docs/references/commands-and-tooling.md): the day-to-day command list, pnpm 12 rules, Docker/OrbStack, and EAS notes.

@@ -51,3 +51,7 @@ sentry.properties
 
 # Claude Code agent worktrees (local only)
 .claude/worktrees/
+
+# Ephemeral ICM workflow stage outputs (keep .gitkeep tracked)
+workflows/*/stages/*/output/*
+!workflows/*/stages/*/output/.gitkeep
